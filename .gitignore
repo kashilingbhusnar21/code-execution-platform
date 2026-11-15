@@ -25,6 +25,8 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+.aws/
+**/.aws/
 code-executor/src/main/resources/application.properties
 **/application-local.properties
 **/application-secret.properties
@@ -32,10 +34,19 @@ code-executor/src/main/resources/application.properties
 **/credentials.json
 **/*credentials*
 **/*.pem
+**/*.key
+**/*.pkcs8
+**/*.crt
+**/*.cer
 **/*.p12
 **/*.jks
 
 # --- Backend (Spring Boot / Maven) ---
+target/
+**/target/
+code-api/target/
+code-worker/target/
+code-executor/target/
 backend/target/
 backend/.mvn/wrapper/maven-wrapper.jar
 backend/build/

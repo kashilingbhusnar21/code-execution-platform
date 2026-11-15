@@ -15,6 +15,7 @@ import com.codeplatform.code_executor.repository.SubmissionRepository;
 import com.codeplatform.code_executor.repository.TestCaseRepository;
 import com.codeplatform.code_executor.service.CodeExecutionService;
 import com.codeplatform.code_executor.service.RabbitMQProducerService;
+import com.codeplatform.code_executor.service.S3Service;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
@@ -38,6 +39,9 @@ public class CodeExecutionController {
 
     @Autowired
     private CodeExecutionService codeExecutionService;
+
+    @Autowired
+    private S3Service s3Service;
 
     @Autowired
     private RabbitMQProducerService rabbitMQProducerService;
@@ -70,11 +74,19 @@ public class CodeExecutionController {
             return ResponseEntity.badRequest().body(RunResponse.error("Error: userId is required"));
         }
 
+        // Upload source code to AWS S3 if reachable
+        String s3Key = null;
+        try {
+            s3Key = s3Service.uploadCode(request.getCode(), userId, request.getLanguage());
+        } catch (Exception e) {
+            logger.warn("S3 upload skipped or unavailable for Run Code: {}", e.getMessage());
+        }
+
         // Create submission record with PENDING status
         Submission submission = new Submission(
                 userId,
                 request.getLanguage().toLowerCase(),
-                "pending_" + userId + "_" + Instant.now().toEpochMilli(),
+                s3Key != null ? s3Key : "pending_" + userId + "_" + Instant.now().toEpochMilli(),
                 null,
                 SubmissionStatus.PENDING,
                 null
@@ -152,11 +164,19 @@ public class CodeExecutionController {
             return ResponseEntity.badRequest().body(RunResponse.error("Error: No test cases found for problem " + problem.getTitle()));
         }
 
+        // Upload source code to AWS S3 if reachable
+        String s3Key = null;
+        try {
+            s3Key = s3Service.uploadCode(request.getCode(), userId, request.getLanguage());
+        } catch (Exception e) {
+            logger.warn("S3 upload skipped or unavailable for Submit Code: {}", e.getMessage());
+        }
+
         // Create submission record with PENDING status
         Submission submission = new Submission(
                 userId,
                 request.getLanguage().toLowerCase(),
-                "pending_" + userId + "_" + Instant.now().toEpochMilli(),
+                s3Key != null ? s3Key : "pending_" + userId + "_" + Instant.now().toEpochMilli(),
                 null,
                 SubmissionStatus.PENDING,
                 null

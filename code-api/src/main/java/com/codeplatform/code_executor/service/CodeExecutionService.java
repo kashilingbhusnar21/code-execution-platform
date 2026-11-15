@@ -42,11 +42,17 @@ public class CodeExecutionService {
                 .orElseThrow(() -> new IOException("Submission not found or access denied"));
 
         if (submission.getS3Key() != null) {
-            String downloadedPath = s3Service.downloadFile(submission.getS3Key());
-            Path path = Paths.get(downloadedPath);
-            String code = Files.readString(path);
-            Files.deleteIfExists(path);
-            return code;
+            try {
+                return s3Service.downloadCodeAsString(submission.getS3Key());
+            } catch (Exception e) {
+                logger.warn("Direct S3 stream read failed for key {}, attempting file fallback: {}",
+                        submission.getS3Key(), e.getMessage());
+                String downloadedPath = s3Service.downloadFile(submission.getS3Key());
+                Path path = Paths.get(downloadedPath);
+                String code = Files.readString(path);
+                Files.deleteIfExists(path);
+                return code;
+            }
         }
 
         throw new IOException("No code found for submission id: " + id);
