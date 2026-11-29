@@ -1,0 +1,84 @@
+flowchart TD
+    subgraph PresentationLayer["1. Presentation Layer (Frontend)"]
+        Browser["User Browser"]
+        ReactApp["React 18 SPA (Vite :3000)"]
+        Monaco["Monaco Code Editor"]
+        RoadmapUI["Career Roadmaps & Topic Reader"]
+        Browser --> ReactApp
+        ReactApp --> Monaco
+        ReactApp --> RoadmapUI
+    end
+
+    subgraph APILayer["2. API Gateway & Business Layer (code-api :8080)"]
+        Security["Spring Security (Stateless JWT Filter)"]
+        AuthCtrl["AuthController (/auth/*)"]
+        ProblemCtrl["ProblemController (/api/problems/*)"]
+        CodeCtrl["CodeExecutionController (/api/code/*)"]
+        LearnCtrl["LearningController (/api/learning/*)"]
+        S3Ctrl["S3Controller (/api/s3/*)"]
+        
+        Producer["RabbitMQProducerService"]
+        Consumer["RabbitMQResultConsumerService"]
+        StreakSvc["User Progress & Streak Engine"]
+
+        ReactApp -- "REST / JWT (Bearer)" --> Security
+        Security --> AuthCtrl
+        Security --> ProblemCtrl
+        Security --> CodeCtrl
+        Security --> LearnCtrl
+        Security --> S3Ctrl
+
+        CodeCtrl --> Producer
+        Consumer --> StreakSvc
+    end
+
+    subgraph MessagingLayer["3. Messaging Infrastructure (RabbitMQ :5672)"]
+        Exchange["Topic Exchange: code.exchange"]
+        SubQueue["Queue: code.submission.queue\n(Routing Key: code.submission)"]
+        ResQueue["Queue: code.result.queue\n(Routing Key: code.result)"]
+
+        Producer -- "Publish CodeSubmissionMessage" --> Exchange
+        Exchange --> SubQueue
+        ResQueue --> Consumer
+    end
+
+    subgraph ComputeLayer["4. Compute & Execution Layer (code-worker Headless)"]
+        WorkerListener["RabbitMQConsumerService (@RabbitListener)"]
+        ExecService["CodeExecutionService"]
+        ContainerMgr["ContainerManagerService (Warm Containers)"]
+        HarnessGen["DsaHarnessGenerator & Archetype Registry"]
+        Normalizer["OutputNormalizer (Grading Engine)"]
+        WorkerProducer["Worker RabbitMQProducerService"]
+
+        SubQueue -- "Consume Task" --> WorkerListener
+        WorkerListener --> ExecService
+        ExecService --> HarnessGen
+        ExecService --> ContainerMgr
+        ExecService --> Normalizer
+        ExecService --> WorkerProducer
+        WorkerProducer -- "Publish CodeResultMessage" --> ResQueue
+    end
+
+    subgraph SandboxLayer["5. Hardened Execution Sandbox (Docker)"]
+        JavaBox["java-container\n(eclipse-temurin:17-jdk)"]
+        PyBox["python-container\n(python:3.10)"]
+        CppBox["cpp-container\n(gcc:latest)"]
+
+        ContainerMgr -- "docker exec (-w /app/{subId})" --> JavaBox
+        ContainerMgr -- "docker exec (-w /app/{subId})" --> PyBox
+        ContainerMgr -- "docker exec (-w /app/{subId})" --> CppBox
+    end
+
+    subgraph PersistenceLayer["6. Database & Storage Infrastructure"]
+        MySQL[(MySQL 8.0 Database)]
+        S3Bucket[(AWS S3 Object Storage)]
+        ViteGlob["Frontend Client Markdown Files\n(/src/content/tracks/**/*.md)"]
+
+        AuthCtrl --> MySQL
+        ProblemCtrl --> MySQL
+        CodeCtrl --> MySQL
+        LearnCtrl --> MySQL
+        Consumer --> MySQL
+        CodeCtrl -- "Store / Fetch Code" --> S3Bucket
+        RoadmapUI -- "Eager import.meta.glob" --> ViteGlob
+    end

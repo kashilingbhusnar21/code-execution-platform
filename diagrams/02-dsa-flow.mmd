@@ -1,0 +1,66 @@
+sequenceDiagram
+    autonumber
+    actor User as Developer / Student
+    participant UI as React Frontend (Monaco)
+    participant API as code-api (:8080)
+    participant DB as MySQL Database
+    participant MQ as RabbitMQ Broker
+    participant Worker as code-worker
+
+    Note over User, UI: 1. Problem Browsing & Discovery
+    User->>UI: Navigate to /problems
+    UI->>API: GET /api/problems (with filters / search)
+    API->>DB: Query problems & topics
+    DB-->>API: Return problem list
+    UI->>API: GET /api/problems/progress (JWT)
+    API->>DB: Calculate solved, attempting, streak
+    DB-->>API: Return progress metrics
+    API-->>UI: Display catalog & progress summary
+
+    Note over User, UI: 2. Problem Detail & Code Editing
+    User->>UI: Select Problem (e.g. "Two Sum")
+    UI->>API: GET /api/problems/{id}
+    API->>DB: Load problem details & sample test cases
+    DB-->>API: Problem entity & sample cases
+    API-->>UI: Render statement, constraints, samples & Monaco template
+
+    Note over User, Worker: 3. Ad-Hoc Execution (Run Code)
+    User->>UI: Enter solution & click "Run Code"
+    UI->>API: POST /api/code/run { code, language, input, problemId }
+    API->>DB: Save Submission (status = PENDING)
+    API->>MQ: Publish CodeSubmissionMessage (mode = "RUN")
+    API-->>UI: HTTP 200 OK { submissionId, status: "PENDING" }
+    
+    MQ->>Worker: Consume from code.submission.queue
+    Worker->>Worker: Execute in warm container with custom input
+    Worker->>MQ: Publish CodeResultMessage (status = SUCCESS / ERROR)
+    
+    loop Poll Every 2 Seconds
+        UI->>API: GET /api/code/status/{submissionId}
+        API->>DB: Query submission verdict
+        alt Still Pending
+            API-->>UI: { status: "PENDING" }
+        else Execution Finished
+            API-->>UI: { status: "SUCCESS", output: "..." }
+        end
+    end
+
+    Note over User, Worker: 4. Formal Submission & Grading
+    User->>UI: Click "Submit Solution"
+    UI->>API: POST /api/code/submit { code, language, problemId }
+    API->>DB: Load ALL test cases (sample + hidden)
+    API->>DB: Save Submission (status = PENDING, totalCount = N)
+    API->>MQ: Publish CodeSubmissionMessage (mode = "SUBMIT", testCases)
+    API-->>UI: HTTP 200 OK { submissionId, status: "PENDING" }
+
+    MQ->>Worker: Consume submission job
+    Worker->>Worker: Generate harness & grade test cases sequentially
+    Worker->>MQ: Publish CodeResultMessage (ACCEPTED / WRONG_ANSWER, passedCount)
+    MQ->>API: Consume from code.result.queue
+    API->>DB: Update submission record
+    opt If Verdict == ACCEPTED
+        API->>DB: Increment user daily streak & update lastSubmissionDate
+    end
+
+    UI->>API: GET /api/code/status/{submissionId}
+    API-->>UI: Final verdict, passed test counts, and execution metrics

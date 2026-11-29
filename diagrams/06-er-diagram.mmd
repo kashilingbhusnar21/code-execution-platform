@@ -1,0 +1,118 @@
+erDiagram
+    users ||--o{ submissions : "submits"
+    users ||--o{ user_topic_progress : "tracks"
+    problems ||--o{ test_cases : "contains"
+    problems ||--o{ submissions : "evaluated_against"
+    problem_topics }o--|| problems : "problem_id"
+    problem_topics }o--|| topics : "topic_id"
+    career_paths ||--o{ roadmap_phases : "composed_of"
+    roadmap_phases ||--o{ learning_topics : "includes"
+    learning_topics ||--o{ user_topic_progress : "progress_recorded_for"
+
+    users {
+        bigint id PK
+        varchar username
+        varchar email UK
+        varchar password
+        int streak_count
+        date last_submission_date
+    }
+
+    problems {
+        bigint id PK
+        varchar title
+        text description
+        varchar difficulty
+        int time_limit
+        int memory_limit
+        text constraints
+        json starter_code
+        datetime created_at
+        datetime updated_at
+    }
+
+    topics {
+        bigint id PK
+        varchar name UK
+        text description
+    }
+
+    problem_topics {
+        bigint problem_id PK,FK
+        bigint topic_id PK,FK
+    }
+
+    test_cases {
+        bigint id PK
+        bigint problem_id FK
+        text input
+        text expected_output
+        boolean is_sample
+        boolean is_hidden
+        text explanation
+    }
+
+    submissions {
+        bigint id PK
+        bigint user_id FK
+        bigint problem_id FK
+        varchar language
+        varchar s3_key
+        text output
+        varchar status
+        bigint execution_time
+        int passed_count
+        int total_count
+        text error_details
+        datetime created_at
+    }
+
+    career_paths {
+        bigint id PK
+        varchar slug UK
+        varchar title
+        text description
+        varchar icon
+        int total_phases
+        int estimated_weeks
+        boolean is_active
+        datetime created_at
+        datetime updated_at
+    }
+
+    roadmap_phases {
+        bigint id PK
+        bigint career_path_id FK
+        int phase_number
+        varchar title
+        text description
+        int estimated_hours
+        varchar color
+    }
+
+    learning_topics {
+        bigint id PK
+        bigint phase_id FK
+        int sequence_order
+        varchar slug UK
+        varchar title
+        text summary
+        varchar content_path
+        int estimated_minutes
+        double total_learning_hours
+        varchar tier
+        boolean has_quiz
+        boolean has_project
+        datetime created_at
+        datetime updated_at
+    }
+
+    user_topic_progress {
+        bigint id PK
+        bigint user_id FK
+        bigint topic_id FK
+        varchar status
+        int quiz_score
+        datetime completed_at
+        datetime updated_at
+    }

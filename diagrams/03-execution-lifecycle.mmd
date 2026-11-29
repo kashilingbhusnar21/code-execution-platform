@@ -1,0 +1,55 @@
+flowchart TD
+    subgraph Ingestion["API Submission Ingestion"]
+        Req["HTTP POST /api/code/submit"] --> Validate{"Valid Request & Auth?"}
+        Validate -- No --> ErrResp["Return HTTP 400 Bad Request"]
+        Validate -- Yes --> LoadTests["Load Test Cases from MySQL"]
+        LoadTests --> SavePending["Save Submission record (status = PENDING)"]
+        SavePending --> PubQueue["Publish CodeSubmissionMessage to RabbitMQ"]
+        PubQueue --> ImmResp["Return HTTP 200 OK (submissionId, PENDING)"]
+    end
+
+    subgraph WorkerProcessing["Worker Task Lifecycle (code-worker)"]
+        SubQueue2["code.submission.queue"] --> Listen["RabbitMQConsumerService.receiveSubmission()"]
+        Listen --> ExecSvc["CodeExecutionService.evaluateSubmission()"]
+        
+        ExecSvc --> MkDir["Create ephemeral folder:\n{tempDir}/sub_{userId}_{subId}_{timestamp}"]
+        ExecSvc --> DetectHarness{"Is LeetCode Solution Class?"}
+        
+        DetectHarness -- Yes --> GenHarness["DsaHarnessGenerator:\nWrite Solution.java + Main.java\n(or solution.py + main.py / solution.h + main.cpp)"]
+        DetectHarness -- No --> WriteRaw["Write raw user code to Main file"]
+
+        GenHarness --> EnsureWarm["ContainerManagerService.ensureContainerRunning(lang)"]
+        WriteRaw --> EnsureWarm
+
+        EnsureWarm --> CompileCheck{"Language Requires Compilation?"}
+        CompileCheck -- "Java / C++" --> ExecCompile["docker exec container javac / g++"]
+        ExecCompile -- "Compile Failed" --> RetCE["Emit COMPILE_ERROR verdict"]
+        
+        CompileCheck -- "Python (No Compile)" --> GradeLoop
+        ExecCompile -- "Compile Succeeded" --> GradeLoop
+
+        subgraph GradeLoop["Sequential Test Case Grading"]
+            TC1["Execute Test Case i with docker exec"]
+            TC1 --> TCComp{"Output matches Expected?\n(OutputNormalizer.matches)"}
+            TCComp -- No / Runtime Err / Timeout --> EarlyExit["Record Failure (WA / TLE / RE)\nEarly Exit Loop"]
+            TCComp -- Yes --> IncPass["Increment passedCount"]
+            IncPass --> NextTC{"More Test Cases?"}
+            NextTC -- Yes --> TC1
+            NextTC -- No --> AllPassed["All Test Cases Passed\nVerdict = ACCEPTED"]
+        end
+
+        RetCE --> CleanUp["finally: Delete ephemeral workspace folder"]
+        EarlyExit --> CleanUp
+        AllPassed --> CleanUp
+        CleanUp --> PubResult["Publish CodeResultMessage to code.result.queue"]
+    end
+
+    subgraph ResultConsumption["Result Consumption & State Update"]
+        PubResult --> ResQueue2["code.result.queue"]
+        ResQueue2 --> ConsResult["RabbitMQResultConsumerService.handleCodeResult()"]
+        ConsResult --> UpdateDB["Update MySQL submissions row:\nstatus, output, executionTime, passedCount, errorDetails"]
+        UpdateDB --> StreakCheck{"Verdict == ACCEPTED?"}
+        StreakCheck -- Yes --> UpdateStreak["Update user streak_count & last_submission_date in MySQL"]
+        StreakCheck -- No --> Done["Completed"]
+        UpdateStreak --> Done
+    end

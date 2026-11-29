@@ -1,0 +1,40 @@
+flowchart TD
+    subgraph ContentAuthoring["Curriculum Definition & Storage"]
+        FSManifest["Canonical Manifest (Full Stack):\ncontent-manifest-fullstack.json\n(14 Phases, 98 Topics)"]
+        BEManifest["Canonical Manifest (Backend):\ncontent-manifest-backend.json\n(12 Phases, 40 Topics)"]
+        MDContent["Markdown Lesson Files on Disk:\nfrontend/src/content/tracks/java-fullstack/**/*.md"]
+    end
+
+    subgraph Seeding["Server Boot Initialization (code-api)"]
+        Seeder["LearningDataSeeder (CommandLineRunner)"]
+        FSManifest --> Seeder
+        BEManifest --> Seeder
+        Seeder -- "Idempotent Upsert" --> CPTable["career_paths table"]
+        Seeder -- "Idempotent Upsert" --> RPTable["roadmap_phases table"]
+        Seeder -- "Idempotent Upsert" --> LTTable["learning_topics table"]
+    end
+
+    subgraph FrontendNavigation["Student Navigation Workflow"]
+        TracksPage["/learning (CareerTracksPage)"]
+        RoadmapPage["/learning/:trackSlug (TrackRoadmapPage)"]
+        Overlay["RoadmapOverlay (14-Phase Animated Journey)"]
+        ReaderPage["/learning/:trackSlug/:topicSlug (TopicReaderPage)"]
+
+        TracksPage -- "Select Track" --> RoadmapPage
+        RoadmapPage -- "Click 'Explore Roadmap'" --> Overlay
+        RoadmapPage -- "Select Topic" --> ReaderPage
+    end
+
+    subgraph ClientLoading["Content Loading & Progress Lifecycle"]
+        ViteGlob["contentLoader.js (import.meta.glob eager raw)"]
+        MDContent --> ViteGlob
+        ViteGlob --> ReaderPage
+
+        ReaderPage -- "GET /api/learning/topics/{slug}" --> LearnAPI["LearningController"]
+        LearnAPI --> LTTable
+        LearnAPI -- "Fetch User Progress" --> UTPTable["user_topic_progress table"]
+        
+        ReaderPage -- "Click 'Mark as Completed'" --> PostProg["POST /api/learning/topics/{slug}/progress"]
+        PostProg --> SaveProg["Update user_topic_progress in MySQL\n(status = COMPLETED, completedAt)"]
+        SaveProg --> UTPTable
+    end

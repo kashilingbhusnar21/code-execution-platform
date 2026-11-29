@@ -16,14 +16,17 @@ import com.codeplatform.code_executor.repository.TestCaseRepository;
 import com.codeplatform.code_executor.service.CodeExecutionService;
 import com.codeplatform.code_executor.service.RabbitMQProducerService;
 import com.codeplatform.code_executor.service.S3Service;
+import com.codeplatform.code_executor.service.SseEmitterService;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -54,6 +57,9 @@ public class CodeExecutionController {
 
     @Autowired
     private TestCaseRepository testCaseRepository;
+
+    @Autowired
+    private SseEmitterService sseEmitterService;
 
     @PostMapping("/run")
     public ResponseEntity<RunResponse> executeCode(@RequestBody CodeRequest request, HttpServletRequest httpRequest) {
@@ -313,5 +319,29 @@ public class CodeExecutionController {
         );
 
         return ResponseEntity.ok(response);
+    }
+
+    @GetMapping(value = "/stream/{id}", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public ResponseEntity<SseEmitter> streamSubmissionStatus(@PathVariable Long id, HttpServletRequest httpRequest) {
+        Long userId = (Long) httpRequest.getAttribute("userId");
+        Submission submission = submissionRepository.findByIdAndUserId(id, userId).orElse(null);
+        if (submission == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        SseEmitter emitter = sseEmitterService.createEmitter(id);
+        if (submission.getStatus() != SubmissionStatus.PENDING) {
+            com.codeplatform.code_executor.dto.CodeResultMessage completed = new com.codeplatform.code_executor.dto.CodeResultMessage();
+            completed.setSubmissionId(submission.getId());
+            completed.setStatus(submission.getStatus().name());
+            completed.setOutput(submission.getOutput());
+            completed.setExecutionTimeMs(submission.getExecutionTime());
+            completed.setPassedCount(submission.getPassedCount());
+            completed.setTotalCount(submission.getTotalCount());
+            completed.setErrorMessage(submission.getErrorDetails());
+            sseEmitterService.sendVerdict(id, completed);
+        }
+
+        return ResponseEntity.ok(emitter);
     }
 }

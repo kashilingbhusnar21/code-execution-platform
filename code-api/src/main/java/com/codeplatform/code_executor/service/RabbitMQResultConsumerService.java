@@ -26,6 +26,9 @@ public class RabbitMQResultConsumerService {
     @Autowired
     private UserRepository userRepository;
 
+    @Autowired
+    private SseEmitterService sseEmitterService;
+
     @RabbitListener(queues = RabbitMQConfig.CODE_RESULT_QUEUE)
     public void handleCodeResult(CodeResultMessage result) {
         logger.info("Received code result: submissionId={}, status={}", 
@@ -73,6 +76,8 @@ public class RabbitMQResultConsumerService {
             submissionRepository.save(submission);
             logger.info("Submission updated successfully: id={}, status={}, passed={}/{}",
                     submission.getId(), submission.getStatus(), submission.getPassedCount(), submission.getTotalCount());
+
+            sseEmitterService.sendVerdict(submission.getId(), result);
 
             // Update user streak on ACCEPTED or standalone SUCCESS
             if (submission.getStatus() == SubmissionStatus.ACCEPTED ||
