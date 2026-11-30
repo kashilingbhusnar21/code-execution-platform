@@ -1,11 +1,12 @@
 import React from 'react';
 
 /**
- * DSA Solving Progress Component (LeetCode / Linear inspired)
- * Displays:
- * - Dynamic completion percentage
- * - Smooth horizontal segmented progress bar with success color (#3FB950)
- * - Detailed difficulty metrics (Easy, Medium, Hard) and attempting status
+ * DSA Solving Progress Component with Circular Donut / Pie Chart
+ * Features:
+ * - Left/Center: Multi-segment circular/donut progress indicator showing Solved / Total,
+ *   green checkmark with 'Solved' label, and 'Attempting' count underneath.
+ * - Right: Vertically stacked difficulty summaries (Easy, Medium, Hard) with styled progress bars.
+ * - Topic breakdown if available.
  */
 const DsaProgressCard = ({ userProgress, problems = [], attemptingCount = 0 }) => {
   // 1. Calculate overall counts safely
@@ -33,105 +34,217 @@ const DsaProgressCard = ({ userProgress, problems = [], attemptingCount = 0 }) =
   const hardSolved = userProgress?.difficultyStats?.HARD?.solved 
     ?? problems.filter((p) => p.difficulty === 'HARD' && solvedSet.has(String(p.id))).length;
 
+  const easyPercent = easyTotal > 0 ? Math.min(100, Math.round((easySolved / easyTotal) * 100)) : 0;
+  const mediumPercent = mediumTotal > 0 ? Math.min(100, Math.round((mediumSolved / mediumTotal) * 100)) : 0;
+  const hardPercent = hardTotal > 0 ? Math.min(100, Math.round((hardSolved / hardTotal) * 100)) : 0;
+
+  // 3. Circular SVG Donut Geometry
+  const size = 150;
+  const strokeWidth = 10;
+  const radius = (size - strokeWidth) / 2;
+  const circumference = 2 * Math.PI * radius;
+
   const safeTotal = totalProblems > 0 ? totalProblems : 1;
-  const easyPercent = (easySolved / safeTotal) * 100;
-  const mediumPercent = (mediumSolved / safeTotal) * 100;
-  const hardPercent = (hardSolved / safeTotal) * 100;
+  const easyArc = (easySolved / safeTotal) * circumference;
+  const medArc = (mediumSolved / safeTotal) * circumference;
+  const hardArc = (hardSolved / safeTotal) * circumference;
+
+  const medOffset = -easyArc;
+  const hardOffset = -(easyArc + medArc);
 
   return (
-    <div className="mb-6 rounded-xl border border-[#30363D] bg-[#161B22] p-5 shadow-sm transition-all">
-      {/* Header Info */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-2 w-2 rounded-full bg-[#3FB950] animate-pulse" />
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-[#8B949E]">
-            DSA Solving Progress
-          </h3>
-          <span className="text-xs text-[#8B949E]">•</span>
-          <span className="text-xs font-medium text-[#E6EDF3]">
-            <span className="font-semibold text-white">{solvedCount}</span>
-            <span className="text-[#8B949E]">/{totalProblems} Solved</span>
-          </span>
-          {attemptingCount > 0 && (
-            <span className="hidden sm:inline-flex items-center gap-1 text-xs text-[#D29922]">
-              <span>•</span>
-              <span>{attemptingCount} Attempting</span>
-            </span>
-          )}
-        </div>
-
+    <div className="mb-6 rounded-2xl border border-slate-800/90 bg-slate-900/80 p-6 backdrop-blur-xl shadow-2xl shadow-black/30">
+      {/* Card Header */}
+      <div className="flex items-center justify-between border-b border-slate-800/80 pb-3 mb-5">
         <div className="flex items-center gap-2">
-          <span className="text-xl font-bold tracking-tight text-[#E6EDF3]">
-            {overallPercentage}%
-          </span>
-          <span className="rounded-md border border-[#30363D] bg-[#1C2128] px-2 py-0.5 text-[11px] font-medium text-[#8B949E]">
-            Completed
+          <div className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+          <span className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+            DSA Solving Progress
           </span>
         </div>
+        <span className="rounded-full border border-cyan-500/40 bg-cyan-500/15 px-3 py-0.5 text-xs font-bold text-cyan-300 shadow-sm shadow-cyan-500/10">
+          {overallPercentage}% Completed
+        </span>
       </div>
 
-      {/* Smooth Horizontal Progress Bar */}
-      <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-[#21262D] border border-[#30363D]/60 flex">
-        {easyPercent > 0 && (
-          <div
-            className="h-full bg-[#3FB950] transition-all duration-700 ease-out"
-            style={{ width: `${easyPercent}%` }}
-            title={`Easy: ${easySolved}/${easyTotal}`}
-          />
-        )}
-        {mediumPercent > 0 && (
-          <div
-            className="h-full bg-[#D29922] transition-all duration-700 ease-out"
-            style={{ width: `${mediumPercent}%` }}
-            title={`Medium: ${mediumSolved}/${mediumTotal}`}
-          />
-        )}
-        {hardPercent > 0 && (
-          <div
-            className="h-full bg-[#F85149] transition-all duration-700 ease-out"
-            style={{ width: `${hardPercent}%` }}
-            title={`Hard: ${hardSolved}/${hardTotal}`}
-          />
-        )}
-      </div>
+      <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+        {/* Left/Center: Circular Donut Indicator */}
+        <div className="flex flex-col items-center justify-center min-w-[200px] py-1">
+          <div className="relative" style={{ width: size, height: size }}>
+            <svg
+              width={size}
+              height={size}
+              className="transform -rotate-90"
+              viewBox={`0 0 ${size} ${size}`}
+            >
+              {/* Background circular track */}
+              <circle
+                cx={size / 2}
+                cy={size / 2}
+                r={radius}
+                fill="transparent"
+                stroke="rgb(30 41 59)"
+                strokeWidth={strokeWidth}
+              />
 
-      {/* Difficulty Breakdown Grid */}
-      <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
-        {/* Easy */}
-        <div className="flex items-center justify-between rounded-lg border border-[#30363D]/70 bg-[#1C2128]/70 px-3.5 py-2">
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-[#3FB950]" />
-            <span className="text-xs font-medium text-[#E6EDF3]">Easy</span>
+              {/* Easy Arc (Cyan / Teal) */}
+              {easyArc > 0 && (
+                <circle
+                  cx={size / 2}
+                  cy={size / 2}
+                  r={radius}
+                  fill="transparent"
+                  stroke="#06b6d4"
+                  strokeWidth={strokeWidth}
+                  strokeDasharray={`${easyArc} ${circumference - easyArc}`}
+                  strokeDashoffset={0}
+                  strokeLinecap="butt"
+                  className="transition-all duration-700 ease-out"
+                />
+              )}
+
+              {/* Medium Arc (Amber / Orange) */}
+              {medArc > 0 && (
+                <circle
+                  cx={size / 2}
+                  cy={size / 2}
+                  r={radius}
+                  fill="transparent"
+                  stroke="#f59e0b"
+                  strokeWidth={strokeWidth}
+                  strokeDasharray={`${medArc} ${circumference - medArc}`}
+                  strokeDashoffset={medOffset}
+                  strokeLinecap="butt"
+                  className="transition-all duration-700 ease-out"
+                />
+              )}
+
+              {/* Hard Arc (Rose / Pink) */}
+              {hardArc > 0 && (
+                <circle
+                  cx={size / 2}
+                  cy={size / 2}
+                  r={radius}
+                  fill="transparent"
+                  stroke="#f43f5e"
+                  strokeWidth={strokeWidth}
+                  strokeDasharray={`${hardArc} ${circumference - hardArc}`}
+                  strokeDashoffset={hardOffset}
+                  strokeLinecap="butt"
+                  className="transition-all duration-700 ease-out"
+                />
+              )}
+            </svg>
+
+            {/* Centered Solved Count & Label */}
+            <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none select-none">
+              <div className="flex items-baseline justify-center">
+                <span className="text-3xl font-extrabold tracking-tight text-white drop-shadow-sm">
+                  {solvedCount}
+                </span>
+                <span className="ml-0.5 text-xs font-semibold text-slate-400">
+                  /{totalProblems}
+                </span>
+              </div>
+              <div className="mt-1 flex items-center justify-center gap-1 text-[11px] font-semibold text-emerald-400">
+                <svg className="h-3.5 w-3.5 flex-shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                  <path
+                    fillRule="evenodd"
+                    d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                    clipRule="evenodd"
+                  />
+                </svg>
+                <span>Solved</span>
+              </div>
+            </div>
           </div>
-          <div className="text-xs">
-            <span className="font-semibold text-[#3FB950]">{easySolved}</span>
-            <span className="text-[#8B949E]">/{easyTotal}</span>
+
+          {/* Attempting count indicator underneath */}
+          <div className="mt-3 flex items-center justify-center gap-1.5 text-xs font-medium text-slate-300">
+            <span className="h-2 w-2 rounded-full bg-amber-400" />
+            <span>{attemptingCount} Attempting</span>
           </div>
         </div>
 
-        {/* Medium */}
-        <div className="flex items-center justify-between rounded-lg border border-[#30363D]/70 bg-[#1C2128]/70 px-3.5 py-2">
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-[#D29922]" />
-            <span className="text-xs font-medium text-[#E6EDF3]">Medium</span>
+        {/* Right Side: Vertically Stacked Difficulty Summaries */}
+        <div className="flex flex-col gap-2.5 flex-1 max-w-sm w-full">
+          {/* Easy Summary */}
+          <div className="rounded-xl border border-cyan-500/20 bg-cyan-500/[0.06] px-4 py-2.5 transition-all hover:bg-cyan-500/[0.1] hover:border-cyan-500/40">
+            <div className="flex items-center justify-between text-xs mb-1.5">
+              <span className="font-semibold text-cyan-300">Easy</span>
+              <div className="text-xs">
+                <span className="font-bold text-white">{easySolved}</span>
+                <span className="text-slate-400">/{easyTotal}</span>
+              </div>
+            </div>
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800/80">
+              <div
+                className="h-full rounded-full bg-cyan-400 transition-all duration-500"
+                style={{ width: `${easyPercent}%` }}
+              />
+            </div>
           </div>
-          <div className="text-xs">
-            <span className="font-semibold text-[#D29922]">{mediumSolved}</span>
-            <span className="text-[#8B949E]">/{mediumTotal}</span>
+
+          {/* Medium Summary */}
+          <div className="rounded-xl border border-amber-500/20 bg-amber-500/[0.06] px-4 py-2.5 transition-all hover:bg-amber-500/[0.1] hover:border-amber-500/40">
+            <div className="flex items-center justify-between text-xs mb-1.5">
+              <span className="font-semibold text-amber-300">Medium</span>
+              <div className="text-xs">
+                <span className="font-bold text-white">{mediumSolved}</span>
+                <span className="text-slate-400">/{mediumTotal}</span>
+              </div>
+            </div>
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800/80">
+              <div
+                className="h-full rounded-full bg-amber-400 transition-all duration-500"
+                style={{ width: `${mediumPercent}%` }}
+              />
+            </div>
+          </div>
+
+          {/* Hard Summary */}
+          <div className="rounded-xl border border-rose-500/20 bg-rose-500/[0.06] px-4 py-2.5 transition-all hover:bg-rose-500/[0.1] hover:border-rose-500/40">
+            <div className="flex items-center justify-between text-xs mb-1.5">
+              <span className="font-semibold text-rose-300">Hard</span>
+              <div className="text-xs">
+                <span className="font-bold text-white">{hardSolved}</span>
+                <span className="text-slate-400">/{hardTotal}</span>
+              </div>
+            </div>
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800/80">
+              <div
+                className="h-full rounded-full bg-rose-400 transition-all duration-500"
+                style={{ width: `${hardPercent}%` }}
+              />
+            </div>
           </div>
         </div>
 
-        {/* Hard */}
-        <div className="flex items-center justify-between rounded-lg border border-[#30363D]/70 bg-[#1C2128]/70 px-3.5 py-2">
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-[#F85149]" />
-            <span className="text-xs font-medium text-[#E6EDF3]">Hard</span>
+        {/* Topic Breakdown (if available) */}
+        {userProgress?.topicStats && userProgress.topicStats.length > 0 && (
+          <div className="border-t border-slate-800/80 pt-4 lg:border-t-0 lg:border-l lg:pl-6 lg:pt-0 lg:max-w-xs w-full">
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
+              Topics
+            </div>
+            <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto pr-1 scrollbar-thin">
+              {userProgress.topicStats.map((topic) => (
+                <span
+                  key={topic.name}
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium border ${
+                    topic.solved > 0
+                      ? 'border-cyan-500/40 bg-cyan-500/15 text-cyan-300'
+                      : 'border-slate-800 bg-slate-950/60 text-slate-400'
+                  }`}
+                >
+                  <span>{topic.name}</span>
+                  <span className="rounded bg-slate-900/80 px-1 py-0.2 text-[10px] text-slate-300">
+                    {topic.solved}/{topic.total}
+                  </span>
+                </span>
+              ))}
+            </div>
           </div>
-          <div className="text-xs">
-            <span className="font-semibold text-[#F85149]">{hardSolved}</span>
-            <span className="text-[#8B949E]">/{hardTotal}</span>
-          </div>
-        </div>
+        )}
       </div>
     </div>
   );
