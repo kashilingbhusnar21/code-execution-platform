@@ -15,6 +15,17 @@ export default function Navbar() {
 
   const navLinks = [
     {
+      name: 'Dashboard',
+      path: '/home',
+      active: location.pathname === '/' || location.pathname === '/home',
+      icon: (
+        <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+          <polyline points="9 22 9 12 15 12 15 22" />
+        </svg>
+      ),
+    },
+    {
       name: 'DSA Library',
       path: '/problems',
       active: location.pathname.startsWith('/problems'),
@@ -44,7 +55,7 @@ export default function Navbar() {
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         {/* Brand / Logo + Navigation */}
         <div className="flex items-center gap-6">
-          <Link to="/problems" className="flex items-center gap-3 group">
+          <Link to="/home" className="flex items-center gap-3 group">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-sky-500/30 bg-sky-500/10 text-sky-400 shadow-lg shadow-sky-500/10 transition-all group-hover:border-sky-400/60 group-hover:bg-sky-500/20">
               <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M16 18l6-6-6-6" strokeLinecap="round" strokeLinejoin="round" />

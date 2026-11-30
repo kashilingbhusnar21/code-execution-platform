@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import LoginPage from './pages/LoginPage';
+import HomePage from './pages/HomePage';
 import EditorPage from './pages/EditorPage';
 import ProblemListPage from './pages/ProblemListPage';
 import ProblemDetailPage from './pages/ProblemDetailPage';
@@ -10,10 +11,10 @@ import { api } from './services/api';
 /**
  * RootRoute - When user opens localhost:3000 (/):
  * - If not authenticated: opens /login immediately.
- * - If authenticated: redirects to the DSA Problem Library (/problems).
+ * - If authenticated: opens the personal Developer Dashboard (/home).
  */
 const RootRoute = () => {
-  return <Navigate to={api.isAuthenticated() ? '/problems' : '/login'} replace />;
+  return <Navigate to={api.isAuthenticated() ? '/home' : '/login'} replace />;
 };
 
 function App() {
@@ -27,6 +28,14 @@ function App() {
         <Route
           path="/login"
           element={<LoginPage />}
+        />
+        <Route
+          path="/home"
+          element={
+            <ProtectedRoute>
+              <HomePage />
+            </ProtectedRoute>
+          }
         />
         <Route
           path="/problems"

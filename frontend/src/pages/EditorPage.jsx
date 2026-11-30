@@ -563,7 +563,7 @@ function EditorPage() {
         <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-xl">
           <div className="mx-auto flex h-16 w-full max-w-[1600px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
             <div className="flex min-w-0 items-center gap-6">
-              <Link to="/problems" className="flex items-center gap-3 group">
+              <Link to="/home" className="flex items-center gap-3 group">
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-sky-500/30 bg-sky-500/10 text-sky-400 shadow-lg shadow-sky-500/10 transition-all group-hover:border-sky-400/60 group-hover:bg-sky-500/20">
                   <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                     <path d="M16 18l6-6-6-6" strokeLinecap="round" strokeLinejoin="round" />
@@ -585,8 +585,20 @@ function EditorPage() {
                 </div>
               </Link>
 
-              {/* Primary Navigation matching DSA Library Navbar exactly */}
+              {/* Primary Navigation matching Navbar exactly */}
               <nav className="flex items-center gap-1.5 border-l border-slate-800 pl-4 sm:pl-6">
+                <Link
+                  to="/home"
+                  className="flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all text-slate-400 hover:bg-slate-900/60 hover:text-slate-200"
+                  title="Dashboard"
+                >
+                  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                    <polyline points="9 22 9 12 15 12 15 22" />
+                  </svg>
+                  <span>Dashboard</span>
+                </Link>
+
                 <Link
                   to="/problems"
                   className={`flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all ${
