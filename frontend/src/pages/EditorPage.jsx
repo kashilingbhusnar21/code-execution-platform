@@ -556,69 +556,69 @@ function EditorPage() {
   const isProblemMode = Boolean(problemId);
 
   return (
-    <div className="h-screen overflow-hidden bg-[#0D1117] text-[#E6EDF3]">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(88,166,255,0.08),transparent_30%),linear-gradient(to_bottom,rgba(13,17,23,0.98),rgba(13,17,23,1))]" />
+    <div className="h-screen overflow-hidden bg-[#0b1120] text-slate-100">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(59,130,246,0.14),transparent_35%),radial-gradient(circle_at_top_right,rgba(16,185,129,0.10),transparent_30%),linear-gradient(to_bottom,rgba(15,23,42,0.96),rgba(2,6,23,1))] pointer-events-none" />
 
       <div className={`relative flex h-full flex-col ${(isDragging || isVerticalDragging) ? 'select-none' : ''}`}>
-        <header className="sticky top-0 z-30 border-b border-[#30363D] bg-[#0D1117]/90 backdrop-blur-md">
-          <div className="mx-auto flex h-14 w-full max-w-[1600px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-            <div className="flex min-w-0 items-center gap-2 sm:gap-4">
-              <Link to="/problems" className="flex items-center gap-2.5 group">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#30363D] bg-[#161B22] text-[#58A6FF] shadow-sm transition-colors group-hover:border-[#58A6FF]/60 group-hover:bg-[#1C2128]">
-                  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-xl">
+          <div className="mx-auto flex h-16 w-full max-w-[1600px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+            <div className="flex min-w-0 items-center gap-6">
+              <Link to="/problems" className="flex items-center gap-3 group">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-sky-500/30 bg-sky-500/10 text-sky-400 shadow-lg shadow-sky-500/10 transition-all group-hover:border-sky-400/60 group-hover:bg-sky-500/20">
+                  <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                     <path d="M16 18l6-6-6-6" strokeLinecap="round" strokeLinejoin="round" />
                     <path d="M8 6l-6 6 6 6" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </div>
-                <div className="min-w-0">
+                <div>
                   <div className="flex items-center gap-2">
-                    <h1 className="truncate text-base font-semibold tracking-tight text-[#E6EDF3] group-hover:text-white transition-colors">
+                    <span className="text-lg font-bold tracking-tight text-white group-hover:text-sky-300 transition-colors">
                       CodeArena
-                    </h1>
-                    <span className="rounded-md border border-[#30363D] bg-[#161B22] px-1.5 py-0.5 text-[10px] font-medium tracking-wide text-[#8B949E]">
-                      {isProblemMode ? 'Problem Solver' : 'Code Editor'}
+                    </span>
+                    <span className="rounded-full border border-sky-500/30 bg-sky-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-sky-300">
+                      DSA Platform
                     </span>
                   </div>
-                  <p className="truncate text-[10px] text-[#8B949E] tracking-tight -mt-0.5 hidden sm:block">
+                  <p className="text-xs font-medium text-cyan-400/90 tracking-wide -mt-0.5 hidden sm:block">
                     Built by Kashiling Bhusnar
                   </p>
                 </div>
               </Link>
 
-              {/* Primary Navigation: DSA Problems */}
-              <nav className="flex items-center gap-1 border-l border-[#30363D] pl-3 ml-2">
+              {/* Primary Navigation matching DSA Library Navbar exactly */}
+              <nav className="flex items-center gap-1.5 border-l border-slate-800 pl-4 sm:pl-6">
                 <Link
                   to="/problems"
-                  className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-all ${
+                  className={`flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all ${
                     isProblemsActive
-                      ? 'border border-[#30363D] bg-[#161B22] text-[#E6EDF3] shadow-sm'
-                      : 'border border-[#30363D]/60 bg-[#161B22]/50 text-[#8B949E] hover:border-[#58A6FF]/50 hover:text-[#E6EDF3]'
+                      ? 'border border-sky-500/40 bg-sky-500/20 text-white shadow-md shadow-sky-500/15 ring-1 ring-sky-400/30'
+                      : 'text-slate-400 hover:bg-slate-900/60 hover:text-slate-200'
                   }`}
                   title="Browse DSA Problems"
                 >
-                  <svg
-                    className="h-3.5 w-3.5 text-[#58A6FF]"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
+                  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                     <polyline points="16 18 22 12 16 6" />
                     <polyline points="8 6 2 12 8 18" />
                   </svg>
-                  <span>DSA Problems</span>
+                  <span>DSA Library</span>
                 </Link>
-                {isProblemMode && (
-                  <Link
-                    to="/editor"
-                    className="hidden md:flex items-center gap-1.5 rounded-md border border-[#30363D]/60 bg-[#161B22]/50 px-2.5 py-1 text-xs font-medium text-[#8B949E] hover:border-[#30363D] hover:bg-[#1C2128] hover:text-[#E6EDF3] transition-all"
-                    title="Open Standalone Code Editor Workspace"
-                  >
-                    <span>Code Editor</span>
-                  </Link>
-                )}
+
+                <Link
+                  to="/editor"
+                  className={`flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all ${
+                    !isProblemsActive
+                      ? 'border border-sky-500/40 bg-sky-500/20 text-white shadow-md shadow-sky-500/15 ring-1 ring-sky-400/30'
+                      : 'text-slate-400 hover:bg-slate-900/60 hover:text-slate-200'
+                  }`}
+                  title="Code Editor"
+                >
+                  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+                    <line x1="8" y1="21" x2="16" y2="21" />
+                    <line x1="12" y1="17" x2="12" y2="21" />
+                  </svg>
+                  <span>Code Editor</span>
+                </Link>
               </nav>
             </div>
 
@@ -651,55 +651,28 @@ function EditorPage() {
                 {isRunning ? 'Running' : 'Ready'}
               </div>
 
-              <div className="relative" ref={userMenuRef}>
-                <button
-                  type="button"
-                  onClick={() => setShowUserDropdown((value) => !value)}
-                  className="flex items-center gap-3 rounded-full border border-slate-800 bg-slate-900/80 px-2.5 py-2 text-left transition-all duration-200 hover:border-slate-700 hover:bg-slate-800/90"
-                >
-                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-sky-500 to-cyan-400 text-sm font-semibold text-slate-950">
-                    {getInitial(user?.username)}
+              {/* User profile & Sign Out */}
+              {user ? (
+                <div className="flex items-center gap-3 border-l border-slate-800 pl-3">
+                  <div className="hidden sm:flex flex-col text-right">
+                    <span className="text-xs font-semibold text-slate-200 leading-none">{user?.username || 'Developer'}</span>
+                    <span className="text-[11px] text-slate-400 truncate max-w-[130px] mt-1 leading-none">{user?.email}</span>
                   </div>
-                  <div className="hidden min-w-0 sm:block">
-                    <div className="truncate text-sm font-medium text-slate-100">
-                      {user?.username || 'User'}
-                    </div>
-                    <div className="truncate text-xs text-slate-400">
-                      {user?.email || 'Signed in'}
-                    </div>
-                  </div>
-                  <svg
-                    className={`h-4 w-4 text-slate-400 transition-transform duration-200 ${showUserDropdown ? 'rotate-180' : ''}`}
-                    viewBox="0 0 20 20"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
+                  <button
+                    onClick={handleLogout}
+                    className="rounded-xl border border-slate-700 bg-slate-900/80 px-3 py-1.5 text-xs font-medium text-slate-300 hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-300 transition-all"
                   >
-                    <path d="M5 7l5 6 5-6" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </button>
-
-                {showUserDropdown && (
-                  <div className="absolute right-0 mt-2 w-64 overflow-hidden rounded-2xl border border-slate-800 bg-slate-950/95 shadow-2xl shadow-black/40 backdrop-blur-xl">
-                    <div className="border-b border-slate-800 px-4 py-4">
-                      <div className="text-sm font-medium text-slate-100">{user?.username}</div>
-                      <div className="mt-1 text-xs text-slate-400">{user?.email}</div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={handleLogout}
-                      className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm text-rose-300 transition-colors duration-200 hover:bg-rose-500/10"
-                    >
-                      <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                        <path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4" strokeLinecap="round" strokeLinejoin="round" />
-                        <path d="M10 17l5-5-5-5" strokeLinecap="round" strokeLinejoin="round" />
-                        <path d="M15 12H3" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
-                      Logout
-                    </button>
-                  </div>
-                )}
-              </div>
+                    Sign Out
+                  </button>
+                </div>
+              ) : (
+                <Link
+                  to="/login"
+                  className="rounded-xl border border-sky-500/30 bg-sky-500/15 px-3.5 py-1.5 text-xs font-semibold text-sky-200 shadow-sm hover:border-sky-400/50 hover:bg-sky-500/25 transition-all"
+                >
+                  Sign In
+                </Link>
+              )}
             </div>
           </div>
         </header>
