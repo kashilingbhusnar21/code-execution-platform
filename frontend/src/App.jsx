@@ -4,19 +4,16 @@ import LoginPage from './pages/LoginPage';
 import EditorPage from './pages/EditorPage';
 import ProblemListPage from './pages/ProblemListPage';
 import ProblemDetailPage from './pages/ProblemDetailPage';
-import CareerTracksPage from './pages/CareerTracksPage';
-import TrackRoadmapPage from './pages/TrackRoadmapPage';
-import TopicReaderPage from './pages/TopicReaderPage';
 import ProtectedRoute from './routes/ProtectedRoute';
 import { api } from './services/api';
 
 /**
  * RootRoute - When user opens localhost:3000 (/):
  * - If not authenticated: opens /login immediately.
- * - If authenticated: redirects to the career learning dashboard (/learning).
+ * - If authenticated: redirects to the DSA Problem Library (/problems).
  */
 const RootRoute = () => {
-  return <Navigate to={api.isAuthenticated() ? '/learning' : '/login'} replace />;
+  return <Navigate to={api.isAuthenticated() ? '/problems' : '/login'} replace />;
 };
 
 function App() {
@@ -38,18 +35,6 @@ function App() {
         <Route
           path="/problems/:id"
           element={<ProblemDetailPage />}
-        />
-        <Route
-          path="/learning"
-          element={<CareerTracksPage />}
-        />
-        <Route
-          path="/learning/:trackSlug"
-          element={<TrackRoadmapPage />}
-        />
-        <Route
-          path="/learning/:trackSlug/:topicSlug"
-          element={<TopicReaderPage />}
         />
         <Route
           path="/editor"

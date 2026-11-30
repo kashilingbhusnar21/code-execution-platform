@@ -15,21 +15,8 @@ export default function Navbar() {
 
   const navLinks = [
     {
-      name: 'Career Roadmaps',
-      path: '/learning',
-      badge: 'PRO',
-      active: location.pathname.startsWith('/learning'),
-      icon: (
-        <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-        </svg>
-      ),
-    },
-    {
       name: 'DSA Library',
       path: '/problems',
-      badge: null,
       active: location.pathname.startsWith('/problems'),
       icon: (
         <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -41,7 +28,6 @@ export default function Navbar() {
     {
       name: 'Code Editor',
       path: '/editor',
-      badge: null,
       active: location.pathname === '/editor',
       icon: (
         <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -54,52 +40,46 @@ export default function Navbar() {
   ];
 
   return (
-    <header className="relative z-30 border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-        {/* Brand / Logo */}
+    <header className="sticky top-0 z-40 border-b border-[#30363D] bg-[#0D1117]/90 backdrop-blur-md">
+      <div className="mx-auto flex h-14 w-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        {/* Brand / Logo + Navigation */}
         <div className="flex items-center gap-6">
-          <Link to="/learning" className="flex items-center gap-3 group">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-sky-500/20 bg-sky-500/10 text-sky-400 shadow-lg shadow-sky-500/10 group-hover:border-sky-400/50 transition-all">
-              <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M12 2L2 7l10 5 10-5-10-5z" />
-                <path d="M2 17l10 5 10-5" />
-                <path d="M2 12l10 5 10-5" />
+          <Link to="/problems" className="flex items-center gap-2.5 group">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#30363D] bg-[#161B22] text-[#58A6FF] shadow-sm transition-colors group-hover:border-[#58A6FF]/60 group-hover:bg-[#1C2128]">
+              <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M16 18l6-6-6-6" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M8 6l-6 6 6 6" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-lg font-bold tracking-tight text-white group-hover:text-sky-300 transition-colors">
+                <span className="text-base font-semibold tracking-tight text-[#E6EDF3] group-hover:text-white transition-colors">
                   CodeArena
                 </span>
-                <span className="rounded-full border border-sky-500/30 bg-sky-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-sky-300">
-                  Career Suite
+                <span className="rounded-md border border-[#30363D] bg-[#161B22] px-1.5 py-0.5 text-[10px] font-medium tracking-wide text-[#8B949E]">
+                  DSA
                 </span>
               </div>
-              <p className="truncate text-xs font-medium text-cyan-400/90 tracking-wide">
+              <p className="text-[10px] text-[#8B949E] tracking-tight -mt-0.5 hidden sm:block">
                 Built by Kashiling Bhusnar
               </p>
             </div>
           </Link>
 
           {/* Nav Links */}
-          <nav className="hidden md:flex items-center gap-1.5 border-l border-slate-800 pl-6">
+          <nav className="flex items-center gap-1 border-l border-[#30363D] pl-4 sm:pl-6">
             {navLinks.map((link) => (
               <Link
                 key={link.name}
                 to={link.path}
-                className={`flex items-center gap-2 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all ${
+                className={`flex items-center gap-2 rounded-md px-3 py-1.5 text-xs font-medium transition-all ${
                   link.active
-                    ? 'border border-sky-500/40 bg-sky-500/20 text-white shadow-md shadow-sky-500/10 ring-1 ring-sky-400/30'
-                    : 'text-slate-400 hover:bg-slate-900/60 hover:text-slate-200'
+                    ? 'border border-[#30363D] bg-[#161B22] text-[#E6EDF3] shadow-sm'
+                    : 'text-[#8B949E] hover:bg-[#161B22]/60 hover:text-[#E6EDF3]'
                 }`}
               >
-                {link.icon}
+                <span className={link.active ? 'text-[#58A6FF]' : 'text-[#8B949E]'}>{link.icon}</span>
                 <span>{link.name}</span>
-                {link.badge && (
-                  <span className="rounded bg-sky-400/20 px-1.5 py-0.2 text-[9px] font-bold text-sky-300">
-                    {link.badge}
-                  </span>
-                )}
               </Link>
             ))}
           </nav>
@@ -110,12 +90,12 @@ export default function Navbar() {
           {isAuth ? (
             <div className="flex items-center gap-3">
               <div className="hidden sm:flex flex-col text-right">
-                <span className="text-xs font-semibold text-slate-200">{user?.username || 'Developer'}</span>
-                <span className="text-[10px] text-slate-400 truncate max-w-[150px]">{user?.email}</span>
+                <span className="text-xs font-medium text-[#E6EDF3] leading-none">{user?.username || 'Developer'}</span>
+                <span className="text-[10px] text-[#8B949E] truncate max-w-[140px] mt-0.5 leading-none">{user?.email}</span>
               </div>
               <button
                 onClick={handleLogout}
-                className="rounded-xl border border-slate-700 bg-slate-900/80 px-3 py-1.5 text-xs font-medium text-slate-300 hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-300 transition-all"
+                className="rounded-md border border-[#30363D] bg-[#161B22] px-2.5 py-1.5 text-xs font-medium text-[#8B949E] hover:border-[#F85149]/40 hover:bg-[#F85149]/10 hover:text-[#F85149] transition-all"
               >
                 Sign Out
               </button>
@@ -123,7 +103,7 @@ export default function Navbar() {
           ) : (
             <Link
               to="/login"
-              className="rounded-xl border border-sky-500/30 bg-sky-500/15 px-3.5 py-1.5 text-xs font-semibold text-sky-200 shadow-sm hover:border-sky-400/50 hover:bg-sky-500/25 transition-all"
+              className="rounded-md border border-[#30363D] bg-[#161B22] px-3 py-1.5 text-xs font-medium text-[#58A6FF] hover:border-[#58A6FF]/50 hover:bg-[#1C2128] transition-all"
             >
               Sign In
             </Link>

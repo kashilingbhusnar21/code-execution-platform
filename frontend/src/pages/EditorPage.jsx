@@ -556,51 +556,48 @@ function EditorPage() {
   const isProblemMode = Boolean(problemId);
 
   return (
-    <div className="h-screen overflow-hidden bg-[#0b1120] text-slate-100">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(59,130,246,0.16),transparent_30%),radial-gradient(circle_at_top_right,rgba(16,185,129,0.10),transparent_25%),linear-gradient(to_bottom,rgba(15,23,42,0.92),rgba(2,6,23,1))]" />
+    <div className="h-screen overflow-hidden bg-[#0D1117] text-[#E6EDF3]">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(88,166,255,0.08),transparent_30%),linear-gradient(to_bottom,rgba(13,17,23,0.98),rgba(13,17,23,1))]" />
 
       <div className={`relative flex h-full flex-col ${(isDragging || isVerticalDragging) ? 'select-none' : ''}`}>
-        <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-xl">
-          <div className="mx-auto flex h-16 w-full max-w-[1600px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-30 border-b border-[#30363D] bg-[#0D1117]/90 backdrop-blur-md">
+          <div className="mx-auto flex h-14 w-full max-w-[1600px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
             <div className="flex min-w-0 items-center gap-2 sm:gap-4">
-              <Link to="/problems" className="flex items-center gap-3 group">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-sky-500/20 bg-sky-500/10 text-sky-300 shadow-lg shadow-sky-500/10 transition-transform group-hover:scale-105">
-                  <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+              <Link to="/problems" className="flex items-center gap-2.5 group">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#30363D] bg-[#161B22] text-[#58A6FF] shadow-sm transition-colors group-hover:border-[#58A6FF]/60 group-hover:bg-[#1C2128]">
+                  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                     <path d="M16 18l6-6-6-6" strokeLinecap="round" strokeLinejoin="round" />
                     <path d="M8 6l-6 6 6 6" strokeLinecap="round" strokeLinejoin="round" />
-                    <path d="M14 4L10 20" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <h1 className="truncate text-lg font-semibold tracking-tight text-slate-50 sm:text-xl">
+                    <h1 className="truncate text-base font-semibold tracking-tight text-[#E6EDF3] group-hover:text-white transition-colors">
                       CodeArena
                     </h1>
-                    <span className="rounded-full border border-slate-700 bg-slate-900 px-2 py-0.5 text-[11px] font-medium uppercase tracking-[0.18em] text-slate-300">
-                      {isProblemMode ? 'Problem Solver' : 'Dev Tool'}
+                    <span className="rounded-md border border-[#30363D] bg-[#161B22] px-1.5 py-0.5 text-[10px] font-medium tracking-wide text-[#8B949E]">
+                      {isProblemMode ? 'Problem Solver' : 'Code Editor'}
                     </span>
                   </div>
-                  <p className="truncate text-xs font-medium text-cyan-400/90 tracking-wide">
+                  <p className="truncate text-[10px] text-[#8B949E] tracking-tight -mt-0.5 hidden sm:block">
                     Built by Kashiling Bhusnar
                   </p>
                 </div>
               </Link>
 
               {/* Primary Navigation: DSA Problems */}
-              <nav className="flex items-center gap-1.5 border-l border-slate-800 pl-2 sm:pl-3 ml-1 sm:ml-2">
+              <nav className="flex items-center gap-1 border-l border-[#30363D] pl-3 ml-2">
                 <Link
                   to="/problems"
-                  className={`group flex items-center gap-1.5 sm:gap-2 rounded-xl border px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-medium transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${
+                  className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-all ${
                     isProblemsActive
-                      ? 'border-cyan-400/70 bg-cyan-500/25 text-white shadow-md shadow-cyan-500/20 ring-1 ring-cyan-400/30'
-                      : 'border-cyan-500/30 bg-cyan-500/10 text-cyan-100/90 shadow-sm shadow-cyan-500/5 hover:border-cyan-400/50 hover:bg-cyan-500/20 hover:text-white hover:shadow-cyan-500/15'
+                      ? 'border border-[#30363D] bg-[#161B22] text-[#E6EDF3] shadow-sm'
+                      : 'border border-[#30363D]/60 bg-[#161B22]/50 text-[#8B949E] hover:border-[#58A6FF]/50 hover:text-[#E6EDF3]'
                   }`}
                   title="Browse DSA Problems"
                 >
                   <svg
-                    className={`h-4 w-4 shrink-0 transition-colors duration-200 ${
-                      isProblemsActive ? 'text-cyan-300' : 'text-cyan-400 group-hover:text-cyan-200'
-                    }`}
+                    className="h-3.5 w-3.5 text-[#58A6FF]"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -611,15 +608,15 @@ function EditorPage() {
                     <polyline points="16 18 22 12 16 6" />
                     <polyline points="8 6 2 12 8 18" />
                   </svg>
-                  <span className="font-semibold tracking-tight">DSA Problems</span>
+                  <span>DSA Problems</span>
                 </Link>
                 {isProblemMode && (
                   <Link
                     to="/editor"
-                    className="hidden md:flex items-center gap-1.5 rounded-xl border border-slate-800/60 bg-slate-900/40 px-2.5 py-1.5 text-xs font-medium text-slate-400 transition-all duration-200 hover:border-slate-700 hover:bg-slate-800/60 hover:text-slate-200"
-                    title="Open Standalone Dev Tool Workspace"
+                    className="hidden md:flex items-center gap-1.5 rounded-md border border-[#30363D]/60 bg-[#161B22]/50 px-2.5 py-1 text-xs font-medium text-[#8B949E] hover:border-[#30363D] hover:bg-[#1C2128] hover:text-[#E6EDF3] transition-all"
+                    title="Open Standalone Code Editor Workspace"
                   >
-                    <span>Dev Tool</span>
+                    <span>Code Editor</span>
                   </Link>
                 )}
               </nav>
