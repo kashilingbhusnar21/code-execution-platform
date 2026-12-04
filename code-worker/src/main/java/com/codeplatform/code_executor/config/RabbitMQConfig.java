@@ -12,14 +12,36 @@ import org.springframework.context.annotation.Configuration;
 public class RabbitMQConfig {
 
     public static final String CODE_SUBMISSION_QUEUE = "code.submission.queue";
+    public static final String CODE_SUBMISSION_DLQ = "code.submission.dlq";
+    public static final String CODE_SUBMISSION_DLX = "code.submission.dlx";
     public static final String CODE_RESULT_QUEUE = "code.result.queue";
     public static final String CODE_EXCHANGE = "code.exchange";
     public static final String CODE_SUBMISSION_ROUTING_KEY = "code.submission";
     public static final String CODE_RESULT_ROUTING_KEY = "code.result";
 
     @Bean
+    public DirectExchange codeSubmissionDlx() {
+        return new DirectExchange(CODE_SUBMISSION_DLX, true, false);
+    }
+
+    @Bean
+    public Queue codeSubmissionDlq() {
+        return QueueBuilder.durable(CODE_SUBMISSION_DLQ).build();
+    }
+
+    @Bean
+    public Binding codeSubmissionDlqBinding() {
+        return BindingBuilder.bind(codeSubmissionDlq())
+                .to(codeSubmissionDlx())
+                .with(CODE_SUBMISSION_QUEUE);
+    }
+
+    @Bean
     public Queue codeSubmissionQueue() {
-        return new Queue(CODE_SUBMISSION_QUEUE, true);
+        return QueueBuilder.durable(CODE_SUBMISSION_QUEUE)
+                .withArgument("x-dead-letter-exchange", CODE_SUBMISSION_DLX)
+                .withArgument("x-dead-letter-routing-key", CODE_SUBMISSION_QUEUE)
+                .build();
     }
 
     @Bean

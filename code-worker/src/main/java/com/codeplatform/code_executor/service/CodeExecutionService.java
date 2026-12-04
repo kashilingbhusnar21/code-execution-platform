@@ -232,33 +232,37 @@ public class CodeExecutionService {
                         "Unsupported language: " + language, Collections.emptyList());
             }
 
-            // Compilation step if needed
-            if (compileCmd != null) {
-                ContainerManagerService.ExecResult compileResult = containerManager.exec(langLower, workDir, compileCmd, null);
-                if (compileResult.isTimedOut()) {
-                    return new GradingResult(SubmissionStatus.TIME_LIMIT_EXCEEDED, 0, testCases.size(),
-                            0L, "Compilation timed out.", Collections.emptyList());
+            String leasedContainer = containerManager.acquireContainer(langLower);
+            try {
+                // Compilation step if needed
+                if (compileCmd != null) {
+                    ContainerManagerService.ExecResult compileResult =
+                            containerManager.execInContainer(leasedContainer, workDir, compileCmd, null);
+                    if (compileResult.isTimedOut()) {
+                        return new GradingResult(SubmissionStatus.TIME_LIMIT_EXCEEDED, 0, testCases.size(),
+                                0L, "Compilation timed out.", Collections.emptyList());
+                    }
+                    if (compileResult.getExitCode() != 0) {
+                        String compOutput = compileResult.getOutput() == null ? "Compilation failed" : compileResult.getOutput();
+                        return new GradingResult(SubmissionStatus.COMPILE_ERROR, 0, testCases.size(),
+                                0L, compOutput, Collections.emptyList());
+                    }
                 }
-                if (compileResult.getExitCode() != 0) {
-                    String compOutput = compileResult.getOutput() == null ? "Compilation failed" : compileResult.getOutput();
-                    return new GradingResult(SubmissionStatus.COMPILE_ERROR, 0, testCases.size(),
-                            0L, compOutput, Collections.emptyList());
-                }
-            }
 
-            // Test case execution loop
-            List<TestCaseResultItem> results = new ArrayList<>();
-            int passedCount = 0;
-            long totalExecutionTimeMs = 0L;
-            SubmissionStatus finalStatus = SubmissionStatus.ACCEPTED;
-            String errorDetails = null;
+                // Test case execution loop
+                List<TestCaseResultItem> results = new ArrayList<>();
+                int passedCount = 0;
+                long totalExecutionTimeMs = 0L;
+                SubmissionStatus finalStatus = SubmissionStatus.ACCEPTED;
+                String errorDetails = null;
 
-            for (int i = 0; i < testCases.size(); i++) {
-                TestCaseItem tc = testCases.get(i);
-                int tcNumber = i + 1;
-                long start = System.currentTimeMillis();
+                for (int i = 0; i < testCases.size(); i++) {
+                    TestCaseItem tc = testCases.get(i);
+                    int tcNumber = i + 1;
+                    long start = System.currentTimeMillis();
 
-                ContainerManagerService.ExecResult runResult = containerManager.exec(langLower, workDir, runCmd, tc.getInput());
+                    ContainerManagerService.ExecResult runResult =
+                            containerManager.execInContainer(leasedContainer, workDir, runCmd, tc.getInput());
                 long tcDuration = System.currentTimeMillis() - start;
                 totalExecutionTimeMs += tcDuration;
 
@@ -331,8 +335,11 @@ public class CodeExecutionService {
                 }
             }
 
-            return new GradingResult(finalStatus, passedCount, testCases.size(),
-                    totalExecutionTimeMs, errorDetails, results);
+                return new GradingResult(finalStatus, passedCount, testCases.size(),
+                        totalExecutionTimeMs, errorDetails, results);
+            } finally {
+                containerManager.releaseContainer(langLower, leasedContainer);
+            }
 
         } catch (Exception e) {
             logger.error("Error evaluating submission id=" + submissionId, e);

@@ -6,11 +6,16 @@ import com.codeplatform.code_executor.dto.CodeSubmissionMessage;
 import com.codeplatform.code_executor.dto.GradingResult;
 import com.codeplatform.code_executor.executor.ExecutorRegistry;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.rabbitmq.client.Channel;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
+import org.springframework.amqp.support.AmqpHeaders;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.messaging.handler.annotation.Header;
 import org.springframework.stereotype.Service;
+
+import java.io.IOException;
 
 @Service
 public class RabbitMQConsumerService {
@@ -31,8 +36,11 @@ public class RabbitMQConsumerService {
     private RabbitMQProducerService producerService;
 
     @RabbitListener(queues = RabbitMQConfig.CODE_SUBMISSION_QUEUE)
-    public void handleCodeSubmission(CodeSubmissionMessage message) {
-        logger.info("Received code submission: submissionId={}, mode={}, language={}", 
+    public void handleCodeSubmission(
+            CodeSubmissionMessage message,
+            Channel channel,
+            @Header(AmqpHeaders.DELIVERY_TAG) long deliveryTag) throws IOException {
+        logger.info("Received code submission: submissionId={}, mode={}, language={}",
                 message.getSubmissionId(), message.getMode(), message.getLanguage());
 
         CodeResultMessage resultMessage = new CodeResultMessage();
@@ -41,13 +49,14 @@ public class RabbitMQConsumerService {
         try {
             // Validate language support
             if (executorRegistry.find(message.getLanguage()).isEmpty()) {
-                String errorMsg = "Language '" + message.getLanguage() + "' is not supported. Supported: " 
+                String errorMsg = "Language '" + message.getLanguage() + "' is not supported. Supported: "
                         + executorRegistry.getSupportedLanguages();
                 logger.error(errorMsg);
                 resultMessage.setStatus("COMPILE_ERROR");
                 resultMessage.setErrorMessage(errorMsg);
                 resultMessage.setExecutionTimeMs(0L);
                 producerService.sendCodeResult(resultMessage);
+                channel.basicAck(deliveryTag, false);
                 return;
             }
 
@@ -61,6 +70,7 @@ public class RabbitMQConsumerService {
                 resultMessage.setErrorMessage(errorMsg);
                 resultMessage.setExecutionTimeMs(0L);
                 producerService.sendCodeResult(resultMessage);
+                channel.basicAck(deliveryTag, false);
                 return;
             }
 
@@ -94,6 +104,7 @@ public class RabbitMQConsumerService {
                         grading.getTotalCount(), grading.getTotalExecutionTimeMs());
 
                 producerService.sendCodeResult(resultMessage);
+                channel.basicAck(deliveryTag, false);
                 return;
             }
 
@@ -117,14 +128,22 @@ public class RabbitMQConsumerService {
             logger.info("Code execution completed: submissionId={}, status={}, time={}ms",
                     message.getSubmissionId(), response.getStatus(), response.getExecutionTimeMs());
 
-        } catch (Exception e) {
-            logger.error("Error processing code submission: submissionId={}", message.getSubmissionId(), e);
-            resultMessage.setStatus("ERROR");
-            resultMessage.setErrorMessage("Execution failed: " + e.getMessage());
-            resultMessage.setExecutionTimeMs(0L);
-        }
+            // Send result back to result queue, then acknowledge message
+            producerService.sendCodeResult(resultMessage);
+            channel.basicAck(deliveryTag, false);
 
-        // Send result back to result queue
-        producerService.sendCodeResult(resultMessage);
+        } catch (Exception e) {
+            logger.error("Error processing code submission: submissionId={}, routing to DLQ", message.getSubmissionId(), e);
+            try {
+                resultMessage.setStatus("ERROR");
+                resultMessage.setErrorMessage("Execution failed: " + e.getMessage());
+                resultMessage.setExecutionTimeMs(0L);
+                producerService.sendCodeResult(resultMessage);
+            } catch (Exception publishEx) {
+                logger.error("Failed to publish ERROR verdict for submissionId={}: {}", message.getSubmissionId(), publishEx.getMessage());
+            }
+            // NACK with requeue=false -> routes poison-pill / unrecoverable message to code.submission.dlq
+            channel.basicNack(deliveryTag, false, false);
+        }
     }
 }

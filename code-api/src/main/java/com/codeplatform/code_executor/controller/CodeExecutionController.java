@@ -125,16 +125,11 @@ public class CodeExecutionController {
                 "RUN",
                 null
         );
-        rabbitMQProducerService.sendCodeSubmission(message);
-
-        // Return immediate response with submission ID
-        RunResponse response = new RunResponse();
-        response.setOutput("Submission queued for execution. Use the submission ID to check status.");
-        response.setStatus("PENDING");
-        response.setExecutionTimeMs(0L);
-        response.setSubmissionId(submission.getId());
-
-        return ResponseEntity.ok(response);
+        return enqueueSubmission(
+                submission,
+                message,
+                "Submission queued for execution. Use the submission ID to check status."
+        );
     }
 
     @PostMapping("/submit")
@@ -217,15 +212,33 @@ public class CodeExecutionController {
                 "SUBMIT",
                 testCaseItems
         );
-        rabbitMQProducerService.sendCodeSubmission(message);
+        return enqueueSubmission(
+                submission,
+                message,
+                "Submission queued for evaluation. Checking results..."
+        );
+    }
 
-        RunResponse response = new RunResponse();
-        response.setOutput("Submission queued for evaluation. Checking results...");
-        response.setStatus("PENDING");
-        response.setExecutionTimeMs(0L);
-        response.setSubmissionId(submission.getId());
-
-        return ResponseEntity.ok(response);
+    private ResponseEntity<RunResponse> enqueueSubmission(
+            Submission submission,
+            CodeSubmissionMessage message,
+            String queuedOutputMessage) {
+        try {
+            rabbitMQProducerService.sendCodeSubmission(message);
+            RunResponse response = new RunResponse();
+            response.setOutput(queuedOutputMessage);
+            response.setStatus("PENDING");
+            response.setExecutionTimeMs(0L);
+            response.setSubmissionId(submission.getId());
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            logger.error("Failed to publish submission {} to RabbitMQ: {}", submission.getId(), e.getMessage(), e);
+            submission.setStatus(SubmissionStatus.ERROR);
+            submission.setErrorDetails("Execution queue temporarily unavailable. Please try again.");
+            submissionRepository.save(submission);
+            return ResponseEntity.status(503)
+                    .body(RunResponse.error("Execution service temporarily unavailable. Please try again."));
+        }
     }
 
     @GetMapping("/history")
