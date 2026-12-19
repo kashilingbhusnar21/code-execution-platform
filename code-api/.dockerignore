@@ -1,0 +1,15 @@
+# Build & IDE outputs
+target/
+.idea/
+*.iml
+.vscode/
+
+# Git & docs
+.git/
+.gitignore
+*.md
+
+# Local secrets & logs
+.env
+.env.*
+*.log

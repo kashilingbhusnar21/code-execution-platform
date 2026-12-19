@@ -133,17 +133,9 @@ public class RabbitMQConsumerService {
             channel.basicAck(deliveryTag, false);
 
         } catch (Exception e) {
-            logger.error("Error processing code submission: submissionId={}, routing to DLQ", message.getSubmissionId(), e);
-            try {
-                resultMessage.setStatus("ERROR");
-                resultMessage.setErrorMessage("Execution failed: " + e.getMessage());
-                resultMessage.setExecutionTimeMs(0L);
-                producerService.sendCodeResult(resultMessage);
-            } catch (Exception publishEx) {
-                logger.error("Failed to publish ERROR verdict for submissionId={}: {}", message.getSubmissionId(), publishEx.getMessage());
-            }
-            // NACK with requeue=false -> routes poison-pill / unrecoverable message to code.submission.dlq
-            channel.basicNack(deliveryTag, false, false);
+            logger.error("Error processing code submission: submissionId={}, will retry before routing to DLQ",
+                    message.getSubmissionId(), e);
+            throw new RuntimeException("Failed to process submissionId=" + message.getSubmissionId(), e);
         }
     }
 }

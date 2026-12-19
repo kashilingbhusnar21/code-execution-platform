@@ -15,6 +15,8 @@ public class RabbitMQConfig {
     public static final String CODE_SUBMISSION_DLQ = "code.submission.dlq";
     public static final String CODE_SUBMISSION_DLX = "code.submission.dlx";
     public static final String CODE_RESULT_QUEUE = "code.result.queue";
+    public static final String CODE_RESULT_DLQ = "code.result.dlq";
+    public static final String CODE_RESULT_DLX = "code.result.dlx";
     public static final String CODE_EXCHANGE = "code.exchange";
     public static final String CODE_SUBMISSION_ROUTING_KEY = "code.submission";
     public static final String CODE_RESULT_ROUTING_KEY = "code.result";
@@ -45,8 +47,28 @@ public class RabbitMQConfig {
     }
 
     @Bean
+    public DirectExchange codeResultDlx() {
+        return new DirectExchange(CODE_RESULT_DLX, true, false);
+    }
+
+    @Bean
+    public Queue codeResultDlq() {
+        return QueueBuilder.durable(CODE_RESULT_DLQ).build();
+    }
+
+    @Bean
+    public Binding codeResultDlqBinding() {
+        return BindingBuilder.bind(codeResultDlq())
+                .to(codeResultDlx())
+                .with(CODE_RESULT_QUEUE);
+    }
+
+    @Bean
     public Queue codeResultQueue() {
-        return new Queue(CODE_RESULT_QUEUE, true);
+        return QueueBuilder.durable(CODE_RESULT_QUEUE)
+                .withArgument("x-dead-letter-exchange", CODE_RESULT_DLX)
+                .withArgument("x-dead-letter-routing-key", CODE_RESULT_QUEUE)
+                .build();
     }
 
     @Bean

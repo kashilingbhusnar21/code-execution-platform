@@ -14,12 +14,14 @@ import java.nio.file.Path;
  */
 public abstract class AbstractDockerExecutor implements CodeExecutor {
 
-    protected static final Path BASE_FOLDER = ContainerManagerService.HOST_TEMP_DIR;
-
     private final Logger logger = LoggerFactory.getLogger(getClass());
 
     @Autowired
     protected ContainerManagerService containerManager;
+
+    protected Path getBaseFolder() {
+        return containerManager.getHostTempDir();
+    }
 
     /**
      * Runs a command inside the warm language container with cwd = unique work folder.

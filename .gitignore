@@ -81,3 +81,9 @@ C:/temp/
 *.bak
 *.tmp
 .cache/
+
+# --- Terraform ---
+.terraform/
+*.tfstate
+*.tfstate.*
+terraform.tfvars

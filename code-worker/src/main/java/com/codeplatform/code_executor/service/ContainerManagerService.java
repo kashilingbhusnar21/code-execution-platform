@@ -119,6 +119,10 @@ public class ContainerManagerService {
         return Math.max(1, poolSize);
     }
 
+    public Path getHostTempDir() {
+        return HOST_TEMP_DIR;
+    }
+
     /**
      * Borrows an idle container from the language pool, executes a single command inside it,
      * and returns the container to the pool.

@@ -1,0 +1,13 @@
+services:
+  code-worker:
+    image: ${IMAGE_REGISTRY}/codearena-worker:${IMAGE_TAG:-latest}
+    container_name: codearena-worker
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      SPRING_RABBITMQ_HOST: ${CORE_PRIVATE_IP}
+      WORKER_TEMP_DIR: /tmp/code-worker
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /tmp/code-worker:/tmp/code-worker

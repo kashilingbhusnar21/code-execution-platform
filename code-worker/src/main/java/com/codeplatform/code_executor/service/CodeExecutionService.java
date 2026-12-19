@@ -26,7 +26,6 @@ import java.util.Optional;
 public class CodeExecutionService {
 
     private static final Logger logger = LoggerFactory.getLogger(CodeExecutionService.class);
-    private static final Path BASE_FOLDER = ContainerManagerService.HOST_TEMP_DIR;
 
     @Autowired
     private ExecutorRegistry executorRegistry;
@@ -71,10 +70,11 @@ public class CodeExecutionService {
         String timestamp = String.valueOf(Instant.now().toEpochMilli());
         String uniqueFolder = userId + "_" + timestamp;
         String fileName = executor.getSourceFileName();
-        String filePath = BASE_FOLDER.resolve(uniqueFolder).resolve(fileName).toString();
+        Path baseFolder = containerManager.getHostTempDir();
+        String filePath = baseFolder.resolve(uniqueFolder).resolve(fileName).toString();
 
         try {
-            Path tempDir = BASE_FOLDER.resolve(uniqueFolder);
+            Path tempDir = baseFolder.resolve(uniqueFolder);
             Files.createDirectories(tempDir);
             Files.write(Paths.get(filePath), code.getBytes(StandardCharsets.UTF_8));
             logger.info("Code saved to temp file: {}", filePath);
@@ -122,7 +122,7 @@ public class CodeExecutionService {
 
         String uniqueFolder = "sub_" + (userId != null ? userId : 0) + "_" + (submissionId != null ? submissionId : 0)
                 + "_" + Instant.now().toEpochMilli();
-        Path workDir = BASE_FOLDER.resolve(uniqueFolder);
+        Path workDir = containerManager.getHostTempDir().resolve(uniqueFolder);
 
         try {
             Files.createDirectories(workDir);

@@ -11,6 +11,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -39,6 +40,13 @@ public class RabbitMQResultConsumerService {
             
             if (submission == null) {
                 logger.error("Submission not found for id: {}", result.getSubmissionId());
+                return;
+            }
+
+            if (submission.getStatus() != SubmissionStatus.PENDING
+                    && submission.getStatus() != SubmissionStatus.RUNNING) {
+                logger.info("Submission {} already finalized with status {}, ignoring duplicate result.",
+                        submission.getId(), submission.getStatus());
                 return;
             }
 
@@ -85,8 +93,12 @@ public class RabbitMQResultConsumerService {
                 updateUserStreak(submission.getUserId());
             }
 
+        } catch (ObjectOptimisticLockingFailureException e) {
+            logger.info("Concurrent update detected for submissionId={}, another worker's result was already saved.",
+                    result.getSubmissionId());
         } catch (Exception e) {
             logger.error("Error processing code result: submissionId={}", result.getSubmissionId(), e);
+            throw new RuntimeException("Failed to persist code result for submissionId=" + result.getSubmissionId(), e);
         }
     }
 
