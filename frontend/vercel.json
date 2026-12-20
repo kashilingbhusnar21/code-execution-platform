@@ -1,5 +1,7 @@
 {
-  "routes": [
-    { "src": "/(.*)", "dest": "/" }
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://codearena-kashiling.duckdns.org/api/:path*" },
+    { "source": "/auth/:path*", "destination": "https://codearena-kashiling.duckdns.org/auth/:path*" },
+    { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
