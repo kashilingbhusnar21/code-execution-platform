@@ -24,9 +24,15 @@ public class JwtFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
 
         String authorizationHeader = request.getHeader("Authorization");
+        String token = null;
 
         if (authorizationHeader != null && authorizationHeader.startsWith("Bearer ")) {
-            String token = authorizationHeader.substring(7);
+            token = authorizationHeader.substring(7);
+        } else if (request.getRequestURI().startsWith("/api/code/stream/")) {
+            token = request.getParameter("token");
+        }
+
+        if (token != null && !token.isBlank()) {
 
             if (jwtUtil.validateToken(token)) {
                 Long userId = jwtUtil.getUserId(token);

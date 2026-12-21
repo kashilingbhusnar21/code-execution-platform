@@ -355,6 +355,86 @@ function EditorPage() {
     return 'SUCCESS';
   };
 
+  const TERMINAL_STATUSES = new Set([
+    'ACCEPTED',
+    'WRONG_ANSWER',
+    'COMPILE_ERROR',
+    'COMPILATION_ERROR',
+    'TIME_LIMIT_EXCEEDED',
+    'TIMEOUT',
+    'RUNTIME_ERROR',
+    'SUCCESS',
+    'ERROR',
+  ]);
+
+  const subscribeToVerdict = (submissionId, onFinalResult, onFailure) => {
+    let settled = false;
+    let fallbackInterval = null;
+    const eventSource = api.streamSubmissionStatus(submissionId);
+
+    const cleanup = () => {
+      if (fallbackInterval) {
+        clearInterval(fallbackInterval);
+        fallbackInterval = null;
+      }
+      eventSource.close();
+    };
+
+    const timeoutId = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      onFailure(new Error('Execution timed out after 60 seconds.'));
+    }, 60000);
+
+    const finish = (rawResult) => {
+      if (settled) return;
+      const normalized = {
+        ...rawResult,
+        errorDetails: rawResult.errorDetails ?? rawResult.errorMessage,
+        executionTime: rawResult.executionTime ?? rawResult.executionTimeMs,
+      };
+      if (!TERMINAL_STATUSES.has(normalized.status)) {
+        return; // Ignore non-terminal or stale events
+      }
+      settled = true;
+      clearTimeout(timeoutId);
+      cleanup();
+      onFinalResult(normalized);
+    };
+
+    eventSource.addEventListener('verdict', (event) => {
+      try {
+        const data = JSON.parse(event.data);
+        finish(data);
+      } catch (parseErr) {
+        console.error('Failed to parse SSE verdict payload:', parseErr);
+      }
+    });
+
+    eventSource.onerror = () => {
+      if (settled) return;
+      // If EventSource closed permanently (e.g., server restart/network drop), fall back to status check
+      if (eventSource.readyState === EventSource.CLOSED && !fallbackInterval) {
+        fallbackInterval = setInterval(async () => {
+          try {
+            const statusResult = await api.getSubmissionStatus(submissionId);
+            if (statusResult.status !== 'PENDING' && statusResult.status !== 'RUNNING') {
+              finish(statusResult);
+            }
+          } catch (err) {
+            if (!settled) {
+              settled = true;
+              clearTimeout(timeoutId);
+              cleanup();
+              onFailure(err);
+            }
+          }
+        }, 2000);
+      }
+    };
+  };
+
   const applyResult = (result) => {
     if (typeof result === 'string') {
       const detected = detectStatus(result);
@@ -386,39 +466,28 @@ function EditorPage() {
     try {
       const result = await api.runCode(code, language, input, problemId);
 
-      // If backend returns submissionId, poll for status
+      // Stream verdict via SSE (with fallback polling only if SSE connection closes)
       if (result.submissionId) {
-        const pollInterval = setInterval(async () => {
-          try {
-            const statusResult = await api.getSubmissionStatus(result.submissionId);
-
-            if (statusResult.status !== 'PENDING') {
-              clearInterval(pollInterval);
-              applyResult(statusResult);
-              historyRef.current?.refresh?.();
-              // Refresh user info to get updated streak
+        subscribeToVerdict(
+          result.submissionId,
+          async (statusResult) => {
+            applyResult(statusResult);
+            historyRef.current?.refresh?.();
+            try {
               const userInfo = await api.getUserInfo();
               setStreak(userInfo.streakCount || 0);
+            } catch (e) {
+              console.error('Failed to update streak after run:', e);
             }
-          } catch (error) {
-            clearInterval(pollInterval);
-            const message = error.response?.data?.message || error.message || 'Error checking status';
+          },
+          (error) => {
+            const message = error.response?.data?.message || error.message || 'Execution timed out';
             setStdout('');
             setStderr(message);
-            setStatus('ERROR');
+            setStatus(message.includes('timed out') ? 'TIMEOUT' : 'ERROR');
             setExecutionTime(0);
           }
-        }, 2000); // Poll every 2 seconds
-
-        // Set a timeout to stop polling after 60 seconds
-        setTimeout(() => {
-          clearInterval(pollInterval);
-          if (status === 'PENDING') {
-            setStderr('Execution timed out');
-            setStatus('TIMEOUT');
-            setExecutionTime(0);
-          }
-        }, 60000);
+        );
       } else {
         // Fallback for synchronous execution
         applyResult(result);
@@ -455,62 +524,43 @@ function EditorPage() {
     try {
       const result = await api.submitCode(code, language, problemId);
 
-      // If backend returns submissionId, poll for status
+      // Stream verdict via SSE (with fallback polling only if SSE connection closes)
       if (result.submissionId) {
-        const pollInterval = setInterval(async () => {
-          try {
-            const statusResult = await api.getSubmissionStatus(result.submissionId);
+        subscribeToVerdict(
+          result.submissionId,
+          async (statusResult) => {
+            setSubmissionResult(statusResult);
+            setIsSubmitting(false);
 
-            if (statusResult.status !== 'PENDING' && statusResult.status !== 'RUNNING') {
-              clearInterval(pollInterval);
-              setSubmissionResult(statusResult);
-              setIsSubmitting(false);
+            // Auto-select first failing test case if any
+            if (statusResult.testCaseResults && statusResult.testCaseResults.length > 0) {
+              const firstFailed = statusResult.testCaseResults.findIndex(
+                (tc) => tc.status !== 'PASSED'
+              );
+              setSelectedTestCaseIndex(firstFailed >= 0 ? firstFailed : 0);
+            }
 
-              // Auto-select first failing test case if any
-              if (statusResult.testCaseResults && statusResult.testCaseResults.length > 0) {
-                const firstFailed = statusResult.testCaseResults.findIndex(
-                  (tc) => tc.status !== 'PASSED'
-                );
-                setSelectedTestCaseIndex(firstFailed >= 0 ? firstFailed : 0);
-              }
+            historyRef.current?.refresh?.();
 
-              historyRef.current?.refresh?.();
-
-              // Refresh user info if accepted to update streak
-              if (statusResult.status === 'ACCEPTED') {
-                try {
-                  const userInfo = await api.getUserInfo();
-                  setStreak(userInfo.streakCount || 0);
-                } catch (e) {
-                  console.error('Failed to update streak after submission:', e);
-                }
+            // Refresh user info if accepted to update streak
+            if (statusResult.status === 'ACCEPTED') {
+              try {
+                const userInfo = await api.getUserInfo();
+                setStreak(userInfo.streakCount || 0);
+              } catch (e) {
+                console.error('Failed to update streak after submission:', e);
               }
             }
-          } catch (error) {
-            clearInterval(pollInterval);
+          },
+          (error) => {
             setIsSubmitting(false);
             const message = error.response?.data?.message || error.message || 'Error checking submission status';
             setSubmissionResult({
-              status: 'ERROR',
+              status: message.includes('timed out') ? 'TIME_LIMIT_EXCEEDED' : 'ERROR',
               errorDetails: message,
             });
           }
-        }, 1500);
-
-        // Timeout polling after 60 seconds
-        setTimeout(() => {
-          clearInterval(pollInterval);
-          setIsSubmitting((current) => {
-            if (current) {
-              setSubmissionResult({
-                status: 'TIME_LIMIT_EXCEEDED',
-                errorDetails: 'Evaluation timed out after 60 seconds.',
-              });
-              return false;
-            }
-            return false;
-          });
-        }, 60000);
+        );
       } else {
         // Fallback for synchronous execution
         setSubmissionResult(result);

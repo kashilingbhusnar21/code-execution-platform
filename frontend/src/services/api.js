@@ -98,6 +98,12 @@ export const api = {
     return response.data;
   },
 
+  streamSubmissionStatus: (id) => {
+    const token = getToken();
+    const query = token ? `?token=${encodeURIComponent(token)}` : '';
+    return new EventSource(`${API_BASE_URL}/code/stream/${id}${query}`);
+  },
+
   // Problem endpoints
   getAllProblems: async () => {
     const response = await axios.get(`${API_BASE_URL}/problems`);
