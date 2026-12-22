@@ -965,7 +965,7 @@ Key test coverage includes:
 
 ## 15. License & Attribution
 
-This project is developed and maintained as part of academic and software engineering research.
+This project is developed and maintained as part of academic and software engineering reaserch ...
 
 - **Author**: **Kashiling Bhusnar**
 - **Institution**: Department of MCA, P.E.S. Modern College of Engineering, Pune
