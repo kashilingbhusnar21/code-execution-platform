@@ -3,13 +3,19 @@ package com.codeplatform.code_executor.config;
 import com.codeplatform.code_executor.dto.CodeResultMessage;
 import com.codeplatform.code_executor.dto.CodeSubmissionMessage;
 import com.codeplatform.code_executor.service.RabbitMQProducerService;
+import com.rabbitmq.client.Channel;
+import org.aopalliance.aop.Advice;
+import org.aopalliance.intercept.MethodInterceptor;
 import org.springframework.amqp.AmqpRejectAndDontRequeueException;
 import org.springframework.amqp.core.*;
+import org.springframework.amqp.rabbit.config.SimpleRabbitListenerContainerFactory;
 import org.springframework.amqp.rabbit.connection.ConnectionFactory;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.amqp.rabbit.retry.MessageRecoverer;
+import org.springframework.amqp.support.converter.DefaultJackson2JavaTypeMapper;
 import org.springframework.amqp.support.converter.Jackson2JsonMessageConverter;
 import org.springframework.amqp.support.converter.MessageConverter;
+import org.springframework.boot.amqp.autoconfigure.SimpleRabbitListenerContainerFactoryConfigurer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -97,7 +103,40 @@ public class RabbitMQConfig {
 
     @Bean
     public MessageConverter jackson2JsonMessageConverter() {
-        return new Jackson2JsonMessageConverter();
+        Jackson2JsonMessageConverter converter = new Jackson2JsonMessageConverter();
+        DefaultJackson2JavaTypeMapper typeMapper = new DefaultJackson2JavaTypeMapper();
+        typeMapper.setTrustedPackages("com.codeplatform.code_executor.dto", "java.util", "java.lang");
+        converter.setJavaTypeMapper(typeMapper);
+        return converter;
+    }
+
+    @Bean
+    public SimpleRabbitListenerContainerFactory rabbitListenerContainerFactory(
+            SimpleRabbitListenerContainerFactoryConfigurer configurer,
+            ConnectionFactory connectionFactory) {
+        SimpleRabbitListenerContainerFactory factory = new SimpleRabbitListenerContainerFactory();
+        configurer.configure(factory, connectionFactory);
+
+        Advice rejectOnExhausted = (MethodInterceptor) invocation -> {
+            try {
+                return invocation.proceed();
+            } catch (AmqpRejectAndDontRequeueException ex) {
+                Object[] args = invocation.getArguments();
+                if (args.length >= 2 && args[0] instanceof Channel channel && args[1] instanceof Message message) {
+                    channel.basicReject(message.getMessageProperties().getDeliveryTag(), false);
+                }
+                throw ex;
+            }
+        };
+
+        Advice[] existing = factory.getAdviceChain();
+        Advice[] updated = new Advice[(existing == null ? 0 : existing.length) + 1];
+        updated[0] = rejectOnExhausted;
+        if (existing != null) {
+            System.arraycopy(existing, 0, updated, 1, existing.length);
+        }
+        factory.setAdviceChain(updated);
+        return factory;
     }
 
     @Bean

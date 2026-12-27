@@ -72,5 +72,25 @@ public enum DsaArchetype {
     STRING_TO_STRING_LIST,             // e.g. letterCombinations(String digits) -> List<String>
     STRING_TO_LIST_LIST_STRING,        // e.g. partition(String s) -> List<List<String>>
     INT_TO_LIST_LIST_STRING,           // e.g. solveNQueens(int n) -> List<List<String>>
-    TWO_INT_ARRAYS_TO_DOUBLE           // e.g. findMedianSortedArrays(int[] nums1, int[] nums2) -> double
+    TWO_INT_ARRAYS_TO_DOUBLE,          // e.g. findMedianSortedArrays(int[] nums1, int[] nums2) -> double
+
+    // Batch 11 archetypes (Tier 1 Interview Classics)
+    INT_MATRIX_TO_INT_MATRIX,          // e.g. merge(int[][] intervals) -> int[][]
+    INT_ARRAY_TO_SORTED_LIST_LIST,     // e.g. threeSum(int[] nums) -> List<List<Integer>> (canonical sorted output)
+    STRING_ARRAY_TO_LIST_LIST_STRING,  // e.g. groupAnagrams(String[] strs) -> List<List<String>> (canonical sorted JSON)
+    IN_PLACE_INT_MATRIX,               // e.g. rotate(int[][] matrix) -> void
+    INT_MATRIX_TO_INT_LIST,            // e.g. spiralOrder(int[][] matrix) -> List<Integer>
+    TWO_INT_ARRAYS_TWO_INTS_IN_PLACE,  // e.g. merge(int[] nums1, int m, int[] nums2, int n) -> void
+
+    // Batch 12 archetypes (Tier 2 & Tier 3 Placement Essentials)
+    IN_PLACE_INT_ARRAY_INT,            // e.g. rotate(int[] nums, int k) -> void
+
+    // Batch 13 archetypes (20 Pattern Gap-Closers -> 141 total)
+    INT_MATRIX_TO_INT_ARRAY_ONLY,      // e.g. findRedundantConnection(int[][] edges) -> int[]
+    STRING_ARRAY_TO_BOOL,              // e.g. equationsPossible(String[] equations) -> boolean
+    STRING_ARRAY_TO_INT,               // e.g. evalRPN(String[] tokens) -> int
+    TWO_INT_ARRAYS_TO_INT_ARRAY,       // e.g. nextGreaterElement(int[] nums1, int[] nums2) -> int[]
+    MATRIX_INT_ARRAY_TO_MATRIX,        // e.g. insert(int[][] intervals, int[] newInterval) -> int[][]
+    TWO_INT_ARRAYS_TO_INT,             // e.g. canCompleteCircuit(int[] gas, int[] cost) -> int
+    LINKED_LIST_TO_BOOL                // e.g. isPalindrome(ListNode head) -> boolean
 }

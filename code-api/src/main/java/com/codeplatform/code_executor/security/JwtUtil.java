@@ -36,9 +36,14 @@ public class JwtUtil {
     }
 
     public String generateToken(String email, Long userId) {
+        return generateToken(email, userId, "USER");
+    }
+
+    public String generateToken(String email, Long userId, String role) {
         return Jwts.builder()
                 .setSubject(email)
                 .claim("userId", userId)
+                .claim("role", role != null ? role : "USER")
                 .setIssuedAt(new Date())
                 .setExpiration(new Date(System.currentTimeMillis() + EXPIRATION_TIME))
                 .signWith(getSecretKey())
@@ -55,6 +60,11 @@ public class JwtUtil {
 
     public Long getUserId(String token) {
         return extractClaims(token).get("userId", Long.class);
+    }
+
+    public String getRole(String token) {
+        String role = extractClaims(token).get("role", String.class);
+        return role != null && !role.isBlank() ? role : "USER";
     }
 
     public String getEmail(String token) {

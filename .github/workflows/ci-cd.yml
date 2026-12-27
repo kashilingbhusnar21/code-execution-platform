@@ -27,13 +27,66 @@ jobs:
           cache: maven
           cache-dependency-path: ${{ matrix.service }}/pom.xml
 
-      - name: Compile & Test-Compile ${{ matrix.service }}
+      - name: Run unit tests for ${{ matrix.service }}
         working-directory: ${{ matrix.service }}
-        run: mvn -B test-compile
+        run: mvn -B test
+
+  integration-tests:
+    name: Integration Tests (MySQL & RabbitMQ)
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: testpassword
+          MYSQL_DATABASE: code_executor
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -u root -ptestpassword"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+      rabbitmq:
+        image: rabbitmq:3-management-alpine
+        ports:
+          - 5672:5672
+        options: >-
+          --health-cmd="rabbitmq-diagnostics -q ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [ code-api, code-worker ]
+    env:
+      SPRING_DATASOURCE_URL: jdbc:mysql://localhost:3306/code_executor?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: testpassword
+      SPRING_RABBITMQ_HOST: localhost
+      SPRING_RABBITMQ_PORT: 5672
+      SPRING_RABBITMQ_USERNAME: guest
+      SPRING_RABBITMQ_PASSWORD: guest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: maven
+          cache-dependency-path: ${{ matrix.service }}/pom.xml
+
+      - name: Run integration tests for ${{ matrix.service }}
+        working-directory: ${{ matrix.service }}
+        run: mvn -B verify
 
   publish-and-deploy:
     name: Publish Images & Deploy to AWS EC2
-    needs: build-and-test
+    needs: [ build-and-test, integration-tests ]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
 
@@ -79,7 +132,7 @@ jobs:
             echo "IMAGE_TAG=${{ github.sha }}" >> .env
             docker compose pull code-api
             docker compose up -d code-api
-            for i in $(seq 1 12); do
+            for i in $(seq 1 36); do
               if curl -sf http://localhost/actuator/health > /dev/null; then
                 echo "Core API is healthy!"
                 docker image prune -f

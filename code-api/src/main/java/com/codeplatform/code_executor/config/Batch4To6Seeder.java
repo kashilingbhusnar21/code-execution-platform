@@ -59,7 +59,7 @@ public class Batch4To6Seeder {
             p.setTimeLimit(1000);
             p.setMemoryLimit(256);
             p.setConstraints("- 1 <= s.length <= 10^5\n- s consists of only uppercase English letters.\n- 0 <= k <= s.length");
-            p.setStarterCode("{\"java\": \"class Solution {\\n    public int characterReplacement(String s, int k) {\\n        // Your code here\\n    }\\n}\", \"python\": \"class Solution:\\n    def characterReplacement(self, s: str, k: int) -> int:\\n        # Your code here\\n        pass\", \"cpp\": \"class Solution {\\npublic:\\n    int characterReplacement(string s, int k) {\n        // Your code here\\n    }\\n};\"}");
+            p.setStarterCode("{\"java\": \"class Solution {\\n    public int characterReplacement(String s, int k) {\\n        // Your code here\\n    }\\n}\", \"python\": \"class Solution:\\n    def characterReplacement(self, s: str, k: int) -> int:\\n        # Your code here\\n        pass\", \"cpp\": \"class Solution {\\npublic:\\n    int characterReplacement(string s, int k) {\\n        // Your code here\\n    }\\n};\"}");
             p.setTopics(new HashSet<>(Arrays.asList("Sliding Window", "String", "Hash Table")));
             p.setTestCases(Arrays.asList(
                 new TestCaseCreateRequest("s = \"ABAB\"\nk = 2", "4", true, false, "Replace the two 'A's with two 'B's or vice versa."),

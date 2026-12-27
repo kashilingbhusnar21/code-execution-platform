@@ -13,6 +13,7 @@ import com.codeplatform.code_executor.model.CodeRequest;
 import com.codeplatform.code_executor.repository.ProblemRepository;
 import com.codeplatform.code_executor.repository.SubmissionRepository;
 import com.codeplatform.code_executor.repository.TestCaseRepository;
+import com.codeplatform.code_executor.security.CodeRateLimiter;
 import com.codeplatform.code_executor.service.CodeExecutionService;
 import com.codeplatform.code_executor.service.RabbitMQProducerService;
 import com.codeplatform.code_executor.service.S3Service;
@@ -38,7 +39,12 @@ import java.util.stream.Collectors;
 public class CodeExecutionController {
 
     private static final Logger logger = LoggerFactory.getLogger(CodeExecutionController.class);
+    private static final int MAX_CODE_CHARS = 65_536;
+    private static final int MAX_INPUT_CHARS = 16_384;
     private final ObjectMapper objectMapper = new ObjectMapper();
+
+    @Autowired
+    private CodeRateLimiter codeRateLimiter;
 
     @Autowired
     private CodeExecutionService codeExecutionService;
@@ -78,6 +84,21 @@ public class CodeExecutionController {
 
         if (userId == null) {
             return ResponseEntity.badRequest().body(RunResponse.error("Error: userId is required"));
+        }
+
+        if (request.getCode().length() > MAX_CODE_CHARS) {
+            return ResponseEntity.badRequest().body(RunResponse.error("Error: code exceeds 64 KB limit"));
+        }
+
+        if (request.getInput() != null && request.getInput().length() > MAX_INPUT_CHARS) {
+            return ResponseEntity.badRequest().body(RunResponse.error("Error: input exceeds 16 KB limit"));
+        }
+
+        CodeRateLimiter.RateLimitResult limit = codeRateLimiter.tryAcquireRun(userId);
+        if (!limit.allowed()) {
+            return ResponseEntity.status(429)
+                    .header("Retry-After", String.valueOf(limit.retryAfterSeconds()))
+                    .body(RunResponse.error("Too many run requests. Please wait " + limit.retryAfterSeconds() + "s and try again."));
         }
 
         // Upload source code to AWS S3 if reachable
@@ -153,6 +174,17 @@ public class CodeExecutionController {
 
         if (request.getProblemId() == null) {
             return ResponseEntity.badRequest().body(RunResponse.error("Error: problemId is required for submission"));
+        }
+
+        if (request.getCode().length() > MAX_CODE_CHARS) {
+            return ResponseEntity.badRequest().body(RunResponse.error("Error: code exceeds 64 KB limit"));
+        }
+
+        CodeRateLimiter.RateLimitResult limit = codeRateLimiter.tryAcquireSubmit(userId);
+        if (!limit.allowed()) {
+            return ResponseEntity.status(429)
+                    .header("Retry-After", String.valueOf(limit.retryAfterSeconds()))
+                    .body(RunResponse.error("Too many submissions. Please wait " + limit.retryAfterSeconds() + "s and try again."));
         }
 
         Problem problem = problemRepository.findById(request.getProblemId()).orElse(null);

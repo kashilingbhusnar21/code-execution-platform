@@ -11,4 +11,9 @@ public class AuthResponse {
     private String username;
     private String email;
     private Integer streakCount;
+    private String role;
+
+    public AuthResponse(String token, Long userId, String username, String email, Integer streakCount) {
+        this(token, userId, username, email, streakCount, "USER");
+    }
 }

@@ -18,12 +18,21 @@ const STATUS_META = {
   ERROR: { label: 'Error', tone: 'border-rose-500/30 bg-rose-500/15 text-rose-300' },
 };
 
+const LANGUAGE_META = {
+  java: { label: 'Java 17', short: 'JV', dot: 'bg-orange-400', bar: 'bg-orange-400', pill: 'border-orange-500/30 bg-orange-500/10 text-orange-200' },
+  python: { label: 'Python 3', short: 'PY', dot: 'bg-sky-400', bar: 'bg-sky-400', pill: 'border-sky-500/30 bg-sky-500/10 text-sky-200' },
+  cpp: { label: 'C++', short: 'C++', dot: 'bg-violet-400', bar: 'bg-violet-400', pill: 'border-violet-500/30 bg-violet-500/10 text-violet-200' },
+};
+
+const AVAILABLE_LANGUAGES = ['java', 'python', 'cpp'];
+
 export default function HomePage() {
   const [user, setUser] = useState(() => api.getUser());
   const [userInfo, setUserInfo] = useState(null);
   const [problems, setProblems] = useState([]);
   const [userProgress, setUserProgress] = useState(null);
   const [history, setHistory] = useState([]);
+  const [myStanding, setMyStanding] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -33,10 +42,11 @@ export default function HomePage() {
   const fetchDashboardData = async () => {
     try {
       setLoading(true);
-      const [problemsData, progressData, historyData] = await Promise.allSettled([
+      const [problemsData, progressData, historyData, leaderboardData] = await Promise.allSettled([
         api.getAllProblems(),
         api.getUserProgress(),
         api.getHistory(),
+        api.getLeaderboard('monthly'),
       ]);
 
       if (problemsData.status === 'fulfilled') {
@@ -47,6 +57,9 @@ export default function HomePage() {
       }
       if (historyData.status === 'fulfilled') {
         setHistory(Array.isArray(historyData.value) ? historyData.value : []);
+      }
+      if (leaderboardData.status === 'fulfilled') {
+        setMyStanding(leaderboardData.value?.myEntry || null);
       }
 
       try {
@@ -146,6 +159,9 @@ export default function HomePage() {
   const streak = userInfo?.streakCount ?? user?.streakCount ?? 0;
   const username = userInfo?.username || user?.username || 'Developer';
   const email = userInfo?.email || user?.email || '';
+  const role = userInfo?.role || user?.role || 'USER';
+  const solvedCount = userProgress?.solvedProblems || (userProgress?.solvedProblemIds?.length || 0);
+  const totalPool = problems.length;
 
   return (
     <div className="min-h-screen bg-[#0b1120] text-slate-100 relative overflow-hidden">
@@ -203,62 +219,127 @@ export default function HomePage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
           {/* Left Column: Developer Profile Card */}
           <div className="space-y-6">
-            <div className="rounded-2xl border border-slate-800/80 bg-slate-900/70 p-6 backdrop-blur-xl shadow-xl shadow-black/20">
+            <div className="rounded-2xl border border-slate-800/80 bg-slate-900/75 p-6 backdrop-blur-xl shadow-xl shadow-black/20">
+              {/* Profile Header */}
               <div className="flex items-center gap-4 mb-5">
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-500 to-cyan-400 text-xl font-bold text-slate-950 shadow-lg shadow-sky-500/20">
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-500 to-cyan-400 text-xl font-bold text-slate-950 shadow-lg shadow-sky-500/20">
                   {username.charAt(0).toUpperCase()}
                 </div>
-                <div className="min-w-0">
-                  <h2 className="text-lg font-bold text-white truncate">{username}</h2>
-                  <p className="text-xs text-slate-400 truncate">{email}</p>
-                  <span className="inline-block mt-1 text-[11px] font-medium text-cyan-400">
-                    CodeArena Developer
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <h2 className="text-lg font-bold text-white truncate">{username}</h2>
+                  </div>
+                  <p className="text-xs leading-normal text-slate-400 truncate">{email}</p>
+                  <span
+                    className={`inline-flex items-center gap-1.5 mt-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${
+                      role === 'ADMIN'
+                        ? 'border-violet-500/40 bg-violet-500/15 text-violet-300'
+                        : 'border-cyan-500/30 bg-cyan-500/10 text-cyan-300'
+                    }`}
+                  >
+                    <span className={`h-1.5 w-1.5 rounded-full ${role === 'ADMIN' ? 'bg-violet-400' : 'bg-cyan-400'}`} />
+                    {role === 'ADMIN' ? 'Admin' : 'Placement Prep'}
                   </span>
                 </div>
               </div>
 
-              {/* Profile Details List */}
-              <div className="space-y-3 border-t border-slate-800/80 pt-4 text-xs">
-                <div className="flex justify-between items-center">
-                  <span className="text-slate-400">Current Streak:</span>
-                  <span className="font-semibold text-orange-300">🔥 {streak} days</span>
+              {/* 2x2 KPI Stat Tiles */}
+              <div className="grid grid-cols-2 gap-2.5 border-t border-slate-800/80 pt-4">
+                <div className="rounded-xl border border-orange-500/20 bg-orange-500/[0.06] p-3">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Streak</p>
+                  <p className="mt-1 text-lg font-bold text-orange-300 leading-tight">🔥 {streak}d</p>
                 </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-slate-400">Problems Solved:</span>
-                  <span className="font-semibold text-emerald-300">
-                    {userProgress?.solvedProblems || (userProgress?.solvedProblemIds?.length || 0)}
-                  </span>
+
+                <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.06] p-3">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Solved</p>
+                  <p className="mt-1 text-lg font-bold text-emerald-300 leading-tight">
+                    {solvedCount}
+                    {totalPool > 0 && <span className="text-xs font-medium text-slate-400"> / {totalPool}</span>}
+                  </p>
                 </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-slate-400">Total Submissions:</span>
-                  <span className="font-semibold text-slate-200">{totalSubmissions}</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-slate-400">Acceptance Rate:</span>
-                  <span className="font-semibold text-cyan-300">{acceptanceRate}%</span>
+
+                <Link
+                  to="/leaderboard"
+                  className="rounded-xl border border-sky-500/20 bg-sky-500/[0.06] p-3 transition-all hover:border-sky-400/50 hover:bg-sky-500/10"
+                >
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Monthly Rank</p>
+                  <p className="mt-1 text-lg font-bold text-sky-300 leading-tight">
+                    {myStanding?.rank > 0 ? `#${myStanding.rank}` : '—'}
+                    {myStanding?.points > 0 && (
+                      <span className="ml-1 text-[11px] font-medium text-slate-300">({myStanding.points} pts)</span>
+                    )}
+                  </p>
+                </Link>
+
+                <div className="rounded-xl border border-cyan-500/20 bg-cyan-500/[0.06] p-3">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Acceptance</p>
+                  <p className="mt-1 text-lg font-bold text-cyan-300 leading-tight">
+                    {acceptanceRate}%
+                    <span className="ml-1 text-[11px] font-medium text-slate-400">({totalSubmissions} subs)</span>
+                  </p>
                 </div>
               </div>
 
-              {/* Languages Used */}
-              <div className="mt-5 border-t border-slate-800/80 pt-4">
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
-                  Top Languages
+              {/* Languages Section */}
+              <div className="mt-4 border-t border-slate-800/80 pt-4">
+                <div className="flex items-center justify-between mb-2.5">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                    {topLanguages.length > 0 ? 'Top Languages' : 'Supported Languages'}
+                  </span>
+                  <span className="text-[10px] font-medium text-emerald-400/90">
+                    {topLanguages.length > 0 ? `${totalSubmissions} runs` : 'Live Sandbox'}
+                  </span>
                 </div>
-                <div className="flex flex-wrap gap-2">
-                  {topLanguages.length > 0 ? (
-                    topLanguages.map(([lang, count]) => (
-                      <span
-                        key={lang}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-xs font-medium text-slate-200"
-                      >
-                        <span className="capitalize">{lang}</span>
-                        <span className="text-[10px] text-cyan-400 font-bold">{count}</span>
-                      </span>
-                    ))
-                  ) : (
-                    <span className="text-xs text-slate-500">Java, Python, C++</span>
-                  )}
-                </div>
+
+                {topLanguages.length > 0 ? (
+                  <div className="space-y-2.5">
+                    {topLanguages.map(([lang, count]) => {
+                      const meta = LANGUAGE_META[lang] || {
+                        label: lang.toUpperCase(),
+                        dot: 'bg-slate-400',
+                        bar: 'bg-cyan-400',
+                      };
+                      const share = totalSubmissions > 0 ? Math.round((count / totalSubmissions) * 100) : 0;
+                      return (
+                        <div key={lang}>
+                          <div className="flex items-center justify-between text-xs mb-1">
+                            <span className="inline-flex items-center gap-2 font-semibold text-slate-200">
+                              <span className={`h-2 w-2 rounded-full ${meta.dot}`} />
+                              {meta.label}
+                            </span>
+                            <span className="text-[11px] text-slate-400">
+                              <span className="font-semibold text-slate-200">{count}</span> ({share}%)
+                            </span>
+                          </div>
+                          <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+                            <div className={`h-full rounded-full ${meta.bar} transition-all`} style={{ width: `${share}%` }} />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div>
+                    <div className="flex flex-wrap gap-2">
+                      {AVAILABLE_LANGUAGES.map((lang) => {
+                        const meta = LANGUAGE_META[lang];
+                        return (
+                          <Link
+                            key={lang}
+                            to="/editor"
+                            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-all hover:brightness-125 ${meta.pill}`}
+                          >
+                            <span className={`h-2 w-2 rounded-full ${meta.dot}`} />
+                            {meta.label}
+                          </Link>
+                        );
+                      })}
+                    </div>
+                    <p className="mt-2.5 text-[11px] text-slate-400">
+                      Submit a solution to track your language breakdown.
+                    </p>
+                  </div>
+                )}
               </div>
             </div>
 

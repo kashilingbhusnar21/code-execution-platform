@@ -1,0 +1,385 @@
+[
+  {
+    "name": "Arrays & Hashing",
+    "slug": "arrays-hashing",
+    "week": 1,
+    "displayOrder": 1,
+    "core": true,
+    "spotItWhen": "You need fast lookups, frequency counts, duplicate checks, or grouping items together.",
+    "keyIdea": "Use a HashMap or HashSet to replace nested O(n^2) scans with O(1) average-time lookups.",
+    "problems": [
+      "Two Sum",
+      "Contains Duplicate",
+      "Valid Anagram",
+      "Majority Element",
+      "Group Anagrams",
+      "Product of Array Except Self",
+      "Sort Characters By Frequency",
+      "Longest Consecutive Sequence",
+      "First Missing Positive"
+    ]
+  },
+  {
+    "name": "Two Pointers",
+    "slug": "two-pointers",
+    "week": 1,
+    "displayOrder": 2,
+    "core": true,
+    "spotItWhen": "The input is sorted, needs in-place rearrangement, or pairs elements from both ends.",
+    "keyIdea": "Move two indices toward or past each other based on a condition to stay in O(n) time and O(1) space.",
+    "problems": [
+      "Reverse a String",
+      "Valid Palindrome",
+      "Move Zeroes",
+      "Remove Duplicates from Sorted Array",
+      "Merge Sorted Array",
+      "Rotate Array",
+      "Reverse Words in a String",
+      "Two Sum II - Input Array Is Sorted",
+      "3Sum",
+      "Container With Most Water",
+      "Sort Colors",
+      "Next Permutation",
+      "Trapping Rain Water"
+    ]
+  },
+  {
+    "name": "Prefix Sum",
+    "slug": "prefix-sum",
+    "week": 1,
+    "displayOrder": 3,
+    "core": true,
+    "spotItWhen": "A problem asks for counts, lengths, or balance points based on contiguous subarray sums.",
+    "keyIdea": "Track the running sum and cache seen prefix sums in a HashMap so any subarray check is O(1).",
+    "problems": [
+      "Find Pivot Index",
+      "Subarray Sum Equals K",
+      "Contiguous Array"
+    ]
+  },
+  {
+    "name": "Sliding Window",
+    "slug": "sliding-window",
+    "week": 1,
+    "displayOrder": 4,
+    "core": true,
+    "spotItWhen": "You want the longest, shortest, or best contiguous subarray or substring meeting a constraint.",
+    "keyIdea": "Expand the right pointer to include new elements and shrink the left pointer only when the rule breaks.",
+    "problems": [
+      "Best Time to Buy and Sell Stock",
+      "Maximum Average Subarray I",
+      "Longest Substring Without Repeating Characters",
+      "Longest Repeating Character Replacement",
+      "Minimum Size Subarray Sum",
+      "Permutation in String",
+      "Find All Anagrams in a String",
+      "Fruit Into Baskets",
+      "Max Consecutive Ones III",
+      "Minimum Window Substring",
+      "Sliding Window Maximum"
+    ]
+  },
+  {
+    "name": "Binary Search",
+    "slug": "binary-search",
+    "week": 2,
+    "displayOrder": 5,
+    "core": true,
+    "spotItWhen": "The array is sorted (or rotated/piecewise sorted) and you need O(log n) search time.",
+    "keyIdea": "Check the midpoint and discard the half that cannot possibly contain the target.",
+    "problems": [
+      "Binary Search",
+      "Search Insert Position",
+      "Find Minimum in Rotated Sorted Array",
+      "Search in Rotated Sorted Array",
+      "Find First and Last Position of Element in Sorted Array",
+      "Median of Two Sorted Arrays"
+    ]
+  },
+  {
+    "name": "Binary Search on Answer",
+    "slug": "binary-search-on-answer",
+    "week": 2,
+    "displayOrder": 6,
+    "core": true,
+    "spotItWhen": "You need the minimum or maximum speed, capacity, or divisor that satisfies a monotonic condition.",
+    "keyIdea": "Binary search over the numeric answer range and validate each guess with a linear feasibility check.",
+    "problems": [
+      "Koko Eating Bananas",
+      "Capacity To Ship Packages Within D Days",
+      "Find the Smallest Divisor Given a Threshold"
+    ]
+  },
+  {
+    "name": "Stack",
+    "slug": "stack",
+    "week": 2,
+    "displayOrder": 7,
+    "core": true,
+    "spotItWhen": "You match nested delimiters, evaluate postfix expressions, or unpack nested brackets.",
+    "keyIdea": "Push pending state onto a LIFO stack and pop when the closing token or operator resolves it.",
+    "problems": [
+      "Valid Parentheses",
+      "Evaluate Reverse Polish Notation",
+      "Decode String"
+    ]
+  },
+  {
+    "name": "Monotonic Stack",
+    "slug": "monotonic-stack",
+    "week": 2,
+    "displayOrder": 8,
+    "core": true,
+    "spotItWhen": "Every element needs its next/previous greater or smaller neighbor or span width.",
+    "keyIdea": "Maintain indices in strictly increasing or decreasing value order; pop elements as soon as a winner arrives.",
+    "problems": [
+      "Next Greater Element I",
+      "Daily Temperatures",
+      "Largest Rectangle in Histogram"
+    ]
+  },
+  {
+    "name": "Fast & Slow Pointers",
+    "slug": "fast-slow-pointers",
+    "week": 3,
+    "displayOrder": 9,
+    "core": true,
+    "spotItWhen": "You need the middle node, nth node from the end, palindrome check, or cycle detection in O(1) space.",
+    "keyIdea": "Advance two pointers at different speeds or with a fixed gap to locate the target in one pass.",
+    "problems": [
+      "Middle of the Linked List",
+      "Palindrome Linked List",
+      "Remove Nth Node From End of List",
+      "Reorder List",
+      "Find the Duplicate Number"
+    ]
+  },
+  {
+    "name": "Linked List Rewiring",
+    "slug": "linked-list-rewiring",
+    "week": 3,
+    "displayOrder": 10,
+    "core": true,
+    "spotItWhen": "You must reverse, merge, partition, rotate, or add linked lists node-by-node.",
+    "keyIdea": "Use a dummy head and track prev/curr/next pointers to handle head changes cleanly without leaks.",
+    "problems": [
+      "Reverse Linked List",
+      "Merge Two Sorted Lists",
+      "Delete Node in a Linked List",
+      "Odd Even Linked List",
+      "Rotate List",
+      "Partition List",
+      "Add Two Numbers"
+    ]
+  },
+  {
+    "name": "Merge Intervals",
+    "slug": "merge-intervals",
+    "week": 3,
+    "displayOrder": 11,
+    "core": true,
+    "spotItWhen": "Inputs are [start, end] ranges where overlaps must be combined, inserted, or minimized.",
+    "keyIdea": "Sort by start (for merging) or end (for greedy removal), then compare each range with the active boundary.",
+    "problems": [
+      "Merge Intervals",
+      "Insert Interval",
+      "Non-overlapping Intervals"
+    ]
+  },
+  {
+    "name": "Heap / Top K Elements",
+    "slug": "heap-top-k",
+    "week": 3,
+    "displayOrder": 12,
+    "core": true,
+    "spotItWhen": "You repeatedly extract the min/max or maintain the top k items without sorting everything.",
+    "keyIdea": "Keep a priority queue bounded to size k for O(n log k) selection or multi-way merging.",
+    "problems": [
+      "Last Stone Weight",
+      "Kth Largest Element in an Array",
+      "Top K Frequent Elements",
+      "K Closest Points to Origin",
+      "Task Scheduler",
+      "Reorganize String",
+      "Merge k Sorted Lists"
+    ]
+  },
+  {
+    "name": "Tree DFS & BST",
+    "slug": "tree-dfs-bst",
+    "week": 4,
+    "displayOrder": 13,
+    "core": true,
+    "spotItWhen": "The answer depends on subtree properties, root-to-leaf paths, ancestors, or BST ordering.",
+    "keyIdea": "Solve left and right subtrees recursively and combine results on the way back up (or respect BST bounds).",
+    "problems": [
+      "Maximum Depth of Binary Tree",
+      "Invert Binary Tree",
+      "Same Tree",
+      "Symmetric Tree",
+      "Subtree of Another Tree",
+      "Balanced Binary Tree",
+      "Diameter of Binary Tree",
+      "Path Sum",
+      "Binary Tree Inorder Traversal",
+      "Validate Binary Search Tree",
+      "Kth Smallest Element in a BST",
+      "Lowest Common Ancestor of a Binary Search Tree",
+      "Binary Tree Maximum Path Sum"
+    ]
+  },
+  {
+    "name": "Tree BFS",
+    "slug": "tree-bfs",
+    "week": 4,
+    "displayOrder": 14,
+    "core": true,
+    "spotItWhen": "The problem asks about tree levels, rightmost nodes per depth, or shortest depth to a leaf.",
+    "keyIdea": "Process nodes level by level using a queue, snapshotting queue size at the start of each layer.",
+    "problems": [
+      "Minimum Depth of Binary Tree",
+      "Binary Tree Level Order Traversal",
+      "Binary Tree Right Side View"
+    ]
+  },
+  {
+    "name": "Graph BFS / DFS",
+    "slug": "graph-bfs-dfs",
+    "week": 4,
+    "displayOrder": 15,
+    "core": true,
+    "spotItWhen": "You explore connected regions on a grid or find shortest unweighted step distance between states.",
+    "keyIdea": "Use DFS to flood-fill components and multi-source BFS to expand shortest paths while tracking visited cells.",
+    "problems": [
+      "Flood Fill",
+      "Number of Islands",
+      "Max Area of Island",
+      "Rotting Oranges",
+      "Surrounded Regions",
+      "Pacific Atlantic Water Flow",
+      "Word Ladder"
+    ]
+  },
+  {
+    "name": "Topological Sort",
+    "slug": "topological-sort",
+    "week": 4,
+    "displayOrder": 16,
+    "core": true,
+    "spotItWhen": "Items have directed prerequisites or ordering constraints and you must detect cycles or produce an order.",
+    "keyIdea": "Use Kahn's algorithm (BFS over in-degree 0 nodes) and confirm all nodes were processed.",
+    "problems": [
+      "Course Schedule",
+      "Course Schedule II",
+      "Alien Dictionary"
+    ]
+  },
+  {
+    "name": "Union Find",
+    "slug": "union-find",
+    "week": 5,
+    "displayOrder": 17,
+    "core": true,
+    "spotItWhen": "You dynamically merge disjoint groups, detect an extra edge, or validate equality constraints.",
+    "keyIdea": "Represent each component by a root parent with path compression and union by rank/size.",
+    "problems": [
+      "Number of Provinces",
+      "Redundant Connection",
+      "Satisfiability of Equality Equations"
+    ]
+  },
+  {
+    "name": "Backtracking",
+    "slug": "backtracking",
+    "week": 5,
+    "displayOrder": 18,
+    "core": true,
+    "spotItWhen": "You must enumerate all subsets, permutations, combinations, or valid board placements.",
+    "keyIdea": "Choose an option, recurse deeper, then undo the choice while pruning impossible branches early.",
+    "problems": [
+      "Subsets",
+      "Subsets II",
+      "Permutations",
+      "Combination Sum",
+      "Letter Combinations of a Phone Number",
+      "Generate Parentheses",
+      "Word Search",
+      "Palindrome Partitioning",
+      "N-Queens",
+      "Sudoku Solver"
+    ]
+  },
+  {
+    "name": "Greedy",
+    "slug": "greedy",
+    "week": 5,
+    "displayOrder": 19,
+    "core": true,
+    "spotItWhen": "A single pass keeping the best local reach, running sum, or reset point yields the global optimum.",
+    "keyIdea": "Commit to the locally optimal choice once you verify it never blocks a better future solution.",
+    "problems": [
+      "Maximum Subarray Sum",
+      "Jump Game",
+      "Jump Game II",
+      "Gas Station"
+    ]
+  },
+  {
+    "name": "Dynamic Programming",
+    "slug": "dynamic-programming",
+    "week": 5,
+    "displayOrder": 20,
+    "core": true,
+    "spotItWhen": "A problem asks for total ways, min cost, or max value across overlapping subproblems.",
+    "keyIdea": "Define a clear DP state and transition, then fill iteratively (or memoize) from base cases up.",
+    "problems": [
+      "Climbing Stairs",
+      "Min Cost Climbing Stairs",
+      "House Robber",
+      "House Robber II",
+      "Unique Paths",
+      "Coin Change",
+      "Decode Ways",
+      "Word Break",
+      "Longest Increasing Subsequence",
+      "Longest Common Subsequence",
+      "Partition Equal Subset Sum",
+      "Longest Palindromic Substring",
+      "Edit Distance",
+      "Regular Expression Matching"
+    ]
+  },
+  {
+    "name": "Bit Manipulation, Math & Basics",
+    "slug": "bit-math-basics",
+    "week": 1,
+    "displayOrder": 21,
+    "core": false,
+    "spotItWhen": "Common service-based warmups involving digits, XOR tricks, bit counts, or simple string parsing.",
+    "keyIdea": "Use XOR cancellation, bit shifts, or clean single-pass scans to hit O(n) time and O(1) space.",
+    "problems": [
+      "Palindrome Number",
+      "Single Number",
+      "Missing Number",
+      "Number of 1 Bits",
+      "Counting Bits",
+      "Reverse Bits",
+      "Roman to Integer",
+      "Length of Last Word",
+      "Longest Common Prefix"
+    ]
+  },
+  {
+    "name": "Matrix & Simulation",
+    "slug": "matrix-simulation",
+    "week": 2,
+    "displayOrder": 22,
+    "core": false,
+    "spotItWhen": "You transform a 2D matrix in-place or walk boundaries layer by layer.",
+    "keyIdea": "Break rotations into transpose + reverse, and track top/bottom/left/right boundaries cleanly.",
+    "problems": [
+      "Rotate Image",
+      "Spiral Matrix"
+    ]
+  }
+]

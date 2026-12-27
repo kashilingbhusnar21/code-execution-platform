@@ -15,12 +15,15 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.attribute.PosixFilePermission;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.LinkedBlockingQueue;
@@ -44,8 +47,12 @@ public class ContainerManagerService {
     private int poolSize;
 
     public static Path HOST_TEMP_DIR;
-    private static final long COMMAND_TIMEOUT_SECONDS = 30;
+    private static final long COMMAND_TIMEOUT_SECONDS = 15;
     private static final long START_TIMEOUT_SECONDS = 180;
+    private static final int MAX_OUTPUT_CHARS = 65_536;
+    private static final String SANDBOX_LABEL_KEY = "codearena.sandbox.v";
+    private static final String SANDBOX_LABEL_VALUE = "2";
+    private static final String UNTRUSTED_USER = "65534:65534";
 
     /** language -> pool of idle container names */
     private final Map<String, BlockingQueue<String>> languagePools = new ConcurrentHashMap<>();
@@ -124,6 +131,41 @@ public class ContainerManagerService {
     }
 
     /**
+     * Returns the isolated host temp directory mounted exclusively into the given container's /app.
+     */
+    public Path getContainerTempDir(String containerName) {
+        if (containerName == null || containerName.isBlank()) {
+            throw new IllegalArgumentException("containerName is required for isolated execution");
+        }
+        Path dir = HOST_TEMP_DIR.toAbsolutePath().normalize().resolve(containerName).normalize();
+        if (!dir.startsWith(HOST_TEMP_DIR.toAbsolutePath().normalize())) {
+            throw new IllegalArgumentException("Invalid containerName: " + containerName);
+        }
+        try {
+            Files.createDirectories(dir);
+            trySetPosixPermissions(dir, "rwxr-xr-x");
+        } catch (IOException e) {
+            logger.warn("Could not create container temp dir {}: {}", dir, e.getMessage());
+        }
+        return dir;
+    }
+
+    /**
+     * Creates a unique per-job work directory inside the leased container's private bind mount,
+     * writable by the unprivileged sandbox user (65534:65534) so javac/runtime can emit outputs.
+     */
+    public Path createJobDir(String containerName, String folderName) throws IOException {
+        Path containerDir = getContainerTempDir(containerName);
+        Path jobDir = containerDir.resolve(folderName).normalize();
+        if (!jobDir.startsWith(containerDir)) {
+            throw new IllegalArgumentException("Invalid job folder name: " + folderName);
+        }
+        Files.createDirectories(jobDir);
+        trySetPosixPermissions(jobDir, "rwxrwxrwx");
+        return jobDir;
+    }
+
+    /**
      * Borrows an idle container from the language pool, executes a single command inside it,
      * and returns the container to the pool.
      */
@@ -160,36 +202,60 @@ public class ContainerManagerService {
     }
 
     /**
-     * Returns a leased container back to its language pool.
+     * Returns a leased container back to its language pool after forcibly wiping /tmp and /app.
      */
     public void releaseContainer(String language, String containerName) {
         if (containerName == null || containerName.isEmpty()) {
             return;
         }
-        String lang = normalize(language);
-        BlockingQueue<String> pool = languagePools.get(lang);
-        if (pool != null) {
-            pool.offer(containerName);
+        try {
+            runDocker(
+                    List.of("docker", "exec", "-u", "0", containerName, "sh", "-c",
+                            "rm -rf /tmp/* /tmp/.[!.]* /tmp/..?* /app/* /app/.[!.]* /app/..?* 2>/dev/null || true"),
+                    null,
+                    10
+            );
+        } catch (Exception e) {
+            logger.warn("Failed to clean sandbox dirs in container {}: {}", containerName, e.getMessage());
+        } finally {
+            String lang = normalize(language);
+            BlockingQueue<String> pool = languagePools.get(lang);
+            if (pool != null) {
+                pool.offer(containerName);
+            }
         }
     }
 
     /**
-     * Executes a command inside a specific leased container.
+     * Executes a command inside a specific leased container as an unprivileged user (65534:65534).
      */
     public ExecResult execInContainer(String containerName, Path workDir, String command, String stdin)
             throws IOException, InterruptedException {
-        String workRel = toDockerRelative(workDir);
+        return execInContainer(containerName, workDir, command, stdin, COMMAND_TIMEOUT_SECONDS);
+    }
+
+    public ExecResult execInContainer(String containerName, Path workDir, String command, String stdin, long timeoutSeconds)
+            throws IOException, InterruptedException {
+        long effectiveTimeout = timeoutSeconds > 0 ? timeoutSeconds : COMMAND_TIMEOUT_SECONDS;
+        String workRel = toDockerRelative(containerName, workDir);
         List<String> args = List.of(
                 "docker", "exec",
                 "-i",
+                "-u", UNTRUSTED_USER,
+                "-e", "HOME=/tmp",
                 "-w", "/app/" + workRel,
                 containerName,
+                "timeout", "-k", "2", String.valueOf(effectiveTimeout),
                 "sh", "-c",
                 command
         );
 
-        logger.info("docker exec [{}]: {}", containerName, String.join(" ", args));
-        return runDocker(args, stdin, COMMAND_TIMEOUT_SECONDS);
+        logger.info("docker exec [{}]: {} (timeout={}s)", containerName, command, effectiveTimeout);
+        ExecResult result = runDocker(args, stdin, effectiveTimeout + 5);
+        if (result.getExitCode() == 124 || result.getExitCode() == 137) {
+            return ExecResult.timeout(effectiveTimeout);
+        }
+        return result;
     }
 
     /**
@@ -206,17 +272,28 @@ public class ContainerManagerService {
         lock.lock();
         try {
             if (isContainerRunning(containerName)) {
-                return;
-            }
-
-            if (containerExists(containerName)) {
-                logger.warn("Container {} exists but is not running — starting it", containerName);
-                ExecResult startResult = runDocker(List.of("docker", "start", containerName), null, START_TIMEOUT_SECONDS);
-                if (!startResult.isSuccess() || !isContainerRunning(containerName)) {
-                    logger.warn("docker start failed for {}, recreating. output={}",
-                            containerName, startResult.getOutput());
+                if (hasCurrentSandboxLabel(containerName)) {
+                    return;
+                }
+                logger.info("Container {} lacks sandbox v{} label — recreating with hardened isolation",
+                        containerName, SANDBOX_LABEL_VALUE);
+                runDocker(List.of("docker", "rm", "-f", containerName), null, 30);
+                createAndStartContainer(containerName, image);
+            } else if (containerExists(containerName)) {
+                if (!hasCurrentSandboxLabel(containerName)) {
+                    logger.info("Stopped container {} lacks sandbox v{} label — recreating",
+                            containerName, SANDBOX_LABEL_VALUE);
                     runDocker(List.of("docker", "rm", "-f", containerName), null, 30);
                     createAndStartContainer(containerName, image);
+                } else {
+                    logger.warn("Container {} exists but is not running — starting it", containerName);
+                    ExecResult startResult = runDocker(List.of("docker", "start", containerName), null, START_TIMEOUT_SECONDS);
+                    if (!startResult.isSuccess() || !isContainerRunning(containerName)) {
+                        logger.warn("docker start failed for {}, recreating. output={}",
+                                containerName, startResult.getOutput());
+                        runDocker(List.of("docker", "rm", "-f", containerName), null, 30);
+                        createAndStartContainer(containerName, image);
+                    }
                 }
             } else {
                 createAndStartContainer(containerName, image);
@@ -233,21 +310,26 @@ public class ContainerManagerService {
     private void createAndStartContainer(String containerName, String image)
             throws IOException, InterruptedException {
         ensureHostTempDir();
+        Path containerDir = getContainerTempDir(containerName);
 
         List<String> createArgs = Arrays.asList(
                 "docker", "run", "-dit",
                 "--name", containerName,
+                "--label", SANDBOX_LABEL_KEY + "=" + SANDBOX_LABEL_VALUE,
                 "--memory=256m",
                 "--cpus=1",
                 "--pids-limit=50",
                 "--network=none",
-                "-v", HOST_TEMP_DIR.toAbsolutePath() + ":/app",
+                "--cap-drop=ALL",
+                "--security-opt=no-new-privileges:true",
+                "--tmpfs", "/tmp:rw,exec,nosuid,nodev,size=64m",
+                "-v", containerDir.toAbsolutePath() + ":/app",
                 "-w", "/app",
                 image,
                 "sleep", "infinity"
         );
 
-        logger.info("Creating warm container: {}", String.join(" ", createArgs));
+        logger.info("Creating hardened warm container: {}", String.join(" ", createArgs));
         ExecResult result = runDocker(createArgs, null, START_TIMEOUT_SECONDS);
         if (!result.isSuccess()) {
             logger.warn("Create failed for {}, retrying after rm -f. output={}",
@@ -258,6 +340,15 @@ public class ContainerManagerService {
                 throw new IOException("Unable to create container " + containerName + ": " + result.getOutput());
             }
         }
+    }
+
+    private boolean hasCurrentSandboxLabel(String containerName) throws IOException, InterruptedException {
+        ExecResult result = runDocker(
+                List.of("docker", "inspect", "-f", "{{index .Config.Labels \"" + SANDBOX_LABEL_KEY + "\"}}", containerName),
+                null,
+                15
+        );
+        return result.isSuccess() && SANDBOX_LABEL_VALUE.equals(result.getOutput().trim());
     }
 
     private boolean isContainerRunning(String containerName) throws IOException, InterruptedException {
@@ -289,7 +380,28 @@ public class ContainerManagerService {
     public String toDockerRelative(Path absolutePath) {
         Path base = HOST_TEMP_DIR.toAbsolutePath().normalize();
         Path abs = absolutePath.toAbsolutePath().normalize();
+        if (!abs.startsWith(base)) {
+            throw new IllegalArgumentException("Work path outside sandbox base dir");
+        }
         return base.relativize(abs).toString().replace("\\", "/");
+    }
+
+    public String toDockerRelative(String containerName, Path absolutePath) {
+        Path base = getContainerTempDir(containerName).toAbsolutePath().normalize();
+        Path abs = absolutePath.toAbsolutePath().normalize();
+        if (!abs.startsWith(base)) {
+            throw new IllegalArgumentException("Work path outside isolated container dir: " + containerName);
+        }
+        return base.relativize(abs).toString().replace("\\", "/");
+    }
+
+    private void trySetPosixPermissions(Path path, String perms) {
+        try {
+            Set<PosixFilePermission> posix = PosixFilePermissions.fromString(perms);
+            Files.setPosixFilePermissions(path, posix);
+        } catch (UnsupportedOperationException | IOException ignored) {
+            // Non-POSIX filesystem (e.g. Windows host outside Docker)
+        }
     }
 
     private ExecResult runDocker(List<String> args, String stdin, long timeoutSeconds)
@@ -312,20 +424,41 @@ public class ContainerManagerService {
             process.getOutputStream().close();
         }
 
-        try (BufferedReader reader = new BufferedReader(
-                new InputStreamReader(process.getInputStream(), StandardCharsets.UTF_8))) {
-            String line;
-            while ((line = reader.readLine()) != null) {
-                output.append(line).append("\n");
+        Thread outputReader = new Thread(() -> {
+            boolean truncated = false;
+            try (BufferedReader reader = new BufferedReader(
+                    new InputStreamReader(process.getInputStream(), StandardCharsets.UTF_8))) {
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    if (truncated) {
+                        continue; // Drain pipe so subprocess never blocks
+                    }
+                    if (output.length() + line.length() + 1 > MAX_OUTPUT_CHARS) {
+                        int remain = Math.max(0, MAX_OUTPUT_CHARS - output.length());
+                        if (remain > 0) {
+                            output.append(line, 0, Math.min(remain, line.length()));
+                        }
+                        output.append("\n...[output truncated at 64 KB]\n");
+                        truncated = true;
+                    } else {
+                        output.append(line).append("\n");
+                    }
+                }
+            } catch (IOException ignored) {
+                // Stream closed when process exits or is forcibly destroyed
             }
-        }
+        });
+        outputReader.setDaemon(true);
+        outputReader.start();
 
         boolean finished = process.waitFor(timeoutSeconds, TimeUnit.SECONDS);
         if (!finished) {
             process.destroyForcibly();
+            outputReader.join(1000);
             return ExecResult.timeout(timeoutSeconds);
         }
 
+        outputReader.join(2000);
         return new ExecResult(output.toString(), process.exitValue(), false);
     }
 

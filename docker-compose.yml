@@ -52,7 +52,7 @@ services:
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/code_executor?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false
       SPRING_DATASOURCE_USERNAME: root
       SPRING_RABBITMQ_HOST: rabbitmq
-      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:5173}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:3001,http://localhost:5173}
     ports:
       - "8080:8080"
     healthcheck:

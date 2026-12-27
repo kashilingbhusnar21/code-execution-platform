@@ -58,28 +58,27 @@ public class CodeExecutionService {
                             + executorRegistry.getSupportedLanguages());
         }
 
+        CodeExecutor executor = executorOpt.get();
+        String timestamp = String.valueOf(Instant.now().toEpochMilli());
+        String uniqueFolder = userId + "_" + timestamp;
+        String fileName = executor.getSourceFileName();
+
+        String leasedContainer;
         try {
-            containerManager.ensureContainerRunning(language);
+            leasedContainer = containerManager.acquireContainer(language);
         } catch (Exception e) {
             logger.error("Warm container unavailable for {}: {}", language, e.getMessage());
             return RunResponse.error(
                     "Error: execution environment for '" + language + "' is unavailable: " + e.getMessage());
         }
 
-        CodeExecutor executor = executorOpt.get();
-        String timestamp = String.valueOf(Instant.now().toEpochMilli());
-        String uniqueFolder = userId + "_" + timestamp;
-        String fileName = executor.getSourceFileName();
-        Path baseFolder = containerManager.getHostTempDir();
-        String filePath = baseFolder.resolve(uniqueFolder).resolve(fileName).toString();
-
         try {
-            Path tempDir = baseFolder.resolve(uniqueFolder);
-            Files.createDirectories(tempDir);
+            Path tempDir = containerManager.createJobDir(leasedContainer, uniqueFolder);
+            String filePath = tempDir.resolve(fileName).toString();
             Files.write(Paths.get(filePath), code.getBytes(StandardCharsets.UTF_8));
-            logger.info("Code saved to temp file: {}", filePath);
+            logger.info("Code saved to isolated temp file [{}]: {}", leasedContainer, filePath);
 
-            CodeExecutor.ExecutionResult result = executor.execute(code, filePath, input, problemTitle);
+            CodeExecutor.ExecutionResult result = executor.execute(code, filePath, input, problemTitle, leasedContainer);
             logger.info("Code execution completed: status={}, time={}ms",
                     result.getStatus(), result.getExecutionTimeMs());
 
@@ -88,6 +87,8 @@ public class CodeExecutionService {
         } catch (IOException e) {
             logger.error("IO error during code execution", e);
             return RunResponse.from("Error executing code: " + e.getMessage(), SubmissionStatus.RUNTIME_ERROR, 0L);
+        } finally {
+            containerManager.releaseContainer(language, leasedContainer);
         }
     }
 
@@ -113,8 +114,9 @@ public class CodeExecutionService {
             return new GradingResult(SubmissionStatus.COMPILE_ERROR, 0, testCases.size(), 0L, msg, Collections.emptyList());
         }
 
+        String leasedContainer;
         try {
-            containerManager.ensureContainerRunning(langLower);
+            leasedContainer = containerManager.acquireContainer(langLower);
         } catch (Exception e) {
             String msg = "Execution environment for '" + language + "' is unavailable: " + e.getMessage();
             return new GradingResult(SubmissionStatus.ERROR, 0, testCases.size(), 0L, msg, Collections.emptyList());
@@ -122,10 +124,10 @@ public class CodeExecutionService {
 
         String uniqueFolder = "sub_" + (userId != null ? userId : 0) + "_" + (submissionId != null ? submissionId : 0)
                 + "_" + Instant.now().toEpochMilli();
-        Path workDir = containerManager.getHostTempDir().resolve(uniqueFolder);
+        Path workDir = null;
 
         try {
-            Files.createDirectories(workDir);
+            workDir = containerManager.createJobDir(leasedContainer, uniqueFolder);
 
             boolean isProblem = DsaProblemType.isProblemMode(problemTitle, code);
             DsaProblemDef problemDef = isProblem ? DsaProblemType.from(problemTitle, code) : null;
@@ -164,34 +166,7 @@ public class CodeExecutionService {
             } else if ("cpp".equals(langLower)) {
                 if (problemDef != null) {
                     Path solutionHeader = workDir.resolve("solution.h");
-                    String solutionContent = "#pragma once\n"
-                            + "#include <iostream>\n"
-                            + "#include <vector>\n"
-                            + "#include <string>\n"
-                            + "#include <algorithm>\n"
-                            + "#include <stack>\n"
-                            + "#include <unordered_map>\n"
-                            + "#include <map>\n"
-                            + "#include <set>\n"
-                            + "#include <climits>\n"
-                            + "using namespace std;\n\n"
-                            + "struct ListNode {\n"
-                            + "    int val;\n"
-                            + "    ListNode *next;\n"
-                            + "    ListNode() : val(0), next(nullptr) {}\n"
-                            + "    ListNode(int x) : val(x), next(nullptr) {}\n"
-                            + "    ListNode(int x, ListNode *next) : val(x), next(next) {}\n"
-                            + "};\n\n"
-                            + "struct TreeNode {\n"
-                            + "    int val;\n"
-                            + "    TreeNode *left;\n"
-                            + "    TreeNode *right;\n"
-                            + "    TreeNode() : val(0), left(nullptr), right(nullptr) {}\n"
-                            + "    TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}\n"
-                            + "    TreeNode(int x, TreeNode *left, TreeNode *right) : val(x), left(left), right(right) {}\n"
-                            + "};\n\n"
-                            + code;
-                    Files.writeString(solutionHeader, solutionContent);
+                    Files.writeString(solutionHeader, CppExecutor.SOLUTION_HEADER_PREFIX + code);
 
                     Path mainFile = workDir.resolve("main.cpp");
                     String harnessCode = DsaHarnessGenerator.getCppHarness(problemDef);
@@ -200,8 +175,8 @@ public class CodeExecutionService {
                     Path mainFile = workDir.resolve("main.cpp");
                     Files.writeString(mainFile, code);
                 }
-                compileCmd = "g++ main.cpp -o main";
-                runCmd = "./main";
+                compileCmd = "g++ -std=c++17 main.cpp -o /tmp/a.out";
+                runCmd = "/tmp/a.out";
             } else if ("python".equals(langLower)) {
                 if (problemDef != null) {
                     Path solutionFile = workDir.resolve("solution.py");
@@ -226,43 +201,41 @@ public class CodeExecutionService {
                     Files.writeString(mainFile, code);
                 }
                 compileCmd = null; // Python is interpreted
-                runCmd = "python3 main.py";
+                runCmd = "python3 -B main.py";
             } else {
                 return new GradingResult(SubmissionStatus.COMPILE_ERROR, 0, testCases.size(), 0L,
                         "Unsupported language: " + language, Collections.emptyList());
             }
 
-            String leasedContainer = containerManager.acquireContainer(langLower);
-            try {
-                // Compilation step if needed
-                if (compileCmd != null) {
-                    ContainerManagerService.ExecResult compileResult =
-                            containerManager.execInContainer(leasedContainer, workDir, compileCmd, null);
-                    if (compileResult.isTimedOut()) {
-                        return new GradingResult(SubmissionStatus.TIME_LIMIT_EXCEEDED, 0, testCases.size(),
-                                0L, "Compilation timed out.", Collections.emptyList());
-                    }
-                    if (compileResult.getExitCode() != 0) {
-                        String compOutput = compileResult.getOutput() == null ? "Compilation failed" : compileResult.getOutput();
-                        return new GradingResult(SubmissionStatus.COMPILE_ERROR, 0, testCases.size(),
-                                0L, compOutput, Collections.emptyList());
-                    }
+            // Compilation step if needed
+            if (compileCmd != null) {
+                ContainerManagerService.ExecResult compileResult =
+                        containerManager.execInContainer(leasedContainer, workDir, compileCmd, null, 25);
+                if (compileResult.isTimedOut()) {
+                    return new GradingResult(SubmissionStatus.TIME_LIMIT_EXCEEDED, 0, testCases.size(),
+                            0L, "Compilation timed out.", Collections.emptyList());
                 }
+                if (compileResult.getExitCode() != 0) {
+                    String compOutput = compileResult.getOutput() == null ? "Compilation failed" : compileResult.getOutput();
+                    return new GradingResult(SubmissionStatus.COMPILE_ERROR, 0, testCases.size(),
+                            0L, compOutput, Collections.emptyList());
+                }
+            }
 
-                // Test case execution loop
-                List<TestCaseResultItem> results = new ArrayList<>();
-                int passedCount = 0;
-                long totalExecutionTimeMs = 0L;
-                SubmissionStatus finalStatus = SubmissionStatus.ACCEPTED;
-                String errorDetails = null;
+            // Test case execution loop
+            List<TestCaseResultItem> results = new ArrayList<>();
+            int passedCount = 0;
+            long totalExecutionTimeMs = 0L;
+            SubmissionStatus finalStatus = SubmissionStatus.ACCEPTED;
+            String errorDetails = null;
 
-                for (int i = 0; i < testCases.size(); i++) {
-                    TestCaseItem tc = testCases.get(i);
-                    int tcNumber = i + 1;
-                    long start = System.currentTimeMillis();
+            for (int i = 0; i < testCases.size(); i++) {
+                TestCaseItem tc = testCases.get(i);
+                int tcNumber = i + 1;
+                long start = System.currentTimeMillis();
 
-                    ContainerManagerService.ExecResult runResult =
-                            containerManager.execInContainer(leasedContainer, workDir, runCmd, tc.getInput());
+                ContainerManagerService.ExecResult runResult =
+                        containerManager.execInContainer(leasedContainer, workDir, runCmd, tc.getInput(), 10);
                 long tcDuration = System.currentTimeMillis() - start;
                 totalExecutionTimeMs += tcDuration;
 
@@ -335,11 +308,8 @@ public class CodeExecutionService {
                 }
             }
 
-                return new GradingResult(finalStatus, passedCount, testCases.size(),
-                        totalExecutionTimeMs, errorDetails, results);
-            } finally {
-                containerManager.releaseContainer(langLower, leasedContainer);
-            }
+            return new GradingResult(finalStatus, passedCount, testCases.size(),
+                    totalExecutionTimeMs, errorDetails, results);
 
         } catch (Exception e) {
             logger.error("Error evaluating submission id=" + submissionId, e);
@@ -347,6 +317,7 @@ public class CodeExecutionService {
                     0L, "Evaluation failed: " + e.getMessage(), Collections.emptyList());
         } finally {
             cleanupDirectory(workDir);
+            containerManager.releaseContainer(langLower, leasedContainer);
         }
     }
 

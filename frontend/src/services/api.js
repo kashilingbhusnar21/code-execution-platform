@@ -20,11 +20,23 @@ axiosWithAuth.interceptors.request.use((config) => {
 
 export const api = {
   // Auth endpoints
-  register: async (username, email, password) => {
+  sendRegistrationOtp: async (username, email, password, confirmPassword) => {
+    const response = await axios.post(`${AUTH_BASE_URL}/register/send-otp`, {
+      username,
+      email,
+      password,
+      confirmPassword,
+    });
+    return response.data;
+  },
+
+  register: async (username, email, password, confirmPassword, otp) => {
     const response = await axios.post(`${AUTH_BASE_URL}/register`, {
       username,
       email,
       password,
+      confirmPassword,
+      otp,
     });
     return response.data;
   },
@@ -33,6 +45,23 @@ export const api = {
     const response = await axios.post(`${AUTH_BASE_URL}/login`, {
       email,
       password,
+    });
+    return response.data;
+  },
+
+  forgotPassword: async (email) => {
+    const response = await axios.post(`${AUTH_BASE_URL}/forgot-password`, {
+      email,
+    });
+    return response.data;
+  },
+
+  resetPassword: async (email, code, newPassword, confirmPassword) => {
+    const response = await axios.post(`${AUTH_BASE_URL}/reset-password`, {
+      email,
+      code,
+      newPassword,
+      confirmPassword,
     });
     return response.data;
   },
@@ -146,6 +175,110 @@ export const api = {
 
   getUserProgress: async () => {
     const response = await axiosWithAuth.get(`${API_BASE_URL}/problems/progress`);
+    return response.data;
+  },
+
+  // Company-wise preparation endpoints
+  getAllCompanies: async () => {
+    const client = api.isAuthenticated() ? axiosWithAuth : axios;
+    const response = await client.get(`${API_BASE_URL}/companies`);
+    return response.data;
+  },
+
+  getCompanyProblems: async (slug) => {
+    const client = api.isAuthenticated() ? axiosWithAuth : axios;
+    const response = await client.get(`${API_BASE_URL}/companies/${encodeURIComponent(slug)}/problems`);
+    return response.data;
+  },
+
+  // Pattern-wise preparation & 6-week plan endpoint
+  getAllPatterns: async () => {
+    const client = api.isAuthenticated() ? axiosWithAuth : axios;
+    const response = await client.get(`${API_BASE_URL}/patterns`);
+    return response.data;
+  },
+
+  // Student-wise leaderboard (monthly | all)
+  getLeaderboard: async (period = 'monthly') => {
+    const client = api.isAuthenticated() ? axiosWithAuth : axios;
+    const response = await client.get(`${API_BASE_URL}/leaderboard`, {
+      params: { period },
+    });
+    return response.data;
+  },
+
+  // Admin control endpoints (ADMIN role enforced on backend)
+  getAdminOverview: async () => {
+    const response = await axiosWithAuth.get(`${API_BASE_URL}/admin/overview`);
+    return response.data;
+  },
+
+  getAdminUsers: async (search = '') => {
+    const response = await axiosWithAuth.get(`${API_BASE_URL}/admin/users`, {
+      params: search ? { search } : {},
+    });
+    return response.data;
+  },
+
+  getAdminSubmissions: async ({ status = '', language = '', limit = 100 } = {}) => {
+    const params = { limit };
+    if (status) params.status = status;
+    if (language) params.language = language;
+    const response = await axiosWithAuth.get(`${API_BASE_URL}/admin/submissions`, { params });
+    return response.data;
+  },
+
+  getAdminProblemHealth: async () => {
+    const response = await axiosWithAuth.get(`${API_BASE_URL}/admin/problems/health`);
+    return response.data;
+  },
+
+  deleteAdminUser: async (userId) => {
+    const response = await axiosWithAuth.delete(`${API_BASE_URL}/admin/users/${encodeURIComponent(userId)}`);
+    return response.data;
+  },
+
+  // Mock placement test endpoints
+  getMockTests: async () => {
+    const client = api.isAuthenticated() ? axiosWithAuth : axios;
+    const response = await client.get(`${API_BASE_URL}/mock-tests`);
+    return response.data;
+  },
+
+  getMockTestLeaderboard: async (slug) => {
+    const client = api.isAuthenticated() ? axiosWithAuth : axios;
+    const response = await client.get(`${API_BASE_URL}/mock-tests/${encodeURIComponent(slug)}/leaderboard`);
+    return response.data;
+  },
+
+  startMockTest: async (slug) => {
+    const response = await axiosWithAuth.post(`${API_BASE_URL}/mock-tests/${encodeURIComponent(slug)}/start`);
+    return response.data;
+  },
+
+  getMockAttempt: async (attemptId) => {
+    const response = await axiosWithAuth.get(`${API_BASE_URL}/mock-tests/attempts/${encodeURIComponent(attemptId)}`);
+    return response.data;
+  },
+
+  saveMockProgress: async (attemptId, answers, tabSwitches) => {
+    const response = await axiosWithAuth.put(`${API_BASE_URL}/mock-tests/attempts/${encodeURIComponent(attemptId)}/progress`, {
+      answers,
+      tabSwitches,
+    });
+    return response.data;
+  },
+
+  submitMockTest: async (attemptId, answers, tabSwitches) => {
+    const response = await axiosWithAuth.post(`${API_BASE_URL}/mock-tests/attempts/${encodeURIComponent(attemptId)}/submit`, {
+      answers,
+      tabSwitches,
+    });
+    return response.data;
+  },
+
+  getMockScorecard: async (attemptId) => {
+    const response = await axiosWithAuth.get(`${API_BASE_URL}/mock-tests/attempts/${encodeURIComponent(attemptId)}/scorecard`);
     return response.data;
   },
 };

@@ -456,6 +456,101 @@ public class DsaHarnessGenerator {
                 sb.append("        double res = sol.").append(method).append("(nums1, nums2);\n");
                 sb.append("        System.out.println(String.format(java.util.Locale.US, \"%.5f\", res));\n");
                 break;
+
+            case INT_MATRIX_TO_INT_MATRIX:
+                sb.append("        int[][] intervals = parseMatrix(input);\n");
+                sb.append("        int[][] res = sol.").append(method).append("(intervals);\n");
+                sb.append("        if (res != null) Arrays.sort(res, (a, b) -> a.length == 0 || b.length == 0 ? Integer.compare(a.length, b.length) : (a[0] != b[0] ? Integer.compare(a[0], b[0]) : Integer.compare(a.length > 1 ? a[1] : 0, b.length > 1 ? b[1] : 0)));\n");
+                sb.append("        System.out.println(res != null ? formatMatrix(res) : \"[]\");\n");
+                break;
+
+            case INT_ARRAY_TO_SORTED_LIST_LIST:
+                sb.append("        int[] nums = parseIntArray(input);\n");
+                sb.append("        List<List<Integer>> res = sol.").append(method).append("(nums);\n");
+                sb.append("        System.out.println(formatSortedIntListList(res));\n");
+                break;
+
+            case STRING_ARRAY_TO_LIST_LIST_STRING:
+                sb.append("        String[] strs = parseStringArray(input);\n");
+                sb.append("        List<List<String>> res = sol.").append(method).append("(strs);\n");
+                sb.append("        System.out.println(formatSortedQuotedStringMatrix(res));\n");
+                break;
+
+            case IN_PLACE_INT_MATRIX:
+                sb.append("        int[][] matrix = parseMatrix(input);\n");
+                sb.append("        sol.").append(method).append("(matrix);\n");
+                sb.append("        System.out.println(formatMatrix(matrix));\n");
+                break;
+
+            case INT_MATRIX_TO_INT_LIST:
+                sb.append("        int[][] matrix = parseMatrix(input);\n");
+                sb.append("        List<Integer> res = sol.").append(method).append("(matrix);\n");
+                sb.append("        System.out.println(res != null ? res.toString() : \"[]\");\n");
+                break;
+
+            case TWO_INT_ARRAYS_TWO_INTS_IN_PLACE:
+                sb.append("        int[] nums1 = parseIntArrayParam(input, 1);\n");
+                sb.append("        int m = parseIntParam(input, \"m\");\n");
+                sb.append("        int[] nums2 = parseIntArrayParam(input, 2);\n");
+                sb.append("        int n = parseIntParam(input, \"n\");\n");
+                sb.append("        sol.").append(method).append("(nums1, m, nums2, n);\n");
+                sb.append("        System.out.println(formatIntArray(nums1));\n");
+                break;
+
+            case IN_PLACE_INT_ARRAY_INT:
+                sb.append("        int[] nums = parseIntArray(input);\n");
+                sb.append("        int k = parseTarget(input);\n");
+                sb.append("        sol.").append(method).append("(nums, k);\n");
+                sb.append("        System.out.println(formatIntArray(nums));\n");
+                break;
+
+            case INT_MATRIX_TO_INT_ARRAY_ONLY:
+                sb.append("        int[][] edges = parseMatrix(input);\n");
+                sb.append("        int[] res = sol.").append(method).append("(edges);\n");
+                sb.append("        System.out.println(formatIntArray(res));\n");
+                break;
+
+            case STRING_ARRAY_TO_BOOL:
+                sb.append("        String[] strs = parseStringArray(input);\n");
+                sb.append("        boolean res = sol.").append(method).append("(strs);\n");
+                sb.append("        System.out.println(res);\n");
+                break;
+
+            case STRING_ARRAY_TO_INT:
+                sb.append("        String[] strs = parseStringArray(input);\n");
+                sb.append("        int res = sol.").append(method).append("(strs);\n");
+                sb.append("        System.out.println(res);\n");
+                break;
+
+            case TWO_INT_ARRAYS_TO_INT_ARRAY:
+                sb.append("        int[] nums1 = parseIntArrayParam(input, 1);\n");
+                sb.append("        int[] nums2 = parseIntArrayParam(input, 2);\n");
+                sb.append("        int[] res = sol.").append(method).append("(nums1, nums2);\n");
+                sb.append("        System.out.println(formatIntArray(res));\n");
+                break;
+
+            case MATRIX_INT_ARRAY_TO_MATRIX:
+                sb.append("        int splitIdx = input.indexOf(\"newInterval\");\n");
+                sb.append("        String part1 = splitIdx >= 0 ? input.substring(0, splitIdx) : input;\n");
+                sb.append("        String part2 = splitIdx >= 0 ? input.substring(splitIdx) : \"\";\n");
+                sb.append("        int[][] intervals = parseMatrix(part1);\n");
+                sb.append("        int[] newInterval = parseIntArray(part2);\n");
+                sb.append("        int[][] res = sol.").append(method).append("(intervals, newInterval);\n");
+                sb.append("        System.out.println(res != null ? formatMatrix(res) : \"[]\");\n");
+                break;
+
+            case TWO_INT_ARRAYS_TO_INT:
+                sb.append("        int[] nums1 = parseIntArrayParam(input, 1);\n");
+                sb.append("        int[] nums2 = parseIntArrayParam(input, 2);\n");
+                sb.append("        int res = sol.").append(method).append("(nums1, nums2);\n");
+                sb.append("        System.out.println(res);\n");
+                break;
+
+            case LINKED_LIST_TO_BOOL:
+                sb.append("        ListNode head = parseLinkedList(input);\n");
+                sb.append("        boolean res = sol.").append(method).append("(head);\n");
+                sb.append("        System.out.println(res);\n");
+                break;
         }
 
         sb.append("    }\n\n");
@@ -794,6 +889,53 @@ public class DsaHarnessGenerator {
         sb.append("            idx = end + 1;\n");
         sb.append("        }\n");
         sb.append("        return new int[0];\n");
+        sb.append("    }\n\n");
+        sb.append("    private static String formatSortedIntListList(List<List<Integer>> list) {\n");
+        sb.append("        if (list == null) return \"[]\";\n");
+        sb.append("        List<List<Integer>> copy = new ArrayList<>();\n");
+        sb.append("        for (List<Integer> row : list) {\n");
+        sb.append("            List<Integer> r = new ArrayList<>(row);\n");
+        sb.append("            Collections.sort(r);\n");
+        sb.append("            copy.add(r);\n");
+        sb.append("        }\n");
+        sb.append("        copy.sort((a, b) -> {\n");
+        sb.append("            int len = Math.min(a.size(), b.size());\n");
+        sb.append("            for (int i = 0; i < len; i++) {\n");
+        sb.append("                int cmp = Integer.compare(a.get(i), b.get(i));\n");
+        sb.append("                if (cmp != 0) return cmp;\n");
+        sb.append("            }\n");
+        sb.append("            return Integer.compare(a.size(), b.size());\n");
+        sb.append("        });\n");
+        sb.append("        return copy.toString();\n");
+        sb.append("    }\n\n");
+        sb.append("    private static String formatSortedQuotedStringMatrix(List<List<String>> list) {\n");
+        sb.append("        if (list == null) return \"[]\";\n");
+        sb.append("        List<List<String>> copy = new ArrayList<>();\n");
+        sb.append("        for (List<String> row : list) {\n");
+        sb.append("            List<String> r = new ArrayList<>(row);\n");
+        sb.append("            Collections.sort(r);\n");
+        sb.append("            copy.add(r);\n");
+        sb.append("        }\n");
+        sb.append("        copy.sort((a, b) -> {\n");
+        sb.append("            int len = Math.min(a.size(), b.size());\n");
+        sb.append("            for (int i = 0; i < len; i++) {\n");
+        sb.append("                int cmp = a.get(i).compareTo(b.get(i));\n");
+        sb.append("                if (cmp != 0) return cmp;\n");
+        sb.append("            }\n");
+        sb.append("            return Integer.compare(a.size(), b.size());\n");
+        sb.append("        });\n");
+        sb.append("        StringBuilder b = new StringBuilder(\"[\");\n");
+        sb.append("        for (int i = 0; i < copy.size(); i++) {\n");
+        sb.append("            b.append(\"[\");\n");
+        sb.append("            List<String> row = copy.get(i);\n");
+        sb.append("            for (int j = 0; j < row.size(); j++) {\n");
+        sb.append("                b.append(\"\\\"\").append(row.get(j).replace(\"\\\\\", \"\\\\\\\\\").replace(\"\\\"\", \"\\\\\\\"\")).append(\"\\\"\");\n");
+        sb.append("                if (j < row.size() - 1) b.append(\", \");\n");
+        sb.append("            }\n");
+        sb.append("            b.append(\"]\");\n");
+        sb.append("            if (i < copy.size() - 1) b.append(\", \");\n");
+        sb.append("        }\n");
+        sb.append("        return b.append(\"]\").toString();\n");
         sb.append("    }\n");
     }
 
@@ -1223,6 +1365,106 @@ public class DsaHarnessGenerator {
                 sb.append("nums2 = parse_int_array_param(raw_input, 2)\n");
                 sb.append("res = sol.").append(method).append("(nums1, nums2)\n");
                 sb.append("print(f\"{float(res):.5f}\")\n");
+                break;
+
+            case INT_MATRIX_TO_INT_MATRIX:
+                sb.append("intervals = parse_matrix(raw_input)\n");
+                sb.append("res = sol.").append(method).append("(intervals)\n");
+                sb.append("if res is None: res = []\n");
+                sb.append("res = sorted(res, key=lambda x: tuple(x))\n");
+                sb.append("print(json.dumps(res))\n");
+                break;
+
+            case INT_ARRAY_TO_SORTED_LIST_LIST:
+                sb.append("nums = parse_int_array(raw_input)\n");
+                sb.append("res = sol.").append(method).append("(nums)\n");
+                sb.append("if res is None: res = []\n");
+                sb.append("res = sorted([sorted(r) for r in res])\n");
+                sb.append("print(json.dumps(res))\n");
+                break;
+
+            case STRING_ARRAY_TO_LIST_LIST_STRING:
+                sb.append("strs = parse_string_array(raw_input)\n");
+                sb.append("res = sol.").append(method).append("(strs)\n");
+                sb.append("if res is None: res = []\n");
+                sb.append("res = sorted([sorted(r) for r in res])\n");
+                sb.append("print(json.dumps(res))\n");
+                break;
+
+            case IN_PLACE_INT_MATRIX:
+                sb.append("matrix = parse_matrix(raw_input)\n");
+                sb.append("sol.").append(method).append("(matrix)\n");
+                sb.append("print(json.dumps(matrix))\n");
+                break;
+
+            case INT_MATRIX_TO_INT_LIST:
+                sb.append("matrix = parse_matrix(raw_input)\n");
+                sb.append("res = sol.").append(method).append("(matrix)\n");
+                sb.append("print(json.dumps(res if res is not None else []))\n");
+                break;
+
+            case TWO_INT_ARRAYS_TWO_INTS_IN_PLACE:
+                sb.append("nums1 = parse_int_array_param(raw_input, 1)\n");
+                sb.append("m = parse_int_param(raw_input, 'm')\n");
+                sb.append("nums2 = parse_int_array_param(raw_input, 2)\n");
+                sb.append("n = parse_int_param(raw_input, 'n')\n");
+                sb.append("sol.").append(method).append("(nums1, m, nums2, n)\n");
+                sb.append("print(json.dumps(nums1))\n");
+                break;
+
+            case IN_PLACE_INT_ARRAY_INT:
+                sb.append("nums = parse_int_array(raw_input)\n");
+                sb.append("k = parse_target(raw_input)\n");
+                sb.append("sol.").append(method).append("(nums, k)\n");
+                sb.append("print(json.dumps(nums))\n");
+                break;
+
+            case INT_MATRIX_TO_INT_ARRAY_ONLY:
+                sb.append("edges = parse_matrix(raw_input)\n");
+                sb.append("res = sol.").append(method).append("(edges)\n");
+                sb.append("print(json.dumps(res if res is not None else []))\n");
+                break;
+
+            case STRING_ARRAY_TO_BOOL:
+                sb.append("strs = parse_string_array(raw_input)\n");
+                sb.append("res = sol.").append(method).append("(strs)\n");
+                sb.append("print(\"true\" if res else \"false\")\n");
+                break;
+
+            case STRING_ARRAY_TO_INT:
+                sb.append("strs = parse_string_array(raw_input)\n");
+                sb.append("res = sol.").append(method).append("(strs)\n");
+                sb.append("print(res)\n");
+                break;
+
+            case TWO_INT_ARRAYS_TO_INT_ARRAY:
+                sb.append("nums1 = parse_int_array_param(raw_input, 1)\n");
+                sb.append("nums2 = parse_int_array_param(raw_input, 2)\n");
+                sb.append("res = sol.").append(method).append("(nums1, nums2)\n");
+                sb.append("print(json.dumps(res if res is not None else []))\n");
+                break;
+
+            case MATRIX_INT_ARRAY_TO_MATRIX:
+                sb.append("split_idx = raw_input.find('newInterval')\n");
+                sb.append("part1 = raw_input[:split_idx] if split_idx >= 0 else raw_input\n");
+                sb.append("part2 = raw_input[split_idx:] if split_idx >= 0 else ''\n");
+                sb.append("intervals = parse_matrix(part1)\n");
+                sb.append("newInterval = parse_int_array(part2)\n");
+                sb.append("res = sol.").append(method).append("(intervals, newInterval)\n");
+                sb.append("print(json.dumps(res if res is not None else []))\n");
+                break;
+
+            case TWO_INT_ARRAYS_TO_INT:
+                sb.append("nums1 = parse_int_array_param(raw_input, 1)\n");
+                sb.append("nums2 = parse_int_array_param(raw_input, 2)\n");
+                sb.append("res = sol.").append(method).append("(nums1, nums2)\n");
+                sb.append("print(res)\n");
+                break;
+
+            case LINKED_LIST_TO_BOOL:
+                sb.append("head = parse_linked_list(raw_input)\n");
+                sb.append("res = sol.").append(method).append("(head)\n");
+                sb.append("print(\"true\" if res else \"false\")\n");
                 break;
         }
 
@@ -1841,6 +2083,105 @@ public class DsaHarnessGenerator {
                 sb.append("    double res = sol.").append(method).append("(nums1, nums2);\n");
                 sb.append("    printf(\"%.5f\\n\", res);\n");
                 break;
+
+            case INT_MATRIX_TO_INT_MATRIX:
+                sb.append("    vector<vector<int>> intervals = parseMatrix(input);\n");
+                sb.append("    vector<vector<int>> res = sol.").append(method).append("(intervals);\n");
+                sb.append("    sort(res.begin(), res.end());\n");
+                sb.append("    cout << formatMatrix(res) << endl;\n");
+                break;
+
+            case INT_ARRAY_TO_SORTED_LIST_LIST:
+                sb.append("    vector<int> nums = parseIntArray(input);\n");
+                sb.append("    vector<vector<int>> res = sol.").append(method).append("(nums);\n");
+                sb.append("    for (auto& r : res) sort(r.begin(), r.end());\n");
+                sb.append("    sort(res.begin(), res.end());\n");
+                sb.append("    cout << formatMatrix(res) << endl;\n");
+                break;
+
+            case STRING_ARRAY_TO_LIST_LIST_STRING:
+                sb.append("    vector<string> strs = parseStringArray(input);\n");
+                sb.append("    vector<vector<string>> res = sol.").append(method).append("(strs);\n");
+                sb.append("    for (auto& r : res) sort(r.begin(), r.end());\n");
+                sb.append("    sort(res.begin(), res.end());\n");
+                sb.append("    cout << formatQuotedStringMatrix(res) << endl;\n");
+                break;
+
+            case IN_PLACE_INT_MATRIX:
+                sb.append("    vector<vector<int>> matrix = parseMatrix(input);\n");
+                sb.append("    sol.").append(method).append("(matrix);\n");
+                sb.append("    cout << formatMatrix(matrix) << endl;\n");
+                break;
+
+            case INT_MATRIX_TO_INT_LIST:
+                sb.append("    vector<vector<int>> matrix = parseMatrix(input);\n");
+                sb.append("    vector<int> res = sol.").append(method).append("(matrix);\n");
+                sb.append("    cout << formatIntVector(res) << endl;\n");
+                break;
+
+            case TWO_INT_ARRAYS_TWO_INTS_IN_PLACE:
+                sb.append("    vector<int> nums1 = parseIntArrayParam(input, 1);\n");
+                sb.append("    int m = parseIntParam(input, \"m\");\n");
+                sb.append("    vector<int> nums2 = parseIntArrayParam(input, 2);\n");
+                sb.append("    int n = parseIntParam(input, \"n\");\n");
+                sb.append("    sol.").append(method).append("(nums1, m, nums2, n);\n");
+                sb.append("    cout << formatIntVector(nums1) << endl;\n");
+                break;
+
+            case IN_PLACE_INT_ARRAY_INT:
+                sb.append("    vector<int> nums = parseIntArray(input);\n");
+                sb.append("    int k = parseTarget(input);\n");
+                sb.append("    sol.").append(method).append("(nums, k);\n");
+                sb.append("    cout << formatIntVector(nums) << endl;\n");
+                break;
+
+            case INT_MATRIX_TO_INT_ARRAY_ONLY:
+                sb.append("    vector<vector<int>> edges = parseMatrix(input);\n");
+                sb.append("    vector<int> res = sol.").append(method).append("(edges);\n");
+                sb.append("    cout << formatIntVector(res) << endl;\n");
+                break;
+
+            case STRING_ARRAY_TO_BOOL:
+                sb.append("    vector<string> strs = parseStringArray(input);\n");
+                sb.append("    bool res = sol.").append(method).append("(strs);\n");
+                sb.append("    cout << (res ? \"true\" : \"false\") << endl;\n");
+                break;
+
+            case STRING_ARRAY_TO_INT:
+                sb.append("    vector<string> strs = parseStringArray(input);\n");
+                sb.append("    int res = sol.").append(method).append("(strs);\n");
+                sb.append("    cout << res << endl;\n");
+                break;
+
+            case TWO_INT_ARRAYS_TO_INT_ARRAY:
+                sb.append("    vector<int> nums1 = parseIntArrayParam(input, 1);\n");
+                sb.append("    vector<int> nums2 = parseIntArrayParam(input, 2);\n");
+                sb.append("    vector<int> res = sol.").append(method).append("(nums1, nums2);\n");
+                sb.append("    cout << formatIntVector(res) << endl;\n");
+                break;
+
+            case MATRIX_INT_ARRAY_TO_MATRIX:
+                sb.append("    size_t splitIdx = input.find(\"newInterval\");\n");
+                sb.append("    string part1 = splitIdx != string::npos ? input.substr(0, splitIdx) : input;\n");
+                sb.append("    string part2 = splitIdx != string::npos ? input.substr(splitIdx) : \"\";\n");
+                sb.append("    vector<vector<int>> intervals = parseMatrix(part1);\n");
+                sb.append("    vector<int> newInterval = parseIntArray(part2);\n");
+                sb.append("    vector<vector<int>> res = sol.").append(method).append("(intervals, newInterval);\n");
+                sb.append("    cout << formatMatrix(res) << endl;\n");
+                break;
+
+            case TWO_INT_ARRAYS_TO_INT:
+                sb.append("    vector<int> nums1 = parseIntArrayParam(input, 1);\n");
+                sb.append("    vector<int> nums2 = parseIntArrayParam(input, 2);\n");
+                sb.append("    int res = sol.").append(method).append("(nums1, nums2);\n");
+                sb.append("    cout << res << endl;\n");
+                break;
+
+            case LINKED_LIST_TO_BOOL:
+                sb.append("    ListNode* head = parseLinkedList(input);\n");
+                sb.append("    bool res = sol.").append(method).append("(head);\n");
+                sb.append("    cout << (res ? \"true\" : \"false\") << endl;\n");
+                break;
         }
 
         sb.append("    return 0;\n");
@@ -2218,6 +2559,26 @@ public class DsaHarnessGenerator {
         sb.append("    oss << \"[\";\n");
         sb.append("    for (size_t i = 0; i < m.size(); i++) {\n");
         sb.append("        oss << formatStringVector(m[i]);\n");
+        sb.append("        if (i + 1 < m.size()) oss << \", \";\n");
+        sb.append("    }\n");
+        sb.append("    oss << \"]\";\n");
+        sb.append("    return oss.str();\n");
+        sb.append("}\n");
+        sb.append("static string formatQuotedStringMatrix(const vector<vector<string>>& m) {\n");
+        sb.append("    ostringstream oss;\n");
+        sb.append("    oss << \"[\";\n");
+        sb.append("    for (size_t i = 0; i < m.size(); i++) {\n");
+        sb.append("        oss << \"[\";\n");
+        sb.append("        for (size_t j = 0; j < m[i].size(); j++) {\n");
+        sb.append("            oss << \"\\\"\";\n");
+        sb.append("            for (char c : m[i][j]) {\n");
+        sb.append("                if (c == '\\\\' || c == '\"') oss << '\\\\';\n");
+        sb.append("                oss << c;\n");
+        sb.append("            }\n");
+        sb.append("            oss << \"\\\"\";\n");
+        sb.append("            if (j + 1 < m[i].size()) oss << \", \";\n");
+        sb.append("        }\n");
+        sb.append("        oss << \"]\";\n");
         sb.append("        if (i + 1 < m.size()) oss << \", \";\n");
         sb.append("    }\n");
         sb.append("    oss << \"]\";\n");

@@ -1,0 +1,1542 @@
+[
+  {
+    "code": "JAVA-01",
+    "subject": "JAVA",
+    "difficulty": "EASY",
+    "question": "In Java, what is the result of `String a = \"code\"; String b = new String(\"code\"); System.out.print((a == b) + \",\" + a.equals(b));`?",
+    "options": [
+      "true,true",
+      "false,true",
+      "true,false",
+      "false,false"
+    ],
+    "correctIndex": 1,
+    "explanation": "`==` compares object references (pool literal vs heap object), while `.equals()` compares string contents."
+  },
+  {
+    "code": "JAVA-02",
+    "subject": "JAVA",
+    "difficulty": "EASY",
+    "question": "Which Java collection does NOT allow null keys?",
+    "options": [
+      "HashMap",
+      "LinkedHashMap",
+      "TreeMap",
+      "WeakHashMap"
+    ],
+    "correctIndex": 2,
+    "explanation": "`TreeMap` compares keys using natural ordering or a Comparator, so inserting a null key throws `NullPointerException`."
+  },
+  {
+    "code": "JAVA-03",
+    "subject": "JAVA",
+    "difficulty": "EASY",
+    "question": "Which keyword prevents a method from being overridden in a subclass?",
+    "options": [
+      "static",
+      "final",
+      "abstract",
+      "volatile"
+    ],
+    "correctIndex": 1,
+    "explanation": "Declaring a method `final` forbids subclasses from overriding it."
+  },
+  {
+    "code": "JAVA-04",
+    "subject": "JAVA",
+    "difficulty": "MEDIUM",
+    "question": "What happens when a `finally` block executes after a `return 1;` statement inside `try` (with no exception and no return in `finally`)?",
+    "options": [
+      "The finally block is skipped",
+      "It throws an IllegalStateException",
+      "The finally block runs, then 1 is returned",
+      "Compilation error"
+    ],
+    "correctIndex": 2,
+    "explanation": "`finally` always runs before the method exits; without overriding the return value, `1` is returned."
+  },
+  {
+    "code": "JAVA-05",
+    "subject": "JAVA",
+    "difficulty": "MEDIUM",
+    "question": "What is the time complexity of `HashMap.get(key)` in Java 8+ in the worst case when all keys collide into one bucket (with `Comparable` keys)?",
+    "options": [
+      "O(1)",
+      "O(log n)",
+      "O(n)",
+      "O(n log n)"
+    ],
+    "correctIndex": 1,
+    "explanation": "Starting in Java 8, a bucket exceeding the treeify threshold (8 nodes, table >= 64) converts into a balanced Red-Black Tree giving O(log n) lookup."
+  },
+  {
+    "code": "JAVA-06",
+    "subject": "JAVA",
+    "difficulty": "MEDIUM",
+    "question": "What is printed by: `Integer x = 127, y = 127, p = 200, q = 200; System.out.print((x == y) + \",\" + (p == q));`?",
+    "options": [
+      "true,true",
+      "false,false",
+      "true,false",
+      "false,true"
+    ],
+    "correctIndex": 2,
+    "explanation": "Java caches boxed `Integer` objects in the range `[-128, 127]`, so `127` shares a reference while `200` creates two objects."
+  },
+  {
+    "code": "JAVA-07",
+    "subject": "JAVA",
+    "difficulty": "MEDIUM",
+    "question": "Which interface allows a class to be used inside a Java `try-with-resources` block?",
+    "options": [
+      "Serializable",
+      "Cloneable",
+      "AutoCloseable",
+      "Runnable"
+    ],
+    "correctIndex": 2,
+    "explanation": "`try-with-resources` requires resources to implement `AutoCloseable` (or its subtype `Closeable`)."
+  },
+  {
+    "code": "JAVA-08",
+    "subject": "JAVA",
+    "difficulty": "MEDIUM",
+    "question": "In Java, what does the `volatile` keyword guarantee?",
+    "options": [
+      "Atomicity of `count++`",
+      "Visibility of writes across threads and ordering",
+      "Mutual exclusion like `synchronized`",
+      "Thread-local storage per thread"
+    ],
+    "correctIndex": 1,
+    "explanation": "`volatile` ensures reads always see the latest write in main memory and prevents reordering around the variable, but does not make compound actions atomic."
+  },
+  {
+    "code": "JAVA-09",
+    "subject": "JAVA",
+    "difficulty": "MEDIUM",
+    "question": "Which statement about `StringBuilder` and `StringBuffer` is TRUE?",
+    "options": [
+      "StringBuilder is synchronized and slower",
+      "StringBuffer is immutable",
+      "StringBuffer is synchronized; StringBuilder is not",
+      "Both are immutable like String"
+    ],
+    "correctIndex": 2,
+    "explanation": "Both are mutable character sequences; `StringBuffer` methods are synchronized for thread safety, while `StringBuilder` is faster for single-threaded use."
+  },
+  {
+    "code": "JAVA-10",
+    "subject": "JAVA",
+    "difficulty": "MEDIUM",
+    "question": "What happens if you override `equals()` in Java without overriding `hashCode()`?",
+    "options": [
+      "Code fails to compile",
+      "Equal objects may land in different HashMap buckets",
+      "Garbage collection breaks",
+      "equals() stops working on Lists"
+    ],
+    "correctIndex": 1,
+    "explanation": "Violating the `equals`/`hashCode` contract causes `HashMap`/`HashSet` lookups to miss logically equal keys."
+  },
+  {
+    "code": "JAVA-11",
+    "subject": "JAVA",
+    "difficulty": "MEDIUM",
+    "question": "Which Java Stream operation is TERMINAL (triggers execution of the pipeline)?",
+    "options": [
+      "filter()",
+      "map()",
+      "sorted()",
+      "collect()"
+    ],
+    "correctIndex": 3,
+    "explanation": "`filter`, `map`, and `sorted` are lazy intermediate operations; `collect` triggers evaluation and produces a result."
+  },
+  {
+    "code": "JAVA-12",
+    "subject": "JAVA",
+    "difficulty": "HARD",
+    "question": "In Java, calling `list.remove(1)` on an `ArrayList<Integer> list = new ArrayList<>(List.of(10, 20, 30));` removes which element?",
+    "options": [
+      "Value 1 (no-op)",
+      "Element at index 1 (20)",
+      "Element at index 0 (10)",
+      "Compilation error due to ambiguity"
+    ],
+    "correctIndex": 1,
+    "explanation": "`remove(int index)` is a closer overload match than `remove(Object o)` for primitive `1`, so it removes `20` at index 1."
+  },
+  {
+    "code": "JAVA-13",
+    "subject": "JAVA",
+    "difficulty": "HARD",
+    "question": "What is the main cause of `ConcurrentModificationException` when iterating over an `ArrayList` with a `for-each` loop?",
+    "options": [
+      "Two threads read the list simultaneously",
+      "Modifying the list structurally directly instead of via Iterator.remove()",
+      "Inserting null elements",
+      "Exceeding initial capacity"
+    ],
+    "correctIndex": 1,
+    "explanation": "Fail-fast iterators track `modCount` and throw `ConcurrentModificationException` if the collection is structurally modified outside the iterator."
+  },
+  {
+    "code": "JAVA-14",
+    "subject": "JAVA",
+    "difficulty": "HARD",
+    "question": "Which garbage-collection/memory area stores class metadata (loaded class structures, method bytecode metadata) in Java 8+?",
+    "options": [
+      "Young Generation",
+      "PermGen",
+      "Metaspace (native memory)",
+      "Thread Stack"
+    ],
+    "correctIndex": 2,
+    "explanation": "Java 8 replaced PermGen with Metaspace, allocated in native memory."
+  },
+  {
+    "code": "JAVA-15",
+    "subject": "JAVA",
+    "difficulty": "HARD",
+    "question": "What does `try { return 1; } finally { return 2; }` return in Java?",
+    "options": [
+      "1",
+      "2",
+      "Throws RuntimeException",
+      "Compilation error"
+    ],
+    "correctIndex": 1,
+    "explanation": "A `return` inside `finally` overrides any pending return value or exception from the `try` block (bad practice, but valid Java)."
+  },
+  {
+    "code": "JAVA-16",
+    "subject": "JAVA",
+    "difficulty": "EASY",
+    "question": "Which exception is a CHECKED exception in Java?",
+    "options": [
+      "NullPointerException",
+      "ArithmeticException",
+      "IOException",
+      "ArrayIndexOutOfBoundsException"
+    ],
+    "correctIndex": 2,
+    "explanation": "`IOException` extends `Exception` (not `RuntimeException`), so the compiler requires handling or declaring it."
+  },
+  {
+    "code": "OOP-01",
+    "subject": "OOP",
+    "difficulty": "EASY",
+    "question": "Which OOP pillar focuses on hiding internal data and exposing controlled methods (getters/setters)?",
+    "options": [
+      "Polymorphism",
+      "Encapsulation",
+      "Inheritance",
+      "Aggregation"
+    ],
+    "correctIndex": 1,
+    "explanation": "Encapsulation bundles state with behavior and restricts direct access to internal fields."
+  },
+  {
+    "code": "OOP-02",
+    "subject": "OOP",
+    "difficulty": "EASY",
+    "question": "Method overloading is an example of which type of polymorphism?",
+    "options": [
+      "Runtime polymorphism",
+      "Compile-time polymorphism",
+      "Parametric coupling",
+      "Dynamic dispatch"
+    ],
+    "correctIndex": 1,
+    "explanation": "The compiler selects the overloaded method based on argument count and types at compile time."
+  },
+  {
+    "code": "OOP-03",
+    "subject": "OOP",
+    "difficulty": "EASY",
+    "question": "In Java/C++, which relationship represents a 'HAS-A' design rather than 'IS-A'?",
+    "options": [
+      "Inheritance",
+      "Composition",
+      "Method overriding",
+      "Abstract extension"
+    ],
+    "correctIndex": 1,
+    "explanation": "Composition/aggregation models 'has-a' ownership (e.g., Car has an Engine), favoring flexibility over deep inheritance."
+  },
+  {
+    "code": "OOP-04",
+    "subject": "OOP",
+    "difficulty": "MEDIUM",
+    "question": "Which statement about an abstract class vs an interface (Java 8+) is TRUE?",
+    "options": [
+      "An abstract class cannot have constructors",
+      "An interface can hold mutable instance fields",
+      "A class can implement multiple interfaces but extend only one class",
+      "Abstract classes cannot contain concrete methods"
+    ],
+    "correctIndex": 2,
+    "explanation": "Java supports single class inheritance and multiple interface implementation; abstract classes can have constructors and instance state."
+  },
+  {
+    "code": "OOP-05",
+    "subject": "OOP",
+    "difficulty": "MEDIUM",
+    "question": "If a parent class reference holds a child class object (`Parent p = new Child();`), which method runs when calling a non-static overridden method?",
+    "options": [
+      "Always Parent's version",
+      "Child's overridden version (dynamic dispatch)",
+      "Causes ClassCastException",
+      "Chosen randomly"
+    ],
+    "correctIndex": 1,
+    "explanation": "Non-static overridden methods use runtime polymorphism (dynamic method dispatch) based on the actual object type."
+  },
+  {
+    "code": "OOP-06",
+    "subject": "OOP",
+    "difficulty": "MEDIUM",
+    "question": "What happens when a subclass defines a `static` method with the exact same signature as a `static` method in its superclass?",
+    "options": [
+      "It overrides the parent method dynamically",
+      "It hides the parent method (resolved by reference type)",
+      "Compilation error always",
+      "Calls both methods sequentially"
+    ],
+    "correctIndex": 1,
+    "explanation": "Static methods belong to the class, not an instance \u2014 declaring the same signature performs method hiding, not overriding."
+  },
+  {
+    "code": "OOP-07",
+    "subject": "OOP",
+    "difficulty": "MEDIUM",
+    "question": "In SOLID principles, what does the 'L' (Liskov Substitution Principle) require?",
+    "options": [
+      "Classes should be open for extension and closed for modification",
+      "Subtypes must be safely substitutable for their base types without breaking behavior",
+      "High-level modules should depend on concrete classes",
+      "Interfaces should contain all possible methods"
+    ],
+    "correctIndex": 1,
+    "explanation": "LSP ensures replacing a base class instance with any subclass preserves program correctness."
+  },
+  {
+    "code": "OOP-08",
+    "subject": "OOP",
+    "difficulty": "MEDIUM",
+    "question": "Which SOLID principle encourages splitting one giant interface into smaller, client-specific interfaces?",
+    "options": [
+      "Single Responsibility",
+      "Open/Closed",
+      "Interface Segregation",
+      "Dependency Inversion"
+    ],
+    "correctIndex": 2,
+    "explanation": "Interface Segregation Principle (ISP) avoids forcing classes to implement methods they do not need."
+  },
+  {
+    "code": "OOP-09",
+    "subject": "OOP",
+    "difficulty": "HARD",
+    "question": "When creating a `Child` object that extends `Parent`, in what order do constructors execute?",
+    "options": [
+      "Child first, then Parent",
+      "Parent first, then Child",
+      "Only Child executes",
+      "Order depends on JVM memory"
+    ],
+    "correctIndex": 1,
+    "explanation": "The subclass constructor implicitly or explicitly invokes `super()` first so parent state is initialized before child logic runs."
+  },
+  {
+    "code": "OOP-10",
+    "subject": "OOP",
+    "difficulty": "HARD",
+    "question": "Can a constructor be declared `private` in Java? What is its common use?",
+    "options": [
+      "No, syntax error",
+      "Yes, used in Singleton or utility classes to block external instantiation",
+      "Yes, but only in interfaces",
+      "Yes, only when subclassing"
+    ],
+    "correctIndex": 1,
+    "explanation": "Private constructors prevent `new` from outside the class \u2014 classic in Singleton and static helper classes like `Math`."
+  },
+  {
+    "code": "OOP-11",
+    "subject": "OOP",
+    "difficulty": "MEDIUM",
+    "question": "Which feature prevents direct diamond-ambiguity with multiple class inheritance in Java?",
+    "options": [
+      "Generics",
+      "Disallowing multiple class inheritance (only interfaces)",
+      "Final variables",
+      "Packages"
+    ],
+    "correctIndex": 1,
+    "explanation": "Java forbids extending more than one class; if two interfaces provide conflicting default methods, the implementing class must explicitly override it."
+  },
+  {
+    "code": "OOP-12",
+    "subject": "OOP",
+    "difficulty": "EASY",
+    "question": "What does cohesion measure in OOP design?",
+    "options": [
+      "How tightly two different classes depend on each other",
+      "How closely related the responsibilities inside a single class are",
+      "Number of constructors in a class",
+      "Memory size of an object"
+    ],
+    "correctIndex": 1,
+    "explanation": "Good OOP design aims for high cohesion (focused single purpose) and low coupling (minimal cross-class dependency)."
+  },
+  {
+    "code": "DBMS-01",
+    "subject": "DBMS",
+    "difficulty": "EASY",
+    "question": "Which ACID property guarantees that a transaction executes completely or leaves the database unchanged if a failure occurs?",
+    "options": [
+      "Consistency",
+      "Isolation",
+      "Atomicity",
+      "Durability"
+    ],
+    "correctIndex": 2,
+    "explanation": "Atomicity is the 'all-or-nothing' guarantee for a transaction."
+  },
+  {
+    "code": "DBMS-02",
+    "subject": "DBMS",
+    "difficulty": "EASY",
+    "question": "Which key can uniquely identify rows in a table and is NOT allowed to contain NULL values?",
+    "options": [
+      "Foreign Key",
+      "Primary Key",
+      "Non-unique Index",
+      "Composite Attribute"
+    ],
+    "correctIndex": 1,
+    "explanation": "A Primary Key enforces entity integrity: unique and NOT NULL."
+  },
+  {
+    "code": "DBMS-03",
+    "subject": "DBMS",
+    "difficulty": "EASY",
+    "question": "Removing repeating groups / multi-valued columns so every cell holds atomic values satisfies which normal form?",
+    "options": [
+      "1NF",
+      "2NF",
+      "3NF",
+      "BCNF"
+    ],
+    "correctIndex": 0,
+    "explanation": "First Normal Form (1NF) requires atomic, indivisible attribute values in every column."
+  },
+  {
+    "code": "DBMS-04",
+    "subject": "DBMS",
+    "difficulty": "MEDIUM",
+    "question": "A table in 1NF with a composite primary key `(student_id, course_id)` stores `student_name`. Which normal form is violated?",
+    "options": [
+      "1NF only",
+      "2NF (partial dependency)",
+      "3NF only",
+      "None \u2014 it is in BCNF"
+    ],
+    "correctIndex": 1,
+    "explanation": "`student_name` depends only on `student_id` (part of the composite key), which is a partial functional dependency violating 2NF."
+  },
+  {
+    "code": "DBMS-05",
+    "subject": "DBMS",
+    "difficulty": "MEDIUM",
+    "question": "Eliminating transitive dependencies (`A -> B` and `B -> C` where `A` is the key) brings a 2NF table into which normal form?",
+    "options": [
+      "1NF",
+      "3NF",
+      "4NF",
+      "Unnormalized form"
+    ],
+    "correctIndex": 1,
+    "explanation": "Third Normal Form (3NF) removes transitive dependencies between non-prime attributes."
+  },
+  {
+    "code": "DBMS-06",
+    "subject": "DBMS",
+    "difficulty": "MEDIUM",
+    "question": "Which isolation anomaly occurs when a transaction reads uncommitted changes written by another transaction that later rolls back?",
+    "options": [
+      "Phantom Read",
+      "Dirty Read",
+      "Lost Update",
+      "Deadlock"
+    ],
+    "correctIndex": 1,
+    "explanation": "A dirty read sees uncommitted, potentially rolled-back data (prevented at `READ COMMITTED` and higher)."
+  },
+  {
+    "code": "DBMS-07",
+    "subject": "DBMS",
+    "difficulty": "MEDIUM",
+    "question": "Which data structure do MySQL InnoDB and PostgreSQL primarily use for standard ordered indexes?",
+    "options": [
+      "Trie",
+      "B+ Tree",
+      "Adjacency List",
+      "Stack"
+    ],
+    "correctIndex": 1,
+    "explanation": "B+ Trees keep all keys sorted in leaf nodes linked together, supporting both fast point lookups and range scans."
+  },
+  {
+    "code": "DBMS-08",
+    "subject": "DBMS",
+    "difficulty": "MEDIUM",
+    "question": "What is a major tradeoff of adding too many secondary indexes on a write-heavy table?",
+    "options": [
+      "SELECT queries become slower",
+      "INSERT/UPDATE/DELETE become slower and storage increases",
+      "Foreign keys stop working",
+      "Primary key becomes nullable"
+    ],
+    "correctIndex": 1,
+    "explanation": "Every write must update affected indexes alongside the table data, increasing write latency and disk usage."
+  },
+  {
+    "code": "DBMS-09",
+    "subject": "DBMS",
+    "difficulty": "MEDIUM",
+    "question": "Which isolation level prevents both dirty reads and non-repeatable reads, and is the default in MySQL InnoDB?",
+    "options": [
+      "READ UNCOMMITTED",
+      "READ COMMITTED",
+      "REPEATABLE READ",
+      "NONE"
+    ],
+    "correctIndex": 2,
+    "explanation": "MySQL InnoDB defaults to `REPEATABLE READ`, using MVCC snapshots to keep reads consistent within a transaction."
+  },
+  {
+    "code": "DBMS-10",
+    "subject": "DBMS",
+    "difficulty": "HARD",
+    "question": "Given a composite index `(a, b, c)`, which query predicate generally CANNOT efficiently use the B+ Tree index ordering?",
+    "options": [
+      "WHERE a = 5",
+      "WHERE a = 5 AND b = 10",
+      "WHERE b = 10 AND c = 2",
+      "WHERE a = 5 AND b = 10 AND c = 2"
+    ],
+    "correctIndex": 2,
+    "explanation": "By the leftmost prefix rule, skipping the leading column `a` prevents standard B+ Tree prefix seeking on `(a, b, c)`."
+  },
+  {
+    "code": "DBMS-11",
+    "subject": "DBMS",
+    "difficulty": "HARD",
+    "question": "When is a relation in BCNF (Boyce-Codd Normal Form)?",
+    "options": [
+      "Every table has fewer than 5 columns",
+      "For every non-trivial functional dependency X -> Y, X is a superkey",
+      "It contains no foreign keys",
+      "Every attribute is numeric"
+    ],
+    "correctIndex": 1,
+    "explanation": "BCNF strengthens 3NF by requiring the determinant of every non-trivial functional dependency to be a superkey."
+  },
+  {
+    "code": "DBMS-12",
+    "subject": "DBMS",
+    "difficulty": "MEDIUM",
+    "question": "In InnoDB, how many clustered indexes can a single table have?",
+    "options": [
+      "Unlimited",
+      "Two",
+      "Exactly one",
+      "Zero"
+    ],
+    "correctIndex": 2,
+    "explanation": "The clustered index determines the physical leaf ordering of the table rows themselves (typically the Primary Key), so only one can exist."
+  },
+  {
+    "code": "DBMS-13",
+    "subject": "DBMS",
+    "difficulty": "EASY",
+    "question": "What does a Foreign Key enforce between two tables?",
+    "options": [
+      "Column uniqueness across databases",
+      "Referential integrity",
+      "Encryption at rest",
+      "Automatic sharding"
+    ],
+    "correctIndex": 1,
+    "explanation": "A foreign key ensures child rows reference valid existing parent rows (or NULL if allowed)."
+  },
+  {
+    "code": "DBMS-14",
+    "subject": "DBMS",
+    "difficulty": "HARD",
+    "question": "What is a Phantom Read in database transactions?",
+    "options": [
+      "Reading a deleted database file",
+      "Re-running a range query within a transaction sees newly inserted/deleted matching rows from another committed transaction",
+      "A corrupted index pointer",
+      "Reading NULL instead of 0"
+    ],
+    "correctIndex": 1,
+    "explanation": "Phantom reads occur when another transaction inserts or removes rows matching a range predicate between two reads."
+  },
+  {
+    "code": "SQL-01",
+    "subject": "SQL",
+    "difficulty": "EASY",
+    "question": "Which SQL clause filters groups AFTER aggregation (`GROUP BY`) has been applied?",
+    "options": [
+      "WHERE",
+      "HAVING",
+      "ORDER BY",
+      "DISTINCT"
+    ],
+    "correctIndex": 1,
+    "explanation": "`WHERE` filters individual rows before grouping; `HAVING` filters grouped rows after aggregate functions execute."
+  },
+  {
+    "code": "SQL-02",
+    "subject": "SQL",
+    "difficulty": "EASY",
+    "question": "Table `t` has 4 rows with values in column `x`: `[10, NULL, 10, 20]`. What does `SELECT COUNT(*), COUNT(x), COUNT(DISTINCT x) FROM t;` return?",
+    "options": [
+      "4, 4, 3",
+      "4, 3, 2",
+      "3, 3, 2",
+      "4, 3, 3"
+    ],
+    "correctIndex": 1,
+    "explanation": "`COUNT(*)` counts all 4 rows, `COUNT(x)` skips NULL (3), and `COUNT(DISTINCT x)` counts unique non-NULL values `10` and `20` (2)."
+  },
+  {
+    "code": "SQL-03",
+    "subject": "SQL",
+    "difficulty": "MEDIUM",
+    "question": "Table `A` has ids `[1, 2, 3]` and Table `B` has `a_id` `[2, 2, 4]`. How many rows does `SELECT * FROM A LEFT JOIN B ON A.id = B.a_id;` return?",
+    "options": [
+      "2",
+      "3",
+      "4",
+      "5"
+    ],
+    "correctIndex": 2,
+    "explanation": "Row `1` stays with NULLs (1), row `2` matches two rows in B (2), and row `3` stays with NULLs (1): total = 4 rows."
+  },
+  {
+    "code": "SQL-04",
+    "subject": "SQL",
+    "difficulty": "MEDIUM",
+    "question": "In SQL, what does `WHERE bonus = NULL` evaluate to for a row where `bonus` is NULL?",
+    "options": [
+      "TRUE",
+      "FALSE",
+      "UNKNOWN (filtered out)",
+      "Throws syntax error"
+    ],
+    "correctIndex": 2,
+    "explanation": "Comparisons with `NULL` using `=` yield `UNKNOWN`. Always use `IS NULL` or `IS NOT NULL`."
+  },
+  {
+    "code": "SQL-05",
+    "subject": "SQL",
+    "difficulty": "MEDIUM",
+    "question": "Given scores `[100, 90, 90, 80]`, what values does `DENSE_RANK() OVER (ORDER BY score DESC)` assign?",
+    "options": [
+      "1, 2, 2, 4",
+      "1, 2, 2, 3",
+      "1, 2, 3, 4",
+      "1, 1, 2, 3"
+    ],
+    "correctIndex": 1,
+    "explanation": "`DENSE_RANK()` assigns identical ranks to ties without leaving gaps (`1, 2, 2, 3`), whereas `RANK()` produces `1, 2, 2, 4`."
+  },
+  {
+    "code": "SQL-06",
+    "subject": "SQL",
+    "difficulty": "MEDIUM",
+    "question": "Which command deletes all rows from a table, cannot always be rolled back in MySQL, and resets auto-increment counters?",
+    "options": [
+      "DELETE FROM t",
+      "TRUNCATE TABLE t",
+      "DROP VIEW t",
+      "ROLLBACK t"
+    ],
+    "correctIndex": 1,
+    "explanation": "`TRUNCATE` is DDL that rapidly deallocates data pages and resets AUTO_INCREMENT; `DELETE` removes rows one by one inside transactions."
+  },
+  {
+    "code": "SQL-07",
+    "subject": "SQL",
+    "difficulty": "MEDIUM",
+    "question": "What is the key difference between `UNION` and `UNION ALL`?",
+    "options": [
+      "UNION ALL sorts automatically",
+      "UNION removes duplicate rows; UNION ALL keeps all rows including duplicates",
+      "UNION works only on integers",
+      "UNION ALL requires a JOIN"
+    ],
+    "correctIndex": 1,
+    "explanation": "`UNION` deduplicates combined results (extra sort/hash cost); `UNION ALL` simply concatenates them."
+  },
+  {
+    "code": "SQL-08",
+    "subject": "SQL",
+    "difficulty": "EASY",
+    "question": "Which SQL execution order is conceptually correct for evaluating a SELECT query?",
+    "options": [
+      "SELECT -> FROM -> WHERE -> GROUP BY",
+      "FROM -> WHERE -> GROUP BY -> HAVING -> SELECT -> ORDER BY",
+      "WHERE -> SELECT -> FROM -> ORDER BY",
+      "ORDER BY -> GROUP BY -> WHERE -> FROM"
+    ],
+    "correctIndex": 1,
+    "explanation": "Logically, SQL identifies tables (`FROM`), filters rows (`WHERE`), groups (`GROUP BY`), filters groups (`HAVING`), projects (`SELECT`), then sorts (`ORDER BY`)."
+  },
+  {
+    "code": "SQL-09",
+    "subject": "SQL",
+    "difficulty": "MEDIUM",
+    "question": "Table `emp` has salaries `[10, 20, 20, 30]`. What does `SELECT MAX(salary) FROM emp WHERE salary < (SELECT MAX(salary) FROM emp);` return?",
+    "options": [
+      "30",
+      "20",
+      "10",
+      "NULL"
+    ],
+    "correctIndex": 1,
+    "explanation": "The inner max is `30`, and the largest salary strictly below `30` is `20` (handles duplicate max salaries cleanly!)."
+  },
+  {
+    "code": "SQL-10",
+    "subject": "SQL",
+    "difficulty": "HARD",
+    "question": "In SQL, what happens with `WHERE id NOT IN (1, 2, NULL)`?",
+    "options": [
+      "Returns all rows except 1 and 2",
+      "Returns zero rows",
+      "Ignores NULL and returns rows with id >= 3",
+      "Syntax error"
+    ],
+    "correctIndex": 1,
+    "explanation": "`id NOT IN (1, 2, NULL)` means `id != 1 AND id != 2 AND id != NULL`, which evaluates to `UNKNOWN`/`FALSE` for every row!"
+  },
+  {
+    "code": "SQL-11",
+    "subject": "SQL",
+    "difficulty": "HARD",
+    "question": "Which join finds employees who have NO matching department row in `departments`?",
+    "options": [
+      "INNER JOIN departments",
+      "LEFT JOIN departments ... WHERE departments.id IS NULL",
+      "CROSS JOIN departments",
+      "RIGHT JOIN departments ... WHERE employees.id IS NOT NULL"
+    ],
+    "correctIndex": 1,
+    "explanation": "A `LEFT JOIN` followed by `WHERE right_table.key IS NULL` is the classic anti-join pattern for unmatched left rows."
+  },
+  {
+    "code": "SQL-12",
+    "subject": "SQL",
+    "difficulty": "MEDIUM",
+    "question": "What does `COALESCE(NULL, NULL, 'N/A', 'Other')` return?",
+    "options": [
+      "NULL",
+      "N/A",
+      "Other",
+      "Throws error"
+    ],
+    "correctIndex": 1,
+    "explanation": "`COALESCE` returns the first non-NULL expression in its argument list."
+  },
+  {
+    "code": "SQL-13",
+    "subject": "SQL",
+    "difficulty": "HARD",
+    "question": "In a `LEFT JOIN` query `SELECT * FROM A LEFT JOIN B ON A.id = B.a_id WHERE B.status = 'ACTIVE';`, what effectively happens to unmatched rows from A?",
+    "options": [
+      "They are preserved with NULLs",
+      "They are dropped (behaving like an INNER JOIN)",
+      "They become 'ACTIVE'",
+      "Duplicates are removed"
+    ],
+    "correctIndex": 1,
+    "explanation": "For unmatched rows `B.status` is `NULL`, so `WHERE B.status = 'ACTIVE'` filters them out \u2014 move that filter into the `ON` clause to keep unmatched rows."
+  },
+  {
+    "code": "SQL-14",
+    "subject": "SQL",
+    "difficulty": "EASY",
+    "question": "What keyword introduces a Common Table Expression (CTE) in SQL?",
+    "options": [
+      "BEGIN",
+      "WITH",
+      "TEMP",
+      "DEFINE"
+    ],
+    "correctIndex": 1,
+    "explanation": "`WITH cte_name AS (SELECT ...) SELECT ...` defines a readable named temporary result set for the statement."
+  },
+  {
+    "code": "OS-01",
+    "subject": "OS",
+    "difficulty": "EASY",
+    "question": "What do two threads belonging to the SAME process share?",
+    "options": [
+      "Individual call stacks",
+      "CPU registers",
+      "Heap memory, code section, and open files",
+      "Program counter"
+    ],
+    "correctIndex": 2,
+    "explanation": "Threads share the process address space (code, data, heap, open files) while keeping separate stacks, registers, and program counters."
+  },
+  {
+    "code": "OS-02",
+    "subject": "OS",
+    "difficulty": "EASY",
+    "question": "Which of the following is NOT one of the 4 Coffman conditions required for deadlock?",
+    "options": [
+      "Mutual Exclusion",
+      "Hold and Wait",
+      "Preemption",
+      "Circular Wait"
+    ],
+    "correctIndex": 2,
+    "explanation": "Deadlock requires **No** Preemption \u2014 allowing preemption actually breaks deadlock."
+  },
+  {
+    "code": "OS-03",
+    "subject": "OS",
+    "difficulty": "MEDIUM",
+    "question": "What is Thrashing in an operating system?",
+    "options": [
+      "CPU running at 100% executing user math",
+      "Excessive page swapping between RAM and disk, collapsing CPU utilization",
+      "Disk defragmentation running slowly",
+      "Two processes printing to stdout together"
+    ],
+    "correctIndex": 1,
+    "explanation": "When working sets exceed available RAM frames, the OS spends almost all time paging instead of doing useful work."
+  },
+  {
+    "code": "OS-04",
+    "subject": "OS",
+    "difficulty": "MEDIUM",
+    "question": "Which CPU scheduling algorithm minimizes average waiting time for a fixed set of processes arriving at time 0 (ignoring overhead)?",
+    "options": [
+      "First-Come First-Served (FCFS)",
+      "Round Robin",
+      "Shortest Job First (SJF)",
+      "Random Selection"
+    ],
+    "correctIndex": 2,
+    "explanation": "SJF is provably optimal for minimizing average waiting time, though it requires estimating burst lengths and can starve long jobs."
+  },
+  {
+    "code": "OS-05",
+    "subject": "OS",
+    "difficulty": "MEDIUM",
+    "question": "What is the role of the TLB (Translation Lookaside Buffer)?",
+    "options": [
+      "Stores disk directory entries",
+      "Caches recent virtual-to-physical page translations for speed",
+      "Replaces the CPU scheduler",
+      "Encrypts process stacks"
+    ],
+    "correctIndex": 1,
+    "explanation": "The TLB is a fast associative hardware cache inside the MMU that avoids extra page-table memory lookups on cache hits."
+  },
+  {
+    "code": "OS-06",
+    "subject": "OS",
+    "difficulty": "MEDIUM",
+    "question": "Which problem occurs when a low-priority process holds a lock needed by a high-priority process while medium-priority tasks keep running?",
+    "options": [
+      "External fragmentation",
+      "Priority inversion",
+      "Belady's anomaly",
+      "Starvation of idle thread"
+    ],
+    "correctIndex": 1,
+    "explanation": "Priority inversion is solved using priority inheritance or priority ceiling protocols."
+  },
+  {
+    "code": "OS-07",
+    "subject": "OS",
+    "difficulty": "MEDIUM",
+    "question": "Paging mainly eliminates which kind of memory fragmentation?",
+    "options": [
+      "Internal fragmentation",
+      "External fragmentation",
+      "Cache fragmentation",
+      "Stack overflow"
+    ],
+    "correctIndex": 1,
+    "explanation": "Fixed-size frames let processes occupy non-contiguous physical memory, eliminating external fragmentation (though the last page can have internal fragmentation)."
+  },
+  {
+    "code": "OS-08",
+    "subject": "OS",
+    "difficulty": "EASY",
+    "question": "Which synchronization primitive allows up to N threads to access a resource pool simultaneously?",
+    "options": [
+      "Binary Mutex",
+      "Counting Semaphore",
+      "Program Counter",
+      "DMA Controller"
+    ],
+    "correctIndex": 1,
+    "explanation": "A counting semaphore initialized to N limits concurrent access to N slots (e.g., database connection pools)."
+  },
+  {
+    "code": "OS-09",
+    "subject": "OS",
+    "difficulty": "HARD",
+    "question": "In Round Robin scheduling, what happens if the time quantum becomes extremely large (larger than every job's burst)?",
+    "options": [
+      "It behaves like Shortest Job First",
+      "It degrades into First-Come First-Served (FCFS)",
+      "Context switches double",
+      "All jobs deadlock"
+    ],
+    "correctIndex": 1,
+    "explanation": "Every process finishes within one quantum, so execution follows arrival order (FCFS)."
+  },
+  {
+    "code": "OS-10",
+    "subject": "OS",
+    "difficulty": "HARD",
+    "question": "Which page-replacement algorithm is known to suffer from Belady's anomaly (more frames causing more page faults)?",
+    "options": [
+      "LRU (Least Recently Used)",
+      "Optimal (Belady's)",
+      "FIFO (First-In First-Out)",
+      "LFU"
+    ],
+    "correctIndex": 2,
+    "explanation": "FIFO is not a stack algorithm, so allocating more frames can counterintuitively increase page faults for certain reference strings."
+  },
+  {
+    "code": "OS-11",
+    "subject": "OS",
+    "difficulty": "HARD",
+    "question": "A system has 3 processes, each needing a maximum of 4 identical resources. What is the minimum number of resources needed to GUARANTEE no deadlock?",
+    "options": [
+      "9",
+      "10",
+      "11",
+      "12"
+    ],
+    "correctIndex": 1,
+    "explanation": "Worst case without finishing: each process holds `4 - 1 = 3` (`3 * 3 = 9`). One more (`10`) lets at least one process complete and release resources."
+  },
+  {
+    "code": "OS-12",
+    "subject": "OS",
+    "difficulty": "EASY",
+    "question": "What happens during a context switch between two processes?",
+    "options": [
+      "The disk is formatted",
+      "CPU saves the current PCB state and restores the next process's state",
+      "Heap memory is copied to the CPU cache permanently",
+      "All sockets are closed"
+    ],
+    "correctIndex": 1,
+    "explanation": "The OS saves registers/PC into the outgoing Process Control Block (PCB) and loads the incoming PCB."
+  },
+  {
+    "code": "CN-01",
+    "subject": "CN",
+    "difficulty": "EASY",
+    "question": "Which layer of the OSI model handles logical IP addressing and packet routing across networks?",
+    "options": [
+      "Data Link Layer (Layer 2)",
+      "Network Layer (Layer 3)",
+      "Transport Layer (Layer 4)",
+      "Session Layer (Layer 5)"
+    ],
+    "correctIndex": 1,
+    "explanation": "IP routing operates at Layer 3 (Network); Ethernet frames and MAC addresses operate at Layer 2."
+  },
+  {
+    "code": "CN-02",
+    "subject": "CN",
+    "difficulty": "EASY",
+    "question": "Which protocol is connection-oriented, reliable, and uses a 3-way handshake?",
+    "options": [
+      "UDP",
+      "ICMP",
+      "TCP",
+      "ARP"
+    ],
+    "correctIndex": 2,
+    "explanation": "TCP establishes connections via SYN \u2192 SYN-ACK \u2192 ACK and guarantees ordered, reliable byte delivery."
+  },
+  {
+    "code": "CN-03",
+    "subject": "CN",
+    "difficulty": "EASY",
+    "question": "Which HTTP status code means the client IS authenticated (or lacks permission) and is FORBIDDEN from accessing a resource?",
+    "options": [
+      "401 Unauthorized",
+      "403 Forbidden",
+      "404 Not Found",
+      "502 Bad Gateway"
+    ],
+    "correctIndex": 1,
+    "explanation": "`401` asks for valid authentication credentials; `403` means the server refuses access even when credentials are known."
+  },
+  {
+    "code": "CN-04",
+    "subject": "CN",
+    "difficulty": "MEDIUM",
+    "question": "What is the default port number for HTTPS traffic?",
+    "options": [
+      "80",
+      "443",
+      "8080",
+      "22"
+    ],
+    "correctIndex": 1,
+    "explanation": "HTTP uses port 80, HTTPS uses port 443, and SSH uses port 22."
+  },
+  {
+    "code": "CN-05",
+    "subject": "CN",
+    "difficulty": "MEDIUM",
+    "question": "How many usable host IPv4 addresses exist in a `/26` subnet?",
+    "options": [
+      "62",
+      "64",
+      "30",
+      "126"
+    ],
+    "correctIndex": 0,
+    "explanation": "`32 - 26 = 6` host bits \u2192 `2^6 = 64` total addresses, minus 2 (network and broadcast) = `62` usable hosts."
+  },
+  {
+    "code": "CN-06",
+    "subject": "CN",
+    "difficulty": "MEDIUM",
+    "question": "Which HTTP method is defined as both SAFE and IDEMPOTENT?",
+    "options": [
+      "POST",
+      "PUT",
+      "GET",
+      "PATCH"
+    ],
+    "correctIndex": 2,
+    "explanation": "`GET` retrieves data without changing server state (safe) and repeating it yields the same effect (idempotent); `PUT` is idempotent but not safe."
+  },
+  {
+    "code": "CN-07",
+    "subject": "CN",
+    "difficulty": "MEDIUM",
+    "question": "Which protocol resolves a known IPv4 address into its corresponding MAC address inside a local LAN?",
+    "options": [
+      "DNS",
+      "DHCP",
+      "ARP",
+      "SMTP"
+    ],
+    "correctIndex": 2,
+    "explanation": "Address Resolution Protocol (ARP) broadcasts on the local subnet to discover the MAC address for an IP."
+  },
+  {
+    "code": "CN-08",
+    "subject": "CN",
+    "difficulty": "MEDIUM",
+    "question": "Why do real-time video calls and DNS queries commonly prefer UDP over TCP?",
+    "options": [
+      "UDP encrypts payloads automatically",
+      "UDP avoids handshake/retransmission latency overhead",
+      "UDP guarantees packet order",
+      "UDP works without IP addresses"
+    ],
+    "correctIndex": 1,
+    "explanation": "UDP is lightweight and connectionless, trading guaranteed retransmission for lower latency."
+  },
+  {
+    "code": "CN-09",
+    "subject": "CN",
+    "difficulty": "MEDIUM",
+    "question": "What is the main purpose of TLS/SSL in HTTPS?",
+    "options": [
+      "Compressing images",
+      "Providing encryption, integrity, and server authentication",
+      "Assigning dynamic IP addresses",
+      "Load balancing across regions"
+    ],
+    "correctIndex": 1,
+    "explanation": "TLS encrypts traffic in transit, prevents tampering, and verifies the server's certificate identity."
+  },
+  {
+    "code": "CN-10",
+    "subject": "CN",
+    "difficulty": "HARD",
+    "question": "Which HTTP status code indicates the server is acting as a gateway/proxy and received an invalid response from an upstream server?",
+    "options": [
+      "500 Internal Server Error",
+      "502 Bad Gateway",
+      "503 Service Unavailable",
+      "429 Too Many Requests"
+    ],
+    "correctIndex": 1,
+    "explanation": "`502 Bad Gateway` means an upstream app server failed or returned an invalid response to Nginx/proxy."
+  },
+  {
+    "code": "CN-11",
+    "subject": "CN",
+    "difficulty": "HARD",
+    "question": "In TCP congestion control, after a timeout loss event in classic TCP Reno/Tahoe, what happens to the congestion window (`cwnd`)?",
+    "options": [
+      "It doubles immediately",
+      "It drops back to 1 MSS and re-enters slow start",
+      "It stays unchanged",
+      "It switches to UDP"
+    ],
+    "correctIndex": 1,
+    "explanation": "A timeout signals severe congestion, resetting `cwnd` to 1 MSS and updating `ssthresh` to half the prior window."
+  },
+  {
+    "code": "CN-12",
+    "subject": "CN",
+    "difficulty": "EASY",
+    "question": "What does DNS primarily translate?",
+    "options": [
+      "MAC address to IP",
+      "Domain name (e.g., codearena.in) to IP address",
+      "Port number to URL",
+      "HTTP to HTTPS"
+    ],
+    "correctIndex": 1,
+    "explanation": "DNS resolves human-readable domain names into IP addresses so browsers can connect to servers."
+  },
+  {
+    "code": "PSC-01",
+    "subject": "PSEUDOCODE",
+    "difficulty": "EASY",
+    "question": "Trace the output:\n`a = 5; b = 3; a = a ^ b; b = a ^ b; a = a ^ b; print(a, b)`",
+    "options": [
+      "5 3",
+      "3 5",
+      "8 2",
+      "0 0"
+    ],
+    "correctIndex": 1,
+    "explanation": "Three XOR steps swap two integers in-place without a temporary variable: `a = 3, b = 5`."
+  },
+  {
+    "code": "PSC-02",
+    "subject": "PSEUDOCODE",
+    "difficulty": "EASY",
+    "question": "Trace the output:\n`sum = 0; for i = 1 to 5: if i % 2 == 1: sum = sum + i; print(sum)`",
+    "options": [
+      "6",
+      "9",
+      "10",
+      "15"
+    ],
+    "correctIndex": 1,
+    "explanation": "Odd numbers from 1 to 5 are `1, 3, 5`, whose sum is `9`."
+  },
+  {
+    "code": "PSC-03",
+    "subject": "PSEUDOCODE",
+    "difficulty": "MEDIUM",
+    "question": "Trace the output:\n`x = 1; for i = 1 to 4: x = x << 1; print(x)`",
+    "options": [
+      "8",
+      "16",
+      "32",
+      "4"
+    ],
+    "correctIndex": 1,
+    "explanation": "Each left shift multiplies by 2: `1 -> 2 -> 4 -> 8 -> 16`."
+  },
+  {
+    "code": "PSC-04",
+    "subject": "PSEUDOCODE",
+    "difficulty": "MEDIUM",
+    "question": "Trace `f(4)` where:\n`f(n): if n <= 1 return n; return f(n-1) + f(n-2) + 1`",
+    "options": [
+      "5",
+      "7",
+      "8",
+      "6"
+    ],
+    "correctIndex": 1,
+    "explanation": "`f(0)=0, f(1)=1, f(2)=2, f(3)=4, f(4)=4+2+1=7`."
+  },
+  {
+    "code": "PSC-05",
+    "subject": "PSEUDOCODE",
+    "difficulty": "MEDIUM",
+    "question": "What does this count for `n = 29` (binary `11101`)?\n`c = 0; while n > 0: n = n & (n - 1); c = c + 1; print(c)`",
+    "options": [
+      "3",
+      "4",
+      "5",
+      "2"
+    ],
+    "correctIndex": 1,
+    "explanation": "Brian Kernighan's trick clears the lowest set bit each iteration, counting the `4` set bits in `11101`."
+  },
+  {
+    "code": "PSC-06",
+    "subject": "PSEUDOCODE",
+    "difficulty": "MEDIUM",
+    "question": "Trace the output:\n`arr = [1, 2, 3, 4]; for i = 0 to 2: arr[i+1] = arr[i+1] + arr[i]; print(arr[3])`",
+    "options": [
+      "4",
+      "7",
+      "10",
+      "6"
+    ],
+    "correctIndex": 2,
+    "explanation": "Prefix sums accumulate in-place: `[1, 3, 6, 10]`, so `arr[3] = 10`."
+  },
+  {
+    "code": "PSC-07",
+    "subject": "PSEUDOCODE",
+    "difficulty": "MEDIUM",
+    "question": "Trace the output:\n`count = 0; for i = 0 to 3: for j = i+1 to 3: count = count + 1; print(count)`",
+    "options": [
+      "4",
+      "6",
+      "9",
+      "12"
+    ],
+    "correctIndex": 1,
+    "explanation": "It counts unordered pairs among 4 items: `C(4, 2) = 6`."
+  },
+  {
+    "code": "PSC-08",
+    "subject": "PSEUDOCODE",
+    "difficulty": "MEDIUM",
+    "question": "What is printed?\n`p = 10; q = 20; if (p > 5 && q < 15) print('A'); else if (p > 5 || q < 15) print('B'); else print('C')`",
+    "options": [
+      "A",
+      "B",
+      "C",
+      "AB"
+    ],
+    "correctIndex": 1,
+    "explanation": "`p > 5` is true and `q < 15` is false, so the `AND` branch fails and the `OR` branch prints `B`."
+  },
+  {
+    "code": "PSC-09",
+    "subject": "PSEUDOCODE",
+    "difficulty": "HARD",
+    "question": "Trace `g(3)`:\n`g(n): if n <= 0 return 0; return n + g(n - 1) + g(n - 2)`",
+    "options": [
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "correctIndex": 1,
+    "explanation": "`g(0)=0, g(1)=1+0+0=1, g(2)=2+1+0=3, g(3)=3+3+1=7`."
+  },
+  {
+    "code": "PSC-10",
+    "subject": "PSEUDOCODE",
+    "difficulty": "MEDIUM",
+    "question": "What is the value of `res`?\n`res = 0; for i = 1 to 10: if i % 3 == 0: continue; if i == 6: break; res += 1`",
+    "options": [
+      "4",
+      "6",
+      "7",
+      "5"
+    ],
+    "correctIndex": 2,
+    "explanation": "`i=6` matches `i % 3 == 0` and triggers `continue`, so `break` never runs; `res` increments for `1,2,4,5,7,8,10` = `7`."
+  },
+  {
+    "code": "PSC-11",
+    "subject": "PSEUDOCODE",
+    "difficulty": "HARD",
+    "question": "Trace:\n`n = 16; cnt = 0; while n > 1: n = n / 2; cnt += 1; print(cnt)` \u2014 What is the time complexity for arbitrary `n`?",
+    "options": [
+      "O(1)",
+      "O(log n)",
+      "O(n)",
+      "O(n log n)"
+    ],
+    "correctIndex": 1,
+    "explanation": "Halving `n` each step runs `floor(log2(n))` iterations."
+  },
+  {
+    "code": "PSC-12",
+    "subject": "PSEUDOCODE",
+    "difficulty": "MEDIUM",
+    "question": "Trace:\n`a = [2, 4, 6, 8]; s = 0; for i = 0 to 3: s = s + a[i] * (i % 2 == 0 ? 1 : -1); print(s)`",
+    "options": [
+      "-4",
+      "4",
+      "0",
+      "20"
+    ],
+    "correctIndex": 0,
+    "explanation": "`+2 - 4 + 6 - 8 = -4`."
+  },
+  {
+    "code": "PSC-13",
+    "subject": "PSEUDOCODE",
+    "difficulty": "HARD",
+    "question": "Trace:\n`x = 12; y = 18; while y != 0: t = x % y; x = y; y = t; print(x)`",
+    "options": [
+      "2",
+      "3",
+      "6",
+      "12"
+    ],
+    "correctIndex": 2,
+    "explanation": "Euclid's algorithm computes `gcd(12, 18) = 6`."
+  },
+  {
+    "code": "PSC-14",
+    "subject": "PSEUDOCODE",
+    "difficulty": "EASY",
+    "question": "Trace:\n`s = 'abc'; r = ''; for c in s: r = c + r; print(r)`",
+    "options": [
+      "abc",
+      "cba",
+      "aaa",
+      "bac"
+    ],
+    "correctIndex": 1,
+    "explanation": "Prepending each character reverses the string to `cba`."
+  },
+  {
+    "code": "PSC-15",
+    "subject": "PSEUDOCODE",
+    "difficulty": "HARD",
+    "question": "What is printed?\n`ans = 0; for i = 1 to 3: for j = 1 to 3: ans = ans + (i ^ j); print(ans)`",
+    "options": [
+      "12",
+      "18",
+      "14",
+      "16"
+    ],
+    "correctIndex": 0,
+    "explanation": "Pairwise XOR values: `(0,3,2) + (3,0,1) + (2,1,0) = 5 + 4 + 3 = 12`."
+  },
+  {
+    "code": "APT-01",
+    "subject": "APTITUDE",
+    "difficulty": "EASY",
+    "question": "An item's price increases by 20% and then decreases by 20%. What is the net percentage change?",
+    "options": [
+      "0% (no change)",
+      "4% decrease",
+      "4% increase",
+      "2% decrease"
+    ],
+    "correctIndex": 1,
+    "explanation": "`100 -> 120 -> 96`: a net `4%` decrease."
+  },
+  {
+    "code": "APT-02",
+    "subject": "APTITUDE",
+    "difficulty": "EASY",
+    "question": "A can finish a task in 10 days and B in 15 days. Working together, how many days will they take?",
+    "options": [
+      "5 days",
+      "6 days",
+      "7.5 days",
+      "8 days"
+    ],
+    "correctIndex": 1,
+    "explanation": "Combined rate is `1/10 + 1/15 = 1/6` per day, so together they take `6` days."
+  },
+  {
+    "code": "APT-03",
+    "subject": "APTITUDE",
+    "difficulty": "EASY",
+    "question": "A train 150 m long passes a pole in 15 seconds. What is its speed in km/h?",
+    "options": [
+      "30 km/h",
+      "36 km/h",
+      "45 km/h",
+      "54 km/h"
+    ],
+    "correctIndex": 1,
+    "explanation": "Speed = `150 / 15 = 10 m/s = 10 * 18/5 = 36 km/h`."
+  },
+  {
+    "code": "APT-04",
+    "subject": "APTITUDE",
+    "difficulty": "MEDIUM",
+    "question": "What is the next number in the series: `2, 6, 12, 20, 30, ?`",
+    "options": [
+      "38",
+      "40",
+      "42",
+      "44"
+    ],
+    "correctIndex": 2,
+    "explanation": "Terms follow `n * (n + 1)`: `1\u00d72, 2\u00d73, 3\u00d74, 4\u00d75, 5\u00d76, 6\u00d77 = 42`."
+  },
+  {
+    "code": "APT-05",
+    "subject": "APTITUDE",
+    "difficulty": "MEDIUM",
+    "question": "Two fair dice are rolled. What is the probability that the sum is 7?",
+    "options": [
+      "1/12",
+      "1/6",
+      "5/36",
+      "7/36"
+    ],
+    "correctIndex": 1,
+    "explanation": "6 favorable pairs `(1,6)..(6,1)` out of 36 outcomes gives `6/36 = 1/6`."
+  },
+  {
+    "code": "APT-06",
+    "subject": "APTITUDE",
+    "difficulty": "MEDIUM",
+    "question": "How many distinct permutations can be made from the letters of the word `CODE`?",
+    "options": [
+      "12",
+      "16",
+      "24",
+      "48"
+    ],
+    "correctIndex": 2,
+    "explanation": "4 distinct letters give `4! = 24` arrangements."
+  },
+  {
+    "code": "APT-07",
+    "subject": "APTITUDE",
+    "difficulty": "MEDIUM",
+    "question": "The average of 5 numbers is 18. If one number is removed, the average becomes 16. What was the removed number?",
+    "options": [
+      "22",
+      "24",
+      "26",
+      "28"
+    ],
+    "correctIndex": 2,
+    "explanation": "Total was `5 \u00d7 18 = 90`, remaining total is `4 \u00d7 16 = 64`, so removed number is `90 - 64 = 26`."
+  },
+  {
+    "code": "APT-08",
+    "subject": "APTITUDE",
+    "difficulty": "MEDIUM",
+    "question": "An item bought for Rs 400 is sold for Rs 500. What is the profit percentage?",
+    "options": [
+      "20%",
+      "25%",
+      "30%",
+      "15%"
+    ],
+    "correctIndex": 1,
+    "explanation": "Profit = `500 - 400 = 100`; profit % = `(100 / 400) \u00d7 100 = 25%`."
+  },
+  {
+    "code": "APT-09",
+    "subject": "APTITUDE",
+    "difficulty": "MEDIUM",
+    "question": "If `A : B = 2 : 3` and `B : C = 4 : 5`, what is `A : B : C`?",
+    "options": [
+      "8 : 12 : 15",
+      "2 : 4 : 5",
+      "6 : 12 : 15",
+      "8 : 10 : 15"
+    ],
+    "correctIndex": 0,
+    "explanation": "Scale B to `lcm(3, 4) = 12`: `A:B = 8:12` and `B:C = 12:15` \u2192 `8 : 12 : 15`."
+  },
+  {
+    "code": "APT-10",
+    "subject": "APTITUDE",
+    "difficulty": "MEDIUM",
+    "question": "Simple interest on Rs 2,000 at 10% per annum for 3 years is:",
+    "options": [
+      "Rs 500",
+      "Rs 600",
+      "Rs 662",
+      "Rs 700"
+    ],
+    "correctIndex": 1,
+    "explanation": "`SI = (2000 \u00d7 10 \u00d7 3) / 100 = Rs 600`."
+  },
+  {
+    "code": "APT-11",
+    "subject": "APTITUDE",
+    "difficulty": "HARD",
+    "question": "Compound interest on Rs 1,000 at 10% per annum compounded annually for 2 years is:",
+    "options": [
+      "Rs 200",
+      "Rs 210",
+      "Rs 220",
+      "Rs 121"
+    ],
+    "correctIndex": 1,
+    "explanation": "Amount = `1000 \u00d7 1.1\u00b2 = 1210`, so CI = `1210 - 1000 = Rs 210`."
+  },
+  {
+    "code": "APT-12",
+    "subject": "APTITUDE",
+    "difficulty": "HARD",
+    "question": "From 5 boys and 4 girls, how many ways can a committee of 3 be chosen containing at least 1 girl?",
+    "options": [
+      "74",
+      "84",
+      "64",
+      "70"
+    ],
+    "correctIndex": 0,
+    "explanation": "Total `C(9,3) = 84` minus all-boys `C(5,3) = 10` = `74`."
+  },
+  {
+    "code": "APT-13",
+    "subject": "APTITUDE",
+    "difficulty": "HARD",
+    "question": "Pipe A fills a tank in 6 hours and Pipe B empties it in 12 hours. If both open together, when is the empty tank full?",
+    "options": [
+      "8 hours",
+      "10 hours",
+      "12 hours",
+      "18 hours"
+    ],
+    "correctIndex": 2,
+    "explanation": "Net rate = `1/6 - 1/12 = 1/12` per hour \u2192 `12` hours."
+  },
+  {
+    "code": "APT-14",
+    "subject": "APTITUDE",
+    "difficulty": "MEDIUM",
+    "question": "A car covers the first half of a distance at 40 km/h and the second half at 60 km/h. What is its average speed?",
+    "options": [
+      "50 km/h",
+      "48 km/h",
+      "45 km/h",
+      "52 km/h"
+    ],
+    "correctIndex": 1,
+    "explanation": "Harmonic mean for equal distances: `(2 \u00d7 40 \u00d7 60) / (40 + 60) = 48 km/h`."
+  },
+  {
+    "code": "APT-15",
+    "subject": "APTITUDE",
+    "difficulty": "HARD",
+    "question": "What is the unit digit of `7^43`?",
+    "options": [
+      "1",
+      "3",
+      "7",
+      "9"
+    ],
+    "correctIndex": 1,
+    "explanation": "Powers of 7 cycle every 4 (`7, 9, 3, 1`). `43 % 4 = 3`, so the unit digit is `3`."
+  }
+]

@@ -14,6 +14,41 @@ public class CppExecutor extends AbstractDockerExecutor {
 
     private static final Logger logger = LoggerFactory.getLogger(CppExecutor.class);
 
+    public static final String SOLUTION_HEADER_PREFIX = "#pragma once\n"
+            + "#include <iostream>\n"
+            + "#include <vector>\n"
+            + "#include <string>\n"
+            + "#include <algorithm>\n"
+            + "#include <stack>\n"
+            + "#include <queue>\n"
+            + "#include <deque>\n"
+            + "#include <unordered_map>\n"
+            + "#include <unordered_set>\n"
+            + "#include <map>\n"
+            + "#include <set>\n"
+            + "#include <climits>\n"
+            + "#include <cmath>\n"
+            + "#include <numeric>\n"
+            + "#include <functional>\n"
+            + "#include <sstream>\n"
+            + "#include <iomanip>\n"
+            + "using namespace std;\n\n"
+            + "struct ListNode {\n"
+            + "    int val;\n"
+            + "    ListNode *next;\n"
+            + "    ListNode() : val(0), next(nullptr) {}\n"
+            + "    ListNode(int x) : val(x), next(nullptr) {}\n"
+            + "    ListNode(int x, ListNode *next) : val(x), next(next) {}\n"
+            + "};\n\n"
+            + "struct TreeNode {\n"
+            + "    int val;\n"
+            + "    TreeNode *left;\n"
+            + "    TreeNode *right;\n"
+            + "    TreeNode() : val(0), left(nullptr), right(nullptr) {}\n"
+            + "    TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}\n"
+            + "    TreeNode(int x, TreeNode *left, TreeNode *right) : val(x), left(left), right(right) {}\n"
+            + "};\n\n";
+
     @Override
     public String getLanguage() {
         return "cpp";
@@ -31,12 +66,18 @@ public class CppExecutor extends AbstractDockerExecutor {
 
     @Override
     public ExecutionResult execute(String code, String filePath, String input, String problemTitle) {
+        return execute(code, filePath, input, problemTitle, null);
+    }
+
+    @Override
+    public ExecutionResult execute(String code, String filePath, String input, String problemTitle, String leasedContainer) {
         long startTime = System.currentTimeMillis();
         StringBuilder output = new StringBuilder();
         SubmissionStatus status = SubmissionStatus.SUCCESS;
 
         Path sourceFile = Paths.get(filePath).toAbsolutePath().normalize();
         Path workDir = sourceFile.getParent();
+        boolean ownsLease = false;
 
         try {
             boolean isProblem = DsaProblemType.isProblemMode(problemTitle, code);
@@ -51,38 +92,9 @@ public class CppExecutor extends AbstractDockerExecutor {
 
             if (problemDef != null) {
                 logger.info("C++ DSA problem mode detected: {}", problemDef);
-                // 1. Write user solution to solution.h with common definitions
                 Path solutionHeader = workDir.resolve("solution.h");
-                String solutionContent = "#pragma once\n"
-                        + "#include <iostream>\n"
-                        + "#include <vector>\n"
-                        + "#include <string>\n"
-                        + "#include <algorithm>\n"
-                        + "#include <stack>\n"
-                        + "#include <unordered_map>\n"
-                        + "#include <map>\n"
-                        + "#include <set>\n"
-                        + "#include <climits>\n"
-                        + "using namespace std;\n\n"
-                        + "struct ListNode {\n"
-                        + "    int val;\n"
-                        + "    ListNode *next;\n"
-                        + "    ListNode() : val(0), next(nullptr) {}\n"
-                        + "    ListNode(int x) : val(x), next(nullptr) {}\n"
-                        + "    ListNode(int x, ListNode *next) : val(x), next(next) {}\n"
-                        + "};\n\n"
-                        + "struct TreeNode {\n"
-                        + "    int val;\n"
-                        + "    TreeNode *left;\n"
-                        + "    TreeNode *right;\n"
-                        + "    TreeNode() : val(0), left(nullptr), right(nullptr) {}\n"
-                        + "    TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}\n"
-                        + "    TreeNode(int x, TreeNode *left, TreeNode *right) : val(x), left(left), right(right) {}\n"
-                        + "};\n\n"
-                        + code;
-                java.nio.file.Files.writeString(solutionHeader, solutionContent);
+                java.nio.file.Files.writeString(solutionHeader, SOLUTION_HEADER_PREFIX + code);
 
-                // 2. Write harness to main.cpp
                 Path mainFile = workDir.resolve("main.cpp");
                 String harnessCode = DsaHarnessGenerator.getCppHarness(problemDef);
                 java.nio.file.Files.writeString(mainFile, harnessCode);
@@ -90,25 +102,37 @@ public class CppExecutor extends AbstractDockerExecutor {
 
             logger.info("C++ work dir: {}", workDir);
 
-            // docker exec cpp-container g++ main.cpp -o main
-            CommandResult compileResult = runInDocker(workDir, "g++ main.cpp -o main", null);
+            // Lease one container if caller didn't already lease one so /tmp/a.out persists for this job
+            String activeContainer = leasedContainer;
+            if (activeContainer == null) {
+                activeContainer = containerManager.acquireContainer(getLanguage());
+                ownsLease = true;
+            }
+            try {
+                var compileResult = containerManager.execInContainer(
+                        activeContainer, workDir, "g++ -std=c++17 main.cpp -o /tmp/a.out", null, 25);
 
-            if (compileResult.isTimedOut()) {
-                status = SubmissionStatus.TIMEOUT;
-                output.append(compileResult.getOutput());
-            } else if (!compileResult.isSuccess()) {
-                status = SubmissionStatus.COMPILATION_ERROR;
-                output.append("Compilation Error:\n").append(compileResult.getOutput());
-            } else {
-                // docker exec cpp-container ./main
-                CommandResult runResult = runInDocker(workDir, "./main", input);
-
-                if (runResult.isTimedOut()) {
+                if (compileResult.isTimedOut()) {
                     status = SubmissionStatus.TIMEOUT;
-                } else if (!runResult.isSuccess()) {
-                    status = SubmissionStatus.RUNTIME_ERROR;
+                    output.append(compileResult.getOutput());
+                } else if (!compileResult.isSuccess()) {
+                    status = SubmissionStatus.COMPILATION_ERROR;
+                    output.append("Compilation Error:\n").append(compileResult.getOutput());
+                } else {
+                    var runResult = containerManager.execInContainer(
+                            activeContainer, workDir, "/tmp/a.out", input, 10);
+
+                    if (runResult.isTimedOut()) {
+                        status = SubmissionStatus.TIMEOUT;
+                    } else if (!runResult.isSuccess()) {
+                        status = SubmissionStatus.RUNTIME_ERROR;
+                    }
+                    output.append(runResult.getOutput());
                 }
-                output.append(runResult.getOutput());
+            } finally {
+                if (ownsLease) {
+                    containerManager.releaseContainer(getLanguage(), activeContainer);
+                }
             }
         } catch (IOException | InterruptedException e) {
             if (e instanceof InterruptedException) {

@@ -5,6 +5,7 @@ import com.codeplatform.code_executor.dto.CodeResultMessage;
 import com.codeplatform.code_executor.entity.Submission;
 import com.codeplatform.code_executor.entity.SubmissionStatus;
 import com.codeplatform.code_executor.entity.User;
+import com.codeplatform.code_executor.leaderboard.service.LeaderboardService;
 import com.codeplatform.code_executor.repository.SubmissionRepository;
 import com.codeplatform.code_executor.repository.UserRepository;
 import org.slf4j.Logger;
@@ -29,6 +30,9 @@ public class RabbitMQResultConsumerService {
 
     @Autowired
     private SseEmitterService sseEmitterService;
+
+    @Autowired
+    private LeaderboardService leaderboardService;
 
     @RabbitListener(queues = RabbitMQConfig.CODE_RESULT_QUEUE)
     public void handleCodeResult(CodeResultMessage result) {
@@ -91,6 +95,16 @@ public class RabbitMQResultConsumerService {
             if (submission.getStatus() == SubmissionStatus.ACCEPTED ||
                     (submission.getProblemId() == null && submission.getStatus() == SubmissionStatus.SUCCESS)) {
                 updateUserStreak(submission.getUserId());
+            }
+
+            // Record unique solve points for the leaderboard (ignores re-solves and standalone editor runs)
+            if (submission.getStatus() == SubmissionStatus.ACCEPTED && submission.getProblemId() != null) {
+                leaderboardService.recordAcceptedSolve(
+                        submission.getUserId(),
+                        submission.getProblemId(),
+                        submission.getId(),
+                        submission.getCreatedAt()
+                );
             }
 
         } catch (ObjectOptimisticLockingFailureException e) {

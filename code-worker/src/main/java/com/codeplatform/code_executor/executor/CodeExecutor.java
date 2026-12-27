@@ -24,6 +24,10 @@ public interface CodeExecutor {
         return execute(code, filePath, input);
     }
 
+    default ExecutionResult execute(String code, String filePath, String input, String problemTitle, String leasedContainer) {
+        return execute(code, filePath, input, problemTitle);
+    }
+
     /**
      * Language id used by the API and frontend (e.g. "java", "python", "cpp").
      * Must be unique across all executors. Case is ignored.

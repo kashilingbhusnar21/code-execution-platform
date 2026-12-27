@@ -31,12 +31,18 @@ public class PythonExecutor extends AbstractDockerExecutor {
 
     @Override
     public ExecutionResult execute(String code, String filePath, String input, String problemTitle) {
+        return execute(code, filePath, input, problemTitle, null);
+    }
+
+    @Override
+    public ExecutionResult execute(String code, String filePath, String input, String problemTitle, String leasedContainer) {
         long startTime = System.currentTimeMillis();
         StringBuilder output = new StringBuilder();
         SubmissionStatus status = SubmissionStatus.SUCCESS;
 
         Path sourceFile = Paths.get(filePath).toAbsolutePath().normalize();
         Path workDir = sourceFile.getParent();
+        boolean ownsLease = false;
 
         try {
             boolean isProblem = DsaProblemType.isProblemMode(problemTitle, code);
@@ -51,7 +57,6 @@ public class PythonExecutor extends AbstractDockerExecutor {
 
             if (problemDef != null) {
                 logger.info("Python DSA problem mode detected: {}", problemDef);
-                // 1. Write user solution to solution.py with typing imports and definitions
                 Path solutionFile = workDir.resolve("solution.py");
                 String solutionContent = "from typing import List, Dict, Tuple, Set, Optional, Any\n\n"
                         + "class ListNode:\n"
@@ -66,22 +71,32 @@ public class PythonExecutor extends AbstractDockerExecutor {
                         + code;
                 java.nio.file.Files.writeString(solutionFile, solutionContent);
 
-                // 2. Write harness to main.py
                 Path mainFile = workDir.resolve("main.py");
                 String harnessCode = DsaHarnessGenerator.getPythonHarness(problemDef);
                 java.nio.file.Files.writeString(mainFile, harnessCode);
             }
 
             logger.info("Python work dir: {}", workDir);
-            // docker exec python-container python3 main.py
-            CommandResult runResult = runInDocker(workDir, "python3 main.py", input);
-
-            if (runResult.isTimedOut()) {
-                status = SubmissionStatus.TIMEOUT;
-            } else if (!runResult.isSuccess()) {
-                status = SubmissionStatus.RUNTIME_ERROR;
+            String activeContainer = leasedContainer;
+            if (activeContainer == null) {
+                activeContainer = containerManager.acquireContainer(getLanguage());
+                ownsLease = true;
             }
-            output.append(runResult.getOutput());
+            try {
+                var runResult = containerManager.execInContainer(
+                        activeContainer, workDir, "python3 -B main.py", input, 10);
+
+                if (runResult.isTimedOut()) {
+                    status = SubmissionStatus.TIMEOUT;
+                } else if (!runResult.isSuccess()) {
+                    status = SubmissionStatus.RUNTIME_ERROR;
+                }
+                output.append(runResult.getOutput());
+            } finally {
+                if (ownsLease) {
+                    containerManager.releaseContainer(getLanguage(), activeContainer);
+                }
+            }
         } catch (IOException | InterruptedException e) {
             if (e instanceof InterruptedException) {
                 Thread.currentThread().interrupt();

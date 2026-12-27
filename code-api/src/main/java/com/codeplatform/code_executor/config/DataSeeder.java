@@ -1,5 +1,9 @@
 package com.codeplatform.code_executor.config;
 
+import com.codeplatform.code_executor.company.config.CompanyDataSeeder;
+import com.codeplatform.code_executor.pattern.config.PatternDataSeeder;
+import com.codeplatform.code_executor.leaderboard.service.LeaderboardService;
+import com.codeplatform.code_executor.mocktest.config.MockTestDataSeeder;
 import com.codeplatform.code_executor.dto.ProblemCreateRequest;
 import com.codeplatform.code_executor.dto.TestCaseCreateRequest;
 import com.codeplatform.code_executor.entity.Problem;
@@ -35,6 +39,27 @@ public class DataSeeder implements CommandLineRunner {
 
     @Autowired
     private Batch7To10Seeder batch7To10Seeder;
+
+    @Autowired
+    private Batch11Seeder batch11Seeder;
+
+    @Autowired
+    private Batch12Seeder batch12Seeder;
+
+    @Autowired
+    private Batch13Seeder batch13Seeder;
+
+    @Autowired
+    private CompanyDataSeeder companyDataSeeder;
+
+    @Autowired
+    private PatternDataSeeder patternDataSeeder;
+
+    @Autowired
+    private LeaderboardService leaderboardService;
+
+    @Autowired
+    private MockTestDataSeeder mockTestDataSeeder;
 
     @Override
     public void run(String... args) throws Exception {
@@ -745,6 +770,41 @@ public class DataSeeder implements CommandLineRunner {
         // Seed Batches 7, 8, 9, and 10 (Problems 66 - 100)
         if (batch7To10Seeder != null) {
             batch7To10Seeder.seedAll(problemService, problemRepository, testCaseRepository);
+        }
+
+        // Seed Batch 11: Tier 1 High-Frequency Interview Classics (Problems 101 - 110)
+        if (batch11Seeder != null) {
+            batch11Seeder.seedAll(problemService, problemRepository, testCaseRepository);
+        }
+
+        // Seed Batch 12: Tier 2 & Tier 3 Placement Essentials (13 problems -> 121 total)
+        if (batch12Seeder != null) {
+            batch12Seeder.seedAll(problemService, problemRepository, testCaseRepository);
+        }
+
+        // Seed Batch 13: 20 Pattern Gap-Closers (121 -> 141 total)
+        if (batch13Seeder != null) {
+            batch13Seeder.seedAll(problemService, problemRepository, testCaseRepository);
+        }
+
+        // Seed 37 curated company tags mapped across all 141 problems
+        if (companyDataSeeder != null) {
+            companyDataSeeder.seedAll();
+        }
+
+        // Seed 22 pattern groups (20 core + 2 bonus) mapped across all 141 problems
+        if (patternDataSeeder != null) {
+            patternDataSeeder.seedAll();
+        }
+
+        // Backfill leaderboard points from any pre-existing ACCEPTED submissions
+        if (leaderboardService != null) {
+            leaderboardService.backfillFromAcceptedSubmissions();
+        }
+
+        // Seed MCQ bank (110 unique) and 6 non-overlapping Mock Placement Tests
+        if (mockTestDataSeeder != null) {
+            mockTestDataSeeder.seedAll();
         }
     }
 

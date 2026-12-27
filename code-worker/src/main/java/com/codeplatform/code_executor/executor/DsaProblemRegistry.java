@@ -417,6 +417,161 @@ public class DsaProblemRegistry {
         // 100. First Missing Positive
         register(new DsaProblemDef("First Missing Positive", "firstMissingPositive", DsaArchetype.INT_ARRAY_TO_INT),
                 "First Missing Positive");
+
+        // --- BATCH 11: Tier 1 High-Frequency Interview Classics (101 - 110) ---
+        // 101. Merge Intervals
+        register(new DsaProblemDef("Merge Intervals", "merge", DsaArchetype.INT_MATRIX_TO_INT_MATRIX),
+                "Merge Intervals");
+
+        // 102. 3Sum
+        register(new DsaProblemDef("3Sum", "threeSum", DsaArchetype.INT_ARRAY_TO_SORTED_LIST_LIST),
+                "3Sum", "Three Sum");
+
+        // 103. Longest Palindromic Substring
+        register(new DsaProblemDef("Longest Palindromic Substring", "longestPalindrome", DsaArchetype.STRING_TO_STRING),
+                "Longest Palindromic Substring");
+
+        // 104. Subarray Sum Equals K
+        register(new DsaProblemDef("Subarray Sum Equals K", "subarraySum", DsaArchetype.INT_ARRAY_INT_TO_INT),
+                "Subarray Sum Equals K");
+
+        // 105. Group Anagrams
+        register(new DsaProblemDef("Group Anagrams", "groupAnagrams", DsaArchetype.STRING_ARRAY_TO_LIST_LIST_STRING),
+                "Group Anagrams");
+
+        // 106. Rotate Image
+        register(new DsaProblemDef("Rotate Image", "rotate", DsaArchetype.IN_PLACE_INT_MATRIX),
+                "Rotate Image");
+
+        // 107. Spiral Matrix
+        register(new DsaProblemDef("Spiral Matrix", "spiralOrder", DsaArchetype.INT_MATRIX_TO_INT_LIST),
+                "Spiral Matrix");
+
+        // 108. Add Two Numbers
+        register(new DsaProblemDef("Add Two Numbers", "addTwoNumbers", DsaArchetype.TWO_LINKED_LISTS_TO_LINKED_LIST),
+                "Add Two Numbers");
+
+        // 109. Next Permutation
+        register(new DsaProblemDef("Next Permutation", "nextPermutation", DsaArchetype.IN_PLACE_INT_ARRAY),
+                "Next Permutation");
+
+        // 110. Merge Sorted Array
+        register(new DsaProblemDef("Merge Sorted Array", "merge", DsaArchetype.TWO_INT_ARRAYS_TWO_INTS_IN_PLACE),
+                "Merge Sorted Array");
+
+        // --- BATCH 12: Tier 2 & Tier 3 Placement Essentials (111 - 123) ---
+        // 111. Palindrome Number
+        register(new DsaProblemDef("Palindrome Number", "isPalindrome", DsaArchetype.INT_TO_BOOL),
+                "Palindrome Number");
+
+        // 112. Remove Duplicates from Sorted Array
+        register(new DsaProblemDef("Remove Duplicates from Sorted Array", "removeDuplicates", DsaArchetype.IN_PLACE_INT_ARRAY, true),
+                "Remove Duplicates from Sorted Array", "Remove Duplicates");
+
+        // 113. Majority Element
+        register(new DsaProblemDef("Majority Element", "majorityElement", DsaArchetype.INT_ARRAY_TO_INT),
+                "Majority Element");
+
+        // 114. Roman to Integer
+        register(new DsaProblemDef("Roman to Integer", "romanToInt", DsaArchetype.STRING_TO_INT),
+                "Roman to Integer");
+
+        // 115. Missing Number
+        register(new DsaProblemDef("Missing Number", "missingNumber", DsaArchetype.INT_ARRAY_TO_INT),
+                "Missing Number");
+
+        // 116. Rotate Array
+        register(new DsaProblemDef("Rotate Array", "rotate", DsaArchetype.IN_PLACE_INT_ARRAY_INT),
+                "Rotate Array");
+
+        // 117. Reverse Words in a String
+        register(new DsaProblemDef("Reverse Words in a String", "reverseWords", DsaArchetype.STRING_TO_STRING),
+                "Reverse Words in a String");
+
+        // 118. Koko Eating Bananas
+        register(new DsaProblemDef("Koko Eating Bananas", "minEatingSpeed", DsaArchetype.INT_ARRAY_INT_TO_INT),
+                "Koko Eating Bananas");
+
+        // 119. Find First and Last Position of Element in Sorted Array
+        register(new DsaProblemDef("Find First and Last Position of Element in Sorted Array", "searchRange", DsaArchetype.INT_ARRAY_TARGET_TO_INT_ARRAY),
+                "Find First and Last Position of Element in Sorted Array", "First and Last Position");
+
+        // 120. Jump Game
+        register(new DsaProblemDef("Jump Game", "canJump", DsaArchetype.INT_ARRAY_TO_BOOL),
+                "Jump Game");
+
+        // 121. Longest Consecutive Sequence
+        register(new DsaProblemDef("Longest Consecutive Sequence", "longestConsecutive", DsaArchetype.INT_ARRAY_TO_INT),
+                "Longest Consecutive Sequence");
+
+        // 122. Sort Colors
+        register(new DsaProblemDef("Sort Colors", "sortColors", DsaArchetype.IN_PLACE_INT_ARRAY),
+                "Sort Colors");
+
+        // 123. Largest Rectangle in Histogram
+        register(new DsaProblemDef("Largest Rectangle in Histogram", "largestRectangleArea", DsaArchetype.INT_ARRAY_TO_INT),
+                "Largest Rectangle in Histogram");
+
+        // --- BATCH 13: 20 Pattern Gap-Closers (121 -> 141 total) ---
+        // Union Find
+        register(new DsaProblemDef("Number of Provinces", "findCircleNum", DsaArchetype.INT_MATRIX_TO_INT),
+                "Number of Provinces");
+        register(new DsaProblemDef("Redundant Connection", "findRedundantConnection", DsaArchetype.INT_MATRIX_TO_INT_ARRAY_ONLY),
+                "Redundant Connection");
+        register(new DsaProblemDef("Satisfiability of Equality Equations", "equationsPossible", DsaArchetype.STRING_ARRAY_TO_BOOL),
+                "Satisfiability of Equality Equations");
+
+        // Prefix Sum
+        register(new DsaProblemDef("Find Pivot Index", "pivotIndex", DsaArchetype.INT_ARRAY_TO_INT),
+                "Find Pivot Index");
+        register(new DsaProblemDef("Contiguous Array", "findMaxLength", DsaArchetype.INT_ARRAY_TO_INT),
+                "Contiguous Array");
+
+        // Binary Search on Answer
+        register(new DsaProblemDef("Capacity To Ship Packages Within D Days", "shipWithinDays", DsaArchetype.INT_ARRAY_INT_TO_INT),
+                "Capacity To Ship Packages Within D Days");
+        register(new DsaProblemDef("Find the Smallest Divisor Given a Threshold", "smallestDivisor", DsaArchetype.INT_ARRAY_INT_TO_INT),
+                "Find the Smallest Divisor Given a Threshold");
+
+        // Stack
+        register(new DsaProblemDef("Evaluate Reverse Polish Notation", "evalRPN", DsaArchetype.STRING_ARRAY_TO_INT),
+                "Evaluate Reverse Polish Notation");
+        register(new DsaProblemDef("Decode String", "decodeString", DsaArchetype.STRING_TO_STRING),
+                "Decode String");
+
+        // Monotonic Stack
+        register(new DsaProblemDef("Next Greater Element I", "nextGreaterElement", DsaArchetype.TWO_INT_ARRAYS_TO_INT_ARRAY),
+                "Next Greater Element I");
+        register(new DsaProblemDef("Daily Temperatures", "dailyTemperatures", DsaArchetype.INT_ARRAY_TO_INT_ARRAY),
+                "Daily Temperatures");
+
+        // Merge Intervals
+        register(new DsaProblemDef("Insert Interval", "insert", DsaArchetype.MATRIX_INT_ARRAY_TO_MATRIX),
+                "Insert Interval");
+        register(new DsaProblemDef("Non-overlapping Intervals", "eraseOverlapIntervals", DsaArchetype.INT_MATRIX_TO_INT),
+                "Non-overlapping Intervals");
+
+        // Tree BFS
+        register(new DsaProblemDef("Binary Tree Right Side View", "rightSideView", DsaArchetype.TREE_TO_INT_ARRAY),
+                "Binary Tree Right Side View");
+        register(new DsaProblemDef("Minimum Depth of Binary Tree", "minDepth", DsaArchetype.TREE_TO_INT),
+                "Minimum Depth of Binary Tree");
+
+        // Greedy
+        register(new DsaProblemDef("Jump Game II", "jump", DsaArchetype.INT_ARRAY_TO_INT),
+                "Jump Game II", "Jump Game 2");
+        register(new DsaProblemDef("Gas Station", "canCompleteCircuit", DsaArchetype.TWO_INT_ARRAYS_TO_INT),
+                "Gas Station");
+
+        // Fast & Slow Pointers
+        register(new DsaProblemDef("Find the Duplicate Number", "findDuplicate", DsaArchetype.INT_ARRAY_TO_INT),
+                "Find the Duplicate Number");
+        register(new DsaProblemDef("Palindrome Linked List", "isPalindrome", DsaArchetype.LINKED_LIST_TO_BOOL),
+                "Palindrome Linked List");
+
+        // Dynamic Programming
+        register(new DsaProblemDef("Partition Equal Subset Sum", "canPartition", DsaArchetype.INT_ARRAY_TO_BOOL),
+                "Partition Equal Subset Sum");
     }
 
     public static void register(DsaProblemDef def, String... aliases) {
