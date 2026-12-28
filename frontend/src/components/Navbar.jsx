@@ -169,9 +169,6 @@ export default function Navbar() {
                 Placement Prep
               </span>
             </div>
-            <span className="text-[10px] font-medium tracking-wide text-cyan-400/90 mt-0.5">
-              by Kashiling Bhusnar
-            </span>
           </div>
         </Link>
 

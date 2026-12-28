@@ -160,9 +160,6 @@ const ProblemListPage = () => {
                 {problems.length} problems
               </span>
             </div>
-            <p className="mt-0.5 text-xs font-medium text-cyan-400 tracking-wide">
-              Built by Kashiling Bhusnar
-            </p>
             <p className="mt-1 text-sm text-slate-300">
               Practice curated DSA problems with live multi-language evaluation
             </p>

@@ -629,9 +629,6 @@ function EditorPage() {
                       DSA Platform
                     </span>
                   </div>
-                  <p className="text-xs font-medium text-cyan-400/90 tracking-wide -mt-0.5 hidden sm:block">
-                    Built by Kashiling Bhusnar
-                  </p>
                 </div>
               </Link>
 
