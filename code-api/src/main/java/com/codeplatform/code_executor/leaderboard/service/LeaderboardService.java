@@ -155,8 +155,18 @@ public class LeaderboardService {
     }
 
     LeaderboardResponseDTO buildRanking(String period, String periodLabel, List<ProblemSolved> records, Long currentUserId) {
+        Map<Long, User> usersById = new HashMap<>();
         Map<Long, UserScore> scoresByUser = new HashMap<>();
+
+        // Include every registered user so zero-point members still appear with a real rank.
+        for (User u : userRepository.findAll()) {
+            if (u.getId() == null) continue;
+            usersById.put(u.getId(), u);
+            scoresByUser.computeIfAbsent(u.getId(), UserScore::new);
+        }
+
         for (ProblemSolved ps : records) {
+            if (ps.getUserId() == null) continue;
             UserScore s = scoresByUser.computeIfAbsent(ps.getUserId(), UserScore::new);
             s.points += ps.getPointsAwarded() != null ? ps.getPointsAwarded() : 0;
             s.solvedCount++;
@@ -177,14 +187,16 @@ public class LeaderboardService {
                 .thenComparing(s -> s.lastSolveAt, Comparator.nullsLast(Comparator.naturalOrder()))
                 .thenComparingLong(s -> s.userId));
 
-        Set<Long> userIds = sorted.stream().map(s -> s.userId).collect(Collectors.toSet());
-        if (currentUserId != null) {
-            userIds.add(currentUserId);
+        Set<Long> missingUserIds = sorted.stream()
+                .map(s -> s.userId)
+                .filter(id -> !usersById.containsKey(id))
+                .collect(Collectors.toSet());
+        if (currentUserId != null && !usersById.containsKey(currentUserId)) {
+            missingUserIds.add(currentUserId);
         }
-        Map<Long, User> usersById = userIds.isEmpty()
-                ? Collections.emptyMap()
-                : userRepository.findAllById(userIds).stream()
-                        .collect(Collectors.toMap(User::getId, u -> u));
+        if (!missingUserIds.isEmpty()) {
+            userRepository.findAllById(missingUserIds).forEach(u -> usersById.put(u.getId(), u));
+        }
 
         List<LeaderboardEntryDTO> topEntries = new ArrayList<>();
         LeaderboardEntryDTO myEntry = null;

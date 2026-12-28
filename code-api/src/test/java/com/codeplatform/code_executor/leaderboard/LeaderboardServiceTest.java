@@ -78,7 +78,7 @@ class LeaderboardServiceTest {
         User u1 = new User(); u1.setId(1L); u1.setUsername("alice"); u1.setStreakCount(4);
         User u2 = new User(); u2.setId(2L); u2.setUsername("bob"); u2.setStreakCount(2);
         User u3 = new User(); u3.setId(3L); u3.setUsername("cara"); u3.setStreakCount(5);
-        when(userRepository.findAllById(anyCollection())).thenReturn(List.of(u1, u2, u3));
+        when(userRepository.findAll()).thenReturn(List.of(u1, u2, u3));
 
         // u1: 1 HARD (50) at 12:00
         // u2: 2 MEDIUM (25+25=50) at 10:00 -> loses to u1 on hardSolved
@@ -96,6 +96,27 @@ class LeaderboardServiceTest {
         assertEquals("alice", res.getEntries().get(1).getUsername());
         assertEquals("bob", res.getEntries().get(2).getUsername());
         assertEquals(3, res.getMyEntry().getRank());
+        assertTrue(res.getMyEntry().isMe());
+    }
+
+    @Test
+    void includesZeroPointUsersRankedAfterActiveSolvers() {
+        User u1 = new User(); u1.setId(1L); u1.setUsername("active"); u1.setStreakCount(1);
+        User u2 = new User(); u2.setId(2L); u2.setUsername("newcomer"); u2.setStreakCount(0);
+        when(userRepository.findAll()).thenReturn(List.of(u1, u2));
+        when(problemSolvedRepository.findAll()).thenReturn(List.of(
+                solved(1L, 10L, Difficulty.HARD, 55, true, LocalDateTime.of(2026, 12, 20, 10, 0))
+        ));
+
+        LeaderboardResponseDTO res = leaderboardService.getLeaderboard("all", 2L);
+        assertEquals(2, res.getTotalRankedUsers());
+        assertEquals(2, res.getEntries().size());
+        assertEquals(1, res.getEntries().get(0).getRank());
+        assertEquals("active", res.getEntries().get(0).getUsername());
+        assertEquals(2, res.getEntries().get(1).getRank());
+        assertEquals("newcomer", res.getEntries().get(1).getUsername());
+        assertEquals(0, res.getEntries().get(1).getPoints());
+        assertEquals(2, res.getMyEntry().getRank());
         assertTrue(res.getMyEntry().isMe());
     }
 

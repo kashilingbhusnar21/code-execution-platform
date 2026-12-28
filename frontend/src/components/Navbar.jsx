@@ -184,10 +184,10 @@ export default function Navbar() {
               className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-all ${
                 link.active
                   ? 'bg-sky-500/20 text-white ring-1 ring-sky-400/40 shadow-sm shadow-sky-500/15'
-                  : 'text-slate-400 hover:bg-slate-800/70 hover:text-slate-100'
+                  : 'text-slate-100/90 hover:bg-slate-800/80 hover:text-white'
               }`}
             >
-              <span className={link.active ? 'text-sky-300' : 'text-slate-400'}>{link.icon}</span>
+              <span className={link.active ? 'text-sky-300' : 'text-slate-200'}>{link.icon}</span>
               <span>{link.name}</span>
             </Link>
           ))}
@@ -302,10 +302,10 @@ export default function Navbar() {
                 className={`flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-all ${
                   link.active
                     ? 'border border-sky-500/40 bg-sky-500/15 text-white'
-                    : 'text-slate-300 hover:bg-slate-900 hover:text-white'
+                    : 'text-slate-100/90 hover:bg-slate-900 hover:text-white'
                 }`}
               >
-                <span className={link.active ? 'text-sky-300' : 'text-slate-400'}>{link.icon}</span>
+                <span className={link.active ? 'text-sky-300' : 'text-slate-200'}>{link.icon}</span>
                 <span>{link.name}</span>
               </Link>
             ))}
