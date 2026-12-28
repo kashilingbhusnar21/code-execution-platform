@@ -345,6 +345,21 @@ export default function HomePage() {
               </div>
             </div>
 
+            {/* Feedback Card (between Profile & Recommended Problem) */}
+            <div className="rounded-2xl border border-slate-800/80 bg-slate-900/60 p-4 backdrop-blur-xl">
+              <p className="text-sm font-semibold text-white">Found a bug or have a suggestion?</p>
+              <p className="mt-1 text-xs text-slate-400 leading-relaxed">
+                Share bugs, ideas, or quick reviews directly with the CodeArena builder.
+              </p>
+              <button
+                type="button"
+                onClick={() => setFeedbackOpen(true)}
+                className="mt-3 w-full rounded-xl border border-cyan-500/40 bg-cyan-500/15 py-2 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/25 hover:text-white transition-all"
+              >
+                Send Feedback
+              </button>
+            </div>
+
             {/* Jump Back In Card */}
             {continueProblem && (
               <div className="rounded-2xl border border-sky-500/30 bg-sky-500/[0.05] p-5 backdrop-blur-xl shadow-lg shadow-sky-500/5">
@@ -541,23 +556,6 @@ export default function HomePage() {
               </p>
             </div>
           </div>
-        </section>
-
-        {/* Feedback Strip */}
-        <section className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-slate-800/80 bg-slate-900/60 px-5 py-4 backdrop-blur-xl">
-          <div>
-            <p className="text-sm font-semibold text-white">Found a bug or have a suggestion?</p>
-            <p className="text-xs text-slate-400">
-              Share bugs, feature ideas, or quick reviews directly with the CodeArena builder.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => setFeedbackOpen(true)}
-            className="self-start sm:self-auto shrink-0 rounded-xl border border-cyan-500/40 bg-cyan-500/15 px-4 py-2 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/25 hover:text-white transition-all"
-          >
-            Send Feedback
-          </button>
         </section>
       </main>
       <FeedbackModal isOpen={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
