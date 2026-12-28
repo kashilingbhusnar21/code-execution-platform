@@ -345,41 +345,26 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Feedback Card (between Profile & Recommended Problem) */}
-            <div className="rounded-2xl border border-slate-800/80 bg-slate-900/60 p-4 backdrop-blur-xl">
-              <p className="text-sm font-semibold text-white">Found a bug or have a suggestion?</p>
-              <p className="mt-1 text-xs text-slate-400 leading-relaxed">
-                Share bugs, ideas, or quick reviews directly with the CodeArena builder.
-              </p>
-              <button
-                type="button"
-                onClick={() => setFeedbackOpen(true)}
-                className="mt-3 w-full rounded-xl border border-cyan-500/40 bg-cyan-500/15 py-2 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/25 hover:text-white transition-all"
-              >
-                Send Feedback
-              </button>
-            </div>
-
             {/* Jump Back In Card */}
             {continueProblem && (
-              <div className="rounded-2xl border border-sky-500/30 bg-sky-500/[0.05] p-5 backdrop-blur-xl shadow-lg shadow-sky-500/5">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-sky-400">
+              <div className="rounded-2xl border border-sky-500/30 bg-sky-500/[0.05] p-3.5 backdrop-blur-xl shadow-lg shadow-sky-500/5">
+                <div className="flex items-center justify-between mb-1">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-sky-400">
                     {continueProblem.lastAttempt ? 'Continue Solving' : 'Recommended Problem'}
                   </span>
-                  <span className="text-xs font-semibold text-emerald-300">
+                  <span className="text-[11px] font-semibold text-emerald-300">
                     {continueProblem.problem.difficulty}
                   </span>
                 </div>
-                <h3 className="text-base font-bold text-white mb-1">
+                <h3 className="text-sm font-bold text-white mb-0.5 truncate">
                   {continueProblem.problem.id}. {continueProblem.problem.title}
                 </h3>
-                <p className="text-xs text-slate-300 line-clamp-2 mb-4">
+                <p className="text-xs text-slate-300 line-clamp-1 mb-2.5">
                   {continueProblem.problem.description}
                 </p>
                 <Link
                   to={`/editor?problemId=${continueProblem.problem.id}`}
-                  className="w-full flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-500 to-cyan-400 py-2.5 px-4 text-xs font-bold text-slate-950 shadow-md shadow-cyan-500/20 hover:brightness-110 transition-all"
+                  className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-sky-500 to-cyan-400 py-1.5 px-3 text-xs font-bold text-slate-950 shadow-md shadow-cyan-500/20 hover:brightness-110 transition-all"
                 >
                   <span>Resume in Code Editor</span>
                   <svg className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
@@ -388,6 +373,21 @@ export default function HomePage() {
                 </Link>
               </div>
             )}
+
+            {/* Feedback Card */}
+            <div className="rounded-2xl border border-slate-800/80 bg-slate-900/60 p-3.5 backdrop-blur-xl">
+              <p className="text-xs font-semibold text-white">Found a bug or have a suggestion?</p>
+              <p className="mt-0.5 text-[11px] text-slate-400">
+                Share bugs, ideas, or quick reviews.
+              </p>
+              <button
+                type="button"
+                onClick={() => setFeedbackOpen(true)}
+                className="mt-2.5 w-full rounded-xl border border-cyan-500/40 bg-cyan-500/15 py-1.5 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/25 hover:text-white transition-all"
+              >
+                Send Feedback
+              </button>
+            </div>
           </div>
 
           {/* Right Column: Progress Card with Circular Donut Chart */}
