@@ -3,8 +3,20 @@ name: CodeArena CI/CD
 on:
   push:
     branches: [ "main" ]
+    paths:
+      - "code-api/**"
+      - "code-worker/**"
+      - "docker-compose*.yml"
+      - "nginx/**"
+      - ".github/workflows/ci-cd.yml"
   pull_request:
     branches: [ "main" ]
+    paths:
+      - "code-api/**"
+      - "code-worker/**"
+      - "docker-compose*.yml"
+      - "nginx/**"
+      - ".github/workflows/ci-cd.yml"
 
 permissions:
   contents: read
@@ -107,6 +119,8 @@ jobs:
         with:
           context: ./code-api
           push: true
+          cache-from: type=gha,scope=code-api
+          cache-to: type=gha,mode=max,scope=code-api
           tags: |
             ${{ secrets.DOCKERHUB_USERNAME }}/codearena-api:${{ github.sha }}
             ${{ secrets.DOCKERHUB_USERNAME }}/codearena-api:latest
@@ -116,6 +130,8 @@ jobs:
         with:
           context: ./code-worker
           push: true
+          cache-from: type=gha,scope=code-worker
+          cache-to: type=gha,mode=max,scope=code-worker
           tags: |
             ${{ secrets.DOCKERHUB_USERNAME }}/codearena-worker:${{ github.sha }}
             ${{ secrets.DOCKERHUB_USERNAME }}/codearena-worker:latest
