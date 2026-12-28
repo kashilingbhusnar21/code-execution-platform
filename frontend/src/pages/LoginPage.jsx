@@ -286,11 +286,11 @@ const LoginPage = ({ onAuthSuccess }) => {
       : 'Reset your password securely.';
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#0b1120] text-slate-100">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(251,146,60,0.10),transparent_26%),radial-gradient(circle_at_top_right,rgba(245,158,11,0.10),transparent_24%),linear-gradient(to_bottom,rgba(15,23,42,0.94),rgba(2,6,23,1))]" />
+    <div className="relative min-h-screen overflow-hidden bg-[#111c33] text-slate-100">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.14),transparent_32%),radial-gradient(circle_at_top_right,rgba(251,146,60,0.12),transparent_30%),linear-gradient(to_bottom,rgba(22,35,61,0.96),rgba(15,23,42,0.98))]" />
 
       <div className="relative flex min-h-screen items-center justify-center px-4 py-8">
-        <div className="w-full max-w-md rounded-[28px] border border-slate-800 bg-[#1b1b2b]/90 p-6 shadow-2xl shadow-black/30 backdrop-blur-xl sm:p-8">
+        <div className="w-full max-w-md rounded-[28px] border border-slate-600/60 bg-[#1e293b]/95 p-6 shadow-2xl shadow-black/25 backdrop-blur-xl sm:p-8">
           <div className="mb-6">
             <div className="flex items-center justify-center gap-3">
               <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-orange-500/25 bg-orange-500/10 text-orange-400 shadow-lg shadow-orange-500/10">
@@ -313,7 +313,7 @@ const LoginPage = ({ onAuthSuccess }) => {
 
             {mode !== 'forgot' && (
               <div
-                className="mt-5 grid grid-cols-2 gap-1.5 rounded-2xl border border-slate-800 bg-[#11131f] p-1"
+                className="mt-5 grid grid-cols-2 gap-1.5 rounded-2xl border border-slate-700/80 bg-[#0f172a]/90 p-1"
                 role="tablist"
                 aria-label="Authentication mode"
               >
@@ -391,7 +391,7 @@ const LoginPage = ({ onAuthSuccess }) => {
                   autoComplete="off"
                   spellCheck={false}
                   required
-                  className="w-full rounded-xl border border-slate-700 bg-[#11131f] px-4 py-3 text-slate-100 outline-none transition-all placeholder:text-slate-500 focus:border-orange-500 focus:ring-1 focus:ring-orange-500/30"
+                  className="w-full rounded-xl border border-slate-600/80 bg-[#0f172a]/90 px-4 py-3 text-slate-100 outline-none transition-all placeholder:text-slate-400 focus:border-orange-500 focus:ring-1 focus:ring-orange-500/30"
                 />
               </div>
 
@@ -416,7 +416,7 @@ const LoginPage = ({ onAuthSuccess }) => {
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter your password"
                     required
-                    className="w-full rounded-xl border border-slate-700 bg-[#11131f] px-4 py-3 pr-14 text-slate-100 outline-none transition-all placeholder:text-slate-500 focus:border-orange-500 focus:ring-1 focus:ring-orange-500/30"
+                    className="w-full rounded-xl border border-slate-600/80 bg-[#0f172a]/90 px-4 py-3 pr-14 text-slate-100 outline-none transition-all placeholder:text-slate-400 focus:border-orange-500 focus:ring-1 focus:ring-orange-500/30"
                   />
                   <EyeToggle shown={showPassword} onClick={() => setShowPassword((s) => !s)} />
                 </div>
@@ -465,7 +465,7 @@ const LoginPage = ({ onAuthSuccess }) => {
                   minLength={2}
                   maxLength={40}
                   required
-                  className="w-full rounded-xl border border-slate-700 bg-[#11131f] px-4 py-3 text-slate-100 outline-none transition-all placeholder:text-slate-500 focus:border-orange-500 focus:ring-1 focus:ring-orange-500/30"
+                  className="w-full rounded-xl border border-slate-600/80 bg-[#0f172a]/90 px-4 py-3 text-slate-100 outline-none transition-all placeholder:text-slate-400 focus:border-orange-500 focus:ring-1 focus:ring-orange-500/30"
                 />
               </div>
 
@@ -482,13 +482,13 @@ const LoginPage = ({ onAuthSuccess }) => {
                   autoComplete="off"
                   spellCheck={false}
                   required
-                  className="w-full rounded-xl border border-slate-700 bg-[#11131f] px-4 py-3 text-slate-100 outline-none transition-all placeholder:text-slate-500 focus:border-orange-500 focus:ring-1 focus:ring-orange-500/30"
+                  className="w-full rounded-xl border border-slate-600/80 bg-[#0f172a]/90 px-4 py-3 text-slate-100 outline-none transition-all placeholder:text-slate-400 focus:border-orange-500 focus:ring-1 focus:ring-orange-500/30"
                 />
               </div>
 
               <div>
                 <label htmlFor="reg-password" className="mb-2 block text-sm font-semibold text-slate-200">
-                  Password
+                  Create Password
                 </label>
                 <div className="relative">
                   <input
@@ -496,27 +496,30 @@ const LoginPage = ({ onAuthSuccess }) => {
                     type={showPassword ? 'text' : 'password'}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Enter your password"
+                    placeholder="Create a new password"
                     required
-                    className="w-full rounded-xl border border-slate-700 bg-[#11131f] px-4 py-3 pr-14 text-slate-100 outline-none transition-all placeholder:text-slate-500 focus:border-orange-500 focus:ring-1 focus:ring-orange-500/30"
+                    className="w-full rounded-xl border border-slate-600/80 bg-[#0f172a]/90 px-4 py-3 pr-14 text-slate-100 outline-none transition-all placeholder:text-slate-400 focus:border-orange-500 focus:ring-1 focus:ring-orange-500/30"
                   />
                   <EyeToggle shown={showPassword} onClick={() => setShowPassword((s) => !s)} />
                 </div>
+                <p className="mt-1.5 text-[11px] text-cyan-300/90">
+                  Use a separate password for CodeArena — not your email password.
+                </p>
                 <PasswordRuleList password={password} />
               </div>
 
               <div>
                 <label htmlFor="confirmPassword" className="mb-2 block text-sm font-semibold text-slate-200">
-                  Re-enter Password
+                  Confirm Password
                 </label>
                 <input
                   id="confirmPassword"
                   type={showPassword ? 'text' : 'password'}
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="Re-enter your password"
+                  placeholder="Confirm your password"
                   required
-                  className="w-full rounded-xl border border-slate-700 bg-[#11131f] px-4 py-3 text-slate-100 outline-none transition-all placeholder:text-slate-500 focus:border-orange-500 focus:ring-1 focus:ring-orange-500/30"
+                  className="w-full rounded-xl border border-slate-600/80 bg-[#0f172a]/90 px-4 py-3 text-slate-100 outline-none transition-all placeholder:text-slate-400 focus:border-orange-500 focus:ring-1 focus:ring-orange-500/30"
                 />
                 {confirmPassword.length > 0 && (
                   <p className={`mt-1.5 text-xs ${password === confirmPassword ? 'text-emerald-300' : 'text-rose-300'}`}>
@@ -568,7 +571,7 @@ const LoginPage = ({ onAuthSuccess }) => {
                   onChange={(e) => setSignupOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
                   placeholder="Enter 6-digit OTP"
                   required
-                  className="w-full rounded-xl border border-slate-700 bg-[#11131f] px-4 py-3 text-center font-mono text-lg tracking-[0.3em] text-slate-100 outline-none placeholder:text-slate-500 placeholder:text-sm placeholder:tracking-normal focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500/30"
+                  className="w-full rounded-xl border border-slate-600/80 bg-[#0f172a]/90 px-4 py-3 text-center font-mono text-lg tracking-[0.3em] text-slate-100 outline-none placeholder:text-slate-400 placeholder:text-sm placeholder:tracking-normal focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500/30"
                 />
                 <p className="mt-2 text-xs text-slate-400">
                   Sent to <span className="font-semibold text-slate-200">{email}</span>. Expires in 10 minutes.
@@ -630,7 +633,7 @@ const LoginPage = ({ onAuthSuccess }) => {
                   autoComplete="off"
                   spellCheck={false}
                   required
-                  className="w-full rounded-xl border border-slate-700 bg-[#11131f] px-4 py-3 text-slate-100 outline-none transition-all placeholder:text-slate-500 focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500/30"
+                  className="w-full rounded-xl border border-slate-600/80 bg-[#0f172a]/90 px-4 py-3 text-slate-100 outline-none transition-all placeholder:text-slate-400 focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500/30"
                 />
               </div>
 
@@ -680,7 +683,7 @@ const LoginPage = ({ onAuthSuccess }) => {
                   onChange={(e) => setResetCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                   placeholder="Enter 6-digit code"
                   required
-                  className="w-full rounded-xl border border-slate-700 bg-[#11131f] px-4 py-3 text-center font-mono text-lg tracking-[0.3em] text-slate-100 outline-none placeholder:text-slate-500 placeholder:text-sm placeholder:tracking-normal focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500/30"
+                  className="w-full rounded-xl border border-slate-600/80 bg-[#0f172a]/90 px-4 py-3 text-center font-mono text-lg tracking-[0.3em] text-slate-100 outline-none placeholder:text-slate-400 placeholder:text-sm placeholder:tracking-normal focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500/30"
                 />
               </div>
 
@@ -696,7 +699,7 @@ const LoginPage = ({ onAuthSuccess }) => {
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter new password"
                     required
-                    className="w-full rounded-xl border border-slate-700 bg-[#11131f] px-4 py-3 pr-14 text-slate-100 outline-none placeholder:text-slate-500 focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500/30"
+                    className="w-full rounded-xl border border-slate-600/80 bg-[#0f172a]/90 px-4 py-3 pr-14 text-slate-100 outline-none placeholder:text-slate-400 focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500/30"
                   />
                   <EyeToggle shown={showPassword} onClick={() => setShowPassword((s) => !s)} />
                 </div>
@@ -714,7 +717,7 @@ const LoginPage = ({ onAuthSuccess }) => {
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Re-enter new password"
                   required
-                  className="w-full rounded-xl border border-slate-700 bg-[#11131f] px-4 py-3 text-slate-100 outline-none placeholder:text-slate-500 focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500/30"
+                  className="w-full rounded-xl border border-slate-600/80 bg-[#0f172a]/90 px-4 py-3 text-slate-100 outline-none placeholder:text-slate-400 focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500/30"
                 />
                 {confirmPassword.length > 0 && (
                   <p className={`mt-1.5 text-xs ${password === confirmPassword ? 'text-emerald-300' : 'text-rose-300'}`}>
@@ -761,7 +764,7 @@ const LoginPage = ({ onAuthSuccess }) => {
 
           <div className="pt-5">
             <div className="h-px bg-slate-700/70" />
-            <p className="mt-4 text-center text-xs leading-5 text-slate-500">
+            <p className="mt-4 text-center text-xs leading-5 text-slate-400">
               By continuing, you agree to our Terms of Service and Privacy Policy
             </p>
           </div>

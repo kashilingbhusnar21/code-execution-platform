@@ -60,11 +60,11 @@ export default function LandingPage() {
   const showLiveLeaderboard = topRanked.length >= 3;
 
   return (
-    <div className="min-h-screen bg-[#0b1120] text-slate-100 relative overflow-x-hidden">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.14),transparent_34%),radial-gradient(circle_at_20%_40%,rgba(16,185,129,0.08),transparent_30%),radial-gradient(circle_at_top_right,rgba(251,146,60,0.10),transparent_32%),linear-gradient(to_bottom,rgba(15,23,42,0.96),rgba(2,6,23,1))]" />
+    <div className="min-h-screen bg-[#0f172a] text-slate-100 relative overflow-x-hidden">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.16),transparent_36%),radial-gradient(circle_at_20%_40%,rgba(16,185,129,0.10),transparent_34%),radial-gradient(circle_at_top_right,rgba(251,146,60,0.12),transparent_34%),linear-gradient(to_bottom,rgba(23,37,66,0.92),rgba(15,23,42,0.98))]" />
 
       {/* 1. Public Top Navbar */}
-      <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 border-b border-slate-700/70 bg-slate-900/90 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <Link to="/" className="flex items-center gap-2.5 shrink-0">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-sky-500/30 bg-sky-500/10 text-sky-400">
@@ -91,7 +91,7 @@ export default function LandingPage() {
           <div className="flex items-center gap-2 shrink-0">
             <Link
               to="/login"
-              className="rounded-xl border border-slate-700 bg-slate-900/70 px-3.5 py-1.5 text-xs font-semibold text-slate-200 hover:border-slate-500 hover:text-white transition-all"
+              className="rounded-xl border border-slate-700 bg-slate-800/65 px-3.5 py-1.5 text-xs font-semibold text-slate-200 hover:border-slate-500 hover:text-white transition-all"
             >
               Sign In
             </Link>
@@ -134,7 +134,7 @@ export default function LandingPage() {
             </Link>
             <Link
               to="/patterns"
-              className="rounded-xl border border-slate-700 bg-slate-900/70 px-6 py-3 text-sm font-semibold text-slate-100 hover:border-cyan-500/40 hover:text-cyan-200 transition-all"
+              className="rounded-xl border border-slate-700 bg-slate-800/65 px-6 py-3 text-sm font-semibold text-slate-100 hover:border-cyan-500/40 hover:text-cyan-200 transition-all"
             >
               Preview the Sheet
             </Link>
@@ -150,7 +150,7 @@ export default function LandingPage() {
             ].map((item) => (
               <div
                 key={item.label}
-                className="rounded-2xl border border-slate-800/80 bg-slate-900/60 px-4 py-3.5 backdrop-blur-xl"
+                className="rounded-2xl border border-slate-700/70 bg-slate-800/60 px-4 py-3.5 backdrop-blur-xl"
               >
                 <p className={`text-2xl font-extrabold ${item.cls}`}>{item.value}</p>
                 <p className="mt-0.5 text-[11px] font-medium text-slate-400">{item.label}</p>
@@ -161,7 +161,7 @@ export default function LandingPage() {
 
         {/* 3. Proof Section — Real Recruiter Overlap */}
         <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12">
-          <div className="rounded-3xl border border-slate-800/80 bg-slate-900/70 p-6 sm:p-8 backdrop-blur-xl shadow-2xl shadow-black/30">
+          <div className="rounded-3xl border border-slate-700/70 bg-slate-800/65 p-6 sm:p-8 backdrop-blur-xl shadow-2xl shadow-black/30">
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
               <div>
                 <span className="text-[11px] font-bold uppercase tracking-widest text-emerald-300">
@@ -191,10 +191,10 @@ export default function LandingPage() {
                   <Link
                     key={c.slug}
                     to={`/companies/${c.slug}`}
-                    className="rounded-lg border border-slate-800 bg-slate-950/70 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-cyan-500/40 hover:text-cyan-300 transition-colors"
+                    className="rounded-lg border border-slate-800 bg-slate-900/75 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-cyan-500/40 hover:text-cyan-300 transition-colors"
                   >
                     {c.name}
-                    <span className="ml-1.5 text-[10px] font-normal text-slate-500">{c.problemCount}</span>
+                    <span className="ml-1.5 text-[10px] font-normal text-slate-400">{c.problemCount}</span>
                   </Link>
                 ))}
               </div>
@@ -202,7 +202,7 @@ export default function LandingPage() {
 
             {/* Most Asked Live Table */}
             {topProblems.length > 0 && (
-              <div className="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-950/70">
+              <div className="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-900/75">
                 <table className="min-w-full divide-y divide-slate-800/80 text-xs">
                   <thead className="bg-slate-900/90 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                     <tr>
@@ -214,7 +214,7 @@ export default function LandingPage() {
                   </thead>
                   <tbody className="divide-y divide-slate-800/60">
                     {topProblems.map((p) => (
-                      <tr key={p.problemId} className="hover:bg-slate-900/60 transition-colors">
+                      <tr key={p.problemId} className="hover:bg-slate-800/60 transition-colors">
                         <td className="px-4 py-3 font-semibold text-white">
                           <Link to={`/problems/${p.problemId}`} className="hover:text-cyan-300">
                             {p.title}
@@ -291,7 +291,7 @@ export default function LandingPage() {
             ].map((card) => (
               <div
                 key={card.title}
-                className="flex flex-col rounded-2xl border border-slate-800/80 bg-slate-900/70 p-6 backdrop-blur-xl hover:border-slate-700 transition-all"
+                className="flex flex-col rounded-2xl border border-slate-700/70 bg-slate-800/65 p-6 backdrop-blur-xl hover:border-slate-700 transition-all"
               >
                 <span className={`self-start rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider mb-3 ${card.accent}`}>
                   {card.badge}
@@ -324,7 +324,7 @@ export default function LandingPage() {
               {featuredMocks.map((m) => (
                 <div
                   key={m.slug}
-                  className="flex flex-col rounded-2xl border border-slate-800/80 bg-slate-900/70 p-5 backdrop-blur-xl"
+                  className="flex flex-col rounded-2xl border border-slate-700/70 bg-slate-800/65 p-5 backdrop-blur-xl"
                 >
                   <p className="text-[10px] font-bold uppercase tracking-wider text-amber-300 mb-1.5">
                     {m.durationMinutes} min · {m.maxScore} pts
@@ -347,7 +347,7 @@ export default function LandingPage() {
 
         {/* 6. Live Leaderboard Teaser / Fair Scoring Card + 7. Judge Strip */}
         <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-7 rounded-2xl border border-slate-800/80 bg-slate-900/70 p-6 backdrop-blur-xl">
+          <div className="lg:col-span-7 rounded-2xl border border-slate-700/70 bg-slate-800/65 p-6 backdrop-blur-xl">
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h2 className="text-lg font-bold text-white">
@@ -367,7 +367,7 @@ export default function LandingPage() {
             {showLiveLeaderboard ? (
               <div className="overflow-x-auto rounded-xl border border-slate-800">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-950/80 text-[10px] uppercase tracking-wider text-slate-400">
+                  <thead className="bg-slate-900/85 text-[10px] uppercase tracking-wider text-slate-400">
                     <tr>
                       <th className="px-3 py-2.5">Rank</th>
                       <th className="px-3 py-2.5">Student</th>
@@ -407,7 +407,7 @@ export default function LandingPage() {
           </div>
 
           {/* 7. Supported Languages / Judge Strip */}
-          <div className="lg:col-span-5 rounded-2xl border border-slate-800/80 bg-slate-900/70 p-6 backdrop-blur-xl flex flex-col justify-between">
+          <div className="lg:col-span-5 rounded-2xl border border-slate-700/70 bg-slate-800/65 p-6 backdrop-blur-xl flex flex-col justify-between">
             <div>
               <h2 className="text-lg font-bold text-white">Real Live Code Judge</h2>
               <p className="mt-1 text-xs text-slate-400 leading-relaxed">
@@ -417,7 +417,7 @@ export default function LandingPage() {
                 {['Java 17', 'Python 3', 'C++17'].map((lang) => (
                   <span
                     key={lang}
-                    className="rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-xs font-bold text-slate-100"
+                    className="rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2 text-xs font-bold text-slate-100"
                   >
                     {lang}
                   </span>
@@ -441,7 +441,7 @@ export default function LandingPage() {
               return (
                 <div
                   key={item.q}
-                  className="rounded-2xl border border-slate-800/80 bg-slate-900/70 overflow-hidden"
+                  className="rounded-2xl border border-slate-700/70 bg-slate-800/65 overflow-hidden"
                 >
                   <button
                     type="button"
@@ -480,7 +480,7 @@ export default function LandingPage() {
               </Link>
               <Link
                 to="/mock-tests"
-                className="rounded-xl border border-slate-700 bg-slate-950/70 px-6 py-3 text-sm font-semibold text-slate-200 hover:border-slate-500"
+                className="rounded-xl border border-slate-700 bg-slate-900/75 px-6 py-3 text-sm font-semibold text-slate-200 hover:border-slate-500"
               >
                 Browse Mock Tests
               </Link>
@@ -489,7 +489,7 @@ export default function LandingPage() {
         </section>
       </main>
 
-      <footer className="relative z-10 border-t border-slate-800/80 bg-slate-950/90">
+      <footer className="relative z-10 border-t border-slate-700/70 bg-slate-900/90">
         <div className="mx-auto flex max-w-7xl flex-col sm:flex-row items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 py-6 text-xs text-slate-400">
           <p>
             <span className="font-bold text-white">CodeArena</span> · Built for campus placements by{' '}

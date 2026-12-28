@@ -133,29 +133,31 @@ const AuthModal = ({ onClose, onAuthSuccess }) => {
               </div>
 
               <div className="form-group">
-                <label htmlFor="modal-password">Password</label>
+                <label htmlFor="modal-password">{isLogin ? 'Password' : 'Create Password'}</label>
                 <input
                   id="modal-password"
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
+                  placeholder={isLogin ? 'Enter your password' : 'Create a new password'}
                   required
                 />
                 {!isLogin && (
-                  <small style={{ color: '#94a3b8' }}>
-                    Min 6 chars, with a letter and a number or special character.
+                  <small style={{ color: '#cbd5e1', display: 'block', marginTop: '4px' }}>
+                    Use a separate password for CodeArena — not your email password. Min 6 chars, with a letter and a number or special character.
                   </small>
                 )}
               </div>
 
               {!isLogin && (
                 <div className="form-group">
-                  <label htmlFor="modal-confirm-password">Re-enter Password</label>
+                  <label htmlFor="modal-confirm-password">Confirm Password</label>
                   <input
                     id="modal-confirm-password"
                     type="password"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
+                    placeholder="Confirm your password"
                     required
                   />
                 </div>
