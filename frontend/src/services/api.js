@@ -7,6 +7,25 @@ const AUTH_BASE_URL = '/auth';
 // Get JWT token from localStorage
 const getToken = () => localStorage.getItem('token');
 
+const clearAuth = () => {
+  localStorage.removeItem('token');
+  localStorage.removeItem('user');
+};
+
+const isTokenExpired = (token) => {
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3) return true;
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, '=');
+    const payload = JSON.parse(atob(padded));
+    if (typeof payload.exp !== 'number') return true;
+    return Date.now() >= payload.exp * 1000 - 5000;
+  } catch {
+    return true;
+  }
+};
+
 // Create axios instance with auth header
 const axiosWithAuth = axios.create();
 
@@ -17,6 +36,19 @@ axiosWithAuth.interceptors.request.use((config) => {
   }
   return config;
 });
+
+axiosWithAuth.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error?.response?.status === 401 && getToken()) {
+      clearAuth();
+      if (window.location.pathname !== '/login') {
+        window.location.replace('/login');
+      }
+    }
+    return Promise.reject(error);
+  }
+);
 
 export const api = {
   // Auth endpoints
@@ -67,8 +99,7 @@ export const api = {
   },
 
   logout: () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
+    clearAuth();
   },
 
   saveAuth: (token, user) => {
@@ -81,7 +112,15 @@ export const api = {
     return user ? JSON.parse(user) : null;
   },
 
-  isAuthenticated: () => !!getToken(),
+  isAuthenticated: () => {
+    const token = getToken();
+    if (!token) return false;
+    if (isTokenExpired(token)) {
+      clearAuth();
+      return false;
+    }
+    return true;
+  },
 
   getUserInfo: async () => {
     const response = await axiosWithAuth.get(`${AUTH_BASE_URL}/me`);
@@ -286,6 +325,34 @@ export const api = {
 
   getMockScorecard: async (attemptId) => {
     const response = await axiosWithAuth.get(`${API_BASE_URL}/mock-tests/attempts/${encodeURIComponent(attemptId)}/scorecard`);
+    return response.data;
+  },
+
+  // Feedback endpoints
+  submitFeedback: async ({ type, message, pagePath }) => {
+    const response = await axiosWithAuth.post(`${API_BASE_URL}/feedback`, {
+      type,
+      message,
+      pagePath,
+    });
+    return response.data;
+  },
+
+  getAdminFeedback: async (type = '') => {
+    const params = type && type !== 'ALL' ? `?type=${encodeURIComponent(type)}` : '';
+    const response = await axiosWithAuth.get(`${API_BASE_URL}/admin/feedback${params}`);
+    return response.data;
+  },
+
+  updateAdminFeedbackStatus: async (id, status) => {
+    const response = await axiosWithAuth.put(`${API_BASE_URL}/admin/feedback/${encodeURIComponent(id)}/status`, {
+      status,
+    });
+    return response.data;
+  },
+
+  deleteAdminFeedback: async (id) => {
+    const response = await axiosWithAuth.delete(`${API_BASE_URL}/admin/feedback/${encodeURIComponent(id)}`);
     return response.data;
   },
 };

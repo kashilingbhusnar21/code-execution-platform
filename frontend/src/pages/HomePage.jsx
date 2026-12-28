@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { api } from '../services/api';
 import Navbar from '../components/Navbar';
 import DsaProgressCard from '../components/DsaProgressCard';
+import FeedbackModal from '../components/FeedbackModal';
 
 const STATUS_META = {
   ACCEPTED: { label: 'Accepted', tone: 'border-emerald-500/30 bg-emerald-500/15 text-emerald-300' },
@@ -34,6 +35,7 @@ export default function HomePage() {
   const [history, setHistory] = useState([]);
   const [myStanding, setMyStanding] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
 
   useEffect(() => {
     fetchDashboardData();
@@ -540,7 +542,25 @@ export default function HomePage() {
             </div>
           </div>
         </section>
+
+        {/* Feedback Strip */}
+        <section className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-slate-800/80 bg-slate-900/60 px-5 py-4 backdrop-blur-xl">
+          <div>
+            <p className="text-sm font-semibold text-white">Found a bug or have a suggestion?</p>
+            <p className="text-xs text-slate-400">
+              Share bugs, feature ideas, or quick reviews directly with the CodeArena builder.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setFeedbackOpen(true)}
+            className="self-start sm:self-auto shrink-0 rounded-xl border border-cyan-500/40 bg-cyan-500/15 px-4 py-2 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/25 hover:text-white transition-all"
+          >
+            Send Feedback
+          </button>
+        </section>
       </main>
+      <FeedbackModal isOpen={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
     </div>
   );
 }

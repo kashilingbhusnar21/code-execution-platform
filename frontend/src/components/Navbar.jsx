@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
+import FeedbackModal from './FeedbackModal';
 
 export default function Navbar() {
   const location = useLocation();
@@ -9,6 +10,7 @@ export default function Navbar() {
   const [user, setUser] = useState(() => api.getUser());
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const dropdownRef = useRef(null);
 
   useEffect(() => {
@@ -227,6 +229,20 @@ export default function Navbar() {
                     <p className="text-xs font-semibold leading-normal text-white truncate">{displayName}</p>
                     <p className="text-[11px] leading-normal text-slate-400 break-all">{user?.email}</p>
                   </div>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      setFeedbackOpen(true);
+                    }}
+                    className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-cyan-300 transition-colors hover:bg-cyan-500/10 hover:text-cyan-200"
+                  >
+                    <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                    <span>Send Feedback</span>
+                  </button>
                   {user?.role === 'ADMIN' && (
                     <Link
                       to="/admin"
@@ -306,6 +322,18 @@ export default function Navbar() {
                 <span>{link.name}</span>
               </Link>
             ))}
+            {isAuth && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  setFeedbackOpen(true);
+                }}
+                className="flex w-full items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-cyan-300 hover:bg-cyan-500/10"
+              >
+                <span>Send Feedback</span>
+              </button>
+            )}
             {isAuth && user?.role === 'ADMIN' && (
               <Link
                 to="/admin"
@@ -347,6 +375,7 @@ export default function Navbar() {
           </div>
         </div>
       )}
+      <FeedbackModal isOpen={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
     </header>
   );
 }

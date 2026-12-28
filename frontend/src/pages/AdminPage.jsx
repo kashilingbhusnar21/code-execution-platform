@@ -24,11 +24,13 @@ const formatDateTime = (value) => {
 };
 
 const AdminPage = () => {
-  const [tab, setTab] = useState('OVERVIEW'); // 'OVERVIEW' | 'USERS' | 'SUBMISSIONS' | 'HEALTH'
+  const [tab, setTab] = useState('OVERVIEW'); // 'OVERVIEW' | 'USERS' | 'SUBMISSIONS' | 'HEALTH' | 'FEEDBACK'
   const [overview, setOverview] = useState(null);
   const [users, setUsers] = useState([]);
   const [submissions, setSubmissions] = useState([]);
   const [problemHealth, setProblemHealth] = useState([]);
+  const [feedbackItems, setFeedbackItems] = useState([]);
+  const [feedbackTypeFilter, setFeedbackTypeFilter] = useState('ALL');
   const [userSearch, setUserSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [langFilter, setLangFilter] = useState('');
@@ -50,6 +52,8 @@ const AdminPage = () => {
         setSubmissions(await api.getAdminSubmissions({ status: statusFilter, language: langFilter, limit: 100 }));
       } else if (currentTab === 'HEALTH') {
         setProblemHealth(await api.getAdminProblemHealth());
+      } else if (currentTab === 'FEEDBACK') {
+        setFeedbackItems(await api.getAdminFeedback(feedbackTypeFilter));
       }
     } catch (err) {
       const code = err?.response?.status;
@@ -81,9 +85,34 @@ const AdminPage = () => {
     }
   };
 
+  const handleToggleFeedbackStatus = async (item) => {
+    const nextStatus = item.status === 'REVIEWED' ? 'NEW' : 'REVIEWED';
+    setError('');
+    setActionMsg('');
+    try {
+      const updated = await api.updateAdminFeedbackStatus(item.id, nextStatus);
+      setFeedbackItems((prev) => prev.map((f) => (f.id === item.id ? updated : f)));
+      setActionMsg(`Marked feedback #${item.id} as ${updated.status}.`);
+    } catch (err) {
+      setError(err?.response?.data?.message || 'Could not update feedback status.');
+    }
+  };
+
+  const handleDeleteFeedback = async (id) => {
+    setError('');
+    setActionMsg('');
+    try {
+      await api.deleteAdminFeedback(id);
+      setFeedbackItems((prev) => prev.filter((f) => f.id !== id));
+      setActionMsg(`Deleted feedback #${id}.`);
+    } catch (err) {
+      setError(err?.response?.data?.message || 'Could not delete feedback.');
+    }
+  };
+
   useEffect(() => {
     loadData(tab);
-  }, [tab, statusFilter, langFilter]);
+  }, [tab, statusFilter, langFilter, feedbackTypeFilter]);
 
   return (
     <div className="min-h-screen bg-[#0b1120] text-slate-100 relative overflow-hidden">
@@ -119,6 +148,7 @@ const AdminPage = () => {
             { key: 'USERS', label: 'Users' },
             { key: 'SUBMISSIONS', label: 'Submissions' },
             { key: 'HEALTH', label: 'Problem Health' },
+            { key: 'FEEDBACK', label: 'Feedback' },
           ].map((item) => (
             <button
               key={item.key}
@@ -366,7 +396,7 @@ const AdminPage = () => {
               {submissions.length === 0 && <p className="p-8 text-center text-sm text-slate-400">No submissions match your filters.</p>}
             </div>
           </div>
-        ) : (
+        ) : tab === 'HEALTH' ? (
           <div className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/70">
             <div className="overflow-x-auto">
               <table className="min-w-full divide-y divide-slate-800">
@@ -399,7 +429,95 @@ const AdminPage = () => {
               </table>
             </div>
           </div>
-        )}
+        ) : tab === 'FEEDBACK' ? (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap gap-2">
+                {['ALL', 'BUG', 'SUGGESTION', 'REVIEW'].map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => setFeedbackTypeFilter(t)}
+                    className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all ${
+                      feedbackTypeFilter === t
+                        ? 'border-cyan-400/60 bg-cyan-500/20 text-cyan-200'
+                        : 'border-slate-700 bg-slate-900/70 text-slate-300 hover:border-slate-500 hover:text-white'
+                    }`}
+                  >
+                    {t === 'ALL' ? 'All' : t.charAt(0) + t.slice(1).toLowerCase()}
+                  </button>
+                ))}
+              </div>
+              <span className="text-xs text-slate-400">{feedbackItems.length} entries</span>
+            </div>
+
+            {feedbackItems.length === 0 ? (
+              <div className="rounded-2xl border border-slate-800/80 bg-slate-900/70 p-10 text-center text-sm text-slate-400">
+                No feedback entries yet for this filter.
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {feedbackItems.map((item) => {
+                  const typeBadge =
+                    item.type === 'BUG'
+                      ? 'border-rose-500/40 bg-rose-500/15 text-rose-300'
+                      : item.type === 'SUGGESTION'
+                      ? 'border-sky-500/40 bg-sky-500/15 text-sky-300'
+                      : 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300';
+                  const statusBadge =
+                    item.status === 'REVIEWED'
+                      ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
+                      : 'border-amber-500/30 bg-amber-500/10 text-amber-300';
+                  return (
+                    <div
+                      key={item.id}
+                      className="rounded-2xl border border-slate-800/80 bg-slate-900/70 p-5 backdrop-blur-xl"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div className="flex flex-wrap items-center gap-2 text-xs">
+                          <span className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase ${typeBadge}`}>
+                            {item.type}
+                          </span>
+                          <span className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase ${statusBadge}`}>
+                            {item.status}
+                          </span>
+                          <span className="font-semibold text-white">{item.username}</span>
+                          {item.pagePath && (
+                            <span className="rounded bg-slate-800 px-2 py-0.5 font-mono text-[11px] text-slate-300">
+                              {item.pagePath}
+                            </span>
+                          )}
+                        </div>
+                        <span className="text-[11px] text-slate-400">{formatDateTime(item.createdAt)}</span>
+                      </div>
+
+                      <p className="text-sm text-slate-200 whitespace-pre-wrap leading-relaxed mb-4">
+                        {item.message}
+                      </p>
+
+                      <div className="flex flex-wrap justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleToggleFeedbackStatus(item)}
+                          className="rounded-xl border border-cyan-500/30 bg-cyan-500/10 px-3 py-1.5 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/20 transition-colors"
+                        >
+                          {item.status === 'REVIEWED' ? 'Mark as New' : 'Mark Reviewed'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteFeedback(item.id)}
+                          className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-1.5 text-xs font-semibold text-rose-300 hover:bg-rose-500/20 transition-colors"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        ) : null}
       </main>
 
       {userToDelete && (
