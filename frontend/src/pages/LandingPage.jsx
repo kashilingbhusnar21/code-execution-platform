@@ -136,7 +136,7 @@ export default function LandingPage() {
               to="/patterns"
               className="rounded-xl border border-slate-700 bg-slate-800/65 px-6 py-3 text-sm font-semibold text-slate-100 hover:border-cyan-500/40 hover:text-cyan-200 transition-all"
             >
-              Preview the Sheet
+              Explore the Sheet
             </Link>
           </div>
 
@@ -197,6 +197,9 @@ export default function LandingPage() {
                     <span className="ml-1.5 text-[10px] font-normal text-slate-400">{c.problemCount}</span>
                   </Link>
                 ))}
+                <span className="inline-flex items-center rounded-lg border border-dashed border-slate-600 bg-slate-900/50 px-3 py-1.5 text-xs font-medium text-cyan-300/90">
+                  + More companies coming soon
+                </span>
               </div>
             )}
 
@@ -342,6 +345,9 @@ export default function LandingPage() {
                 </div>
               ))}
             </div>
+            <p className="mt-4 text-center text-xs text-slate-400">
+              <span className="font-semibold text-amber-300">+ More mock tests coming soon</span> — new company-style sets are added regularly based on student requests.
+            </p>
           </section>
         )}
 
@@ -428,6 +434,41 @@ export default function LandingPage() {
               <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1">Hidden Test Cases</span>
               <span className="rounded-full border border-sky-500/30 bg-sky-500/10 px-2.5 py-1 text-sky-300">Partial Credit</span>
               <span className="rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-amber-300">Instant Verdicts</span>
+            </div>
+          </div>
+        </section>
+
+        {/* Coming Soon */}
+        <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10">
+          <div className="mb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <div>
+              <span className="text-[11px] font-bold uppercase tracking-widest text-cyan-300">
+                What&apos;s Coming Next
+              </span>
+              <h2 className="mt-1 text-2xl font-bold text-white">Expanding Inside the Same Platform</h2>
+            </div>
+            <p className="text-xs text-slate-400">
+              Built step by step based on what students ask for most.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="rounded-2xl border border-dashed border-slate-600/80 bg-slate-800/45 p-5 backdrop-blur-xl">
+              <span className="inline-flex rounded-full border border-sky-500/30 bg-sky-500/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky-300">
+                Coming Soon
+              </span>
+              <h3 className="mt-3 text-base font-bold text-white">SQL Practice Arena</h3>
+              <p className="mt-1.5 text-xs sm:text-sm text-slate-400 leading-relaxed">
+                Practice real interview queries — joins, subqueries, aggregations, and window functions — checked live against sample tables.
+              </p>
+            </div>
+            <div className="rounded-2xl border border-dashed border-slate-600/80 bg-slate-800/45 p-5 backdrop-blur-xl">
+              <span className="inline-flex rounded-full border border-violet-500/30 bg-violet-500/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-violet-300">
+                Coming Soon
+              </span>
+              <h3 className="mt-3 text-base font-bold text-white">AI Mock Interview</h3>
+              <p className="mt-1.5 text-xs sm:text-sm text-slate-400 leading-relaxed">
+                Guided technical and HR practice rounds with follow-up questions and structured feedback before your real placement interview.
+              </p>
             </div>
           </div>
         </section>
