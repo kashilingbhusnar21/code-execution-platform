@@ -174,6 +174,16 @@ const CompaniesPage = () => {
             })}
           </div>
         )}
+
+        <div className="mt-6 rounded-2xl border border-dashed border-slate-700/80 bg-slate-900/50 px-5 py-4 text-center">
+          <span className="inline-flex rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-cyan-300">
+            Coming Soon
+          </span>
+          <p className="mt-2 text-sm font-semibold text-white">More companies coming soon</p>
+          <p className="mt-0.5 text-xs text-slate-400">
+            Additional recruiter tracks and campus-drive question lists are being added regularly.
+          </p>
+        </div>
       </main>
     </div>
   );

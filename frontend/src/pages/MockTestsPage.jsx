@@ -68,7 +68,7 @@ export default function MockTestsPage() {
 
   const handleStart = async (test) => {
     if (!isAuth) {
-      navigate('/login');
+      navigate('/login?mode=register', { state: { from: { pathname: '/mock-tests' } } });
       return;
     }
     try {
@@ -285,6 +285,16 @@ export default function MockTestsPage() {
             })}
           </div>
         )}
+
+        <div className="mt-6 rounded-2xl border border-dashed border-slate-700/80 bg-slate-900/50 px-5 py-4 text-center">
+          <span className="inline-flex rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-300">
+            Coming Soon
+          </span>
+          <p className="mt-2 text-sm font-semibold text-white">More mock tests coming soon</p>
+          <p className="mt-0.5 text-xs text-slate-400">
+            New company-style timed assessments with fresh MCQs and coding rounds are added regularly.
+          </p>
+        </div>
       </main>
 
       {/* Leaderboard Modal */}

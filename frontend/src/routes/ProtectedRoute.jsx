@@ -7,7 +7,7 @@ const ProtectedRoute = ({ children }) => {
   const isAuthenticated = api.isAuthenticated();
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" replace state={{ from: location }} />;
+    return <Navigate to="/login?mode=register" replace state={{ from: location }} />;
   }
 
   return children;

@@ -403,104 +403,142 @@ export default function HomePage() {
                 <span className="text-[10px] text-slate-400">In problem library</span>
               </div>
             </div>
+
+            {/* Recent Submissions right below Quick Metrics */}
+            <section className="rounded-2xl border border-slate-800/80 bg-slate-900/70 p-5 backdrop-blur-xl shadow-2xl shadow-black/30">
+              <div className="flex items-center justify-between gap-3 mb-4">
+                <div>
+                  <h2 className="text-base font-bold text-white">Recent Submissions</h2>
+                  <p className="text-xs text-slate-400">Latest problem runs and grading results</p>
+                </div>
+                <Link
+                  to="/problems"
+                  className="shrink-0 text-xs font-semibold text-cyan-400 hover:text-cyan-300 transition-colors"
+                >
+                  Browse all →
+                </Link>
+              </div>
+
+              {loading ? (
+                <div className="py-6 text-center text-xs text-slate-400">Loading submissions...</div>
+              ) : history.length === 0 ? (
+                <div className="py-6 text-center">
+                  <div className="mx-auto flex h-9 w-9 items-center justify-center rounded-xl border border-slate-800 bg-slate-950/80 text-slate-400 mb-2">
+                    <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <polyline points="16 18 22 12 16 6" />
+                      <polyline points="8 6 2 12 8 18" />
+                    </svg>
+                  </div>
+                  <p className="text-sm font-semibold text-white">No submissions yet</p>
+                  <p className="text-xs text-slate-400 mt-1">Pick a problem and submit code to see results here.</p>
+                  <Link
+                    to="/problems"
+                    className="mt-2.5 inline-flex items-center gap-1 text-xs font-semibold text-cyan-400 hover:underline"
+                  >
+                    Go to DSA Library →
+                  </Link>
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="min-w-full divide-y divide-slate-800/60">
+                    <thead>
+                      <tr className="text-left text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                        <th className="pb-2.5 pr-3">Problem</th>
+                        <th className="pb-2.5 px-2.5">Status</th>
+                        <th className="pb-2.5 px-2.5">Lang</th>
+                        <th className="pb-2.5 px-2.5 hidden sm:table-cell">Runtime</th>
+                        <th className="pb-2.5 px-2.5 hidden md:table-cell">Time</th>
+                        <th className="pb-2.5 pl-2.5 text-right">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-800/40 text-xs">
+                      {history.slice(0, 5).map((item) => {
+                        const prob = item.problemId ? problemsMap.get(item.problemId) : null;
+                        const problemTitle = prob ? `${prob.id}. ${prob.title}` : `Problem #${item.problemId || 'General'}`;
+                        return (
+                          <tr key={item.id} className="hover:bg-slate-800/40 transition-colors">
+                            <td className="py-2.5 pr-3 max-w-[180px] truncate">
+                              {item.problemId ? (
+                                <Link
+                                  to={`/problems/${item.problemId}`}
+                                  className="font-medium text-slate-200 hover:text-cyan-300 transition-colors"
+                                  title={problemTitle}
+                                >
+                                  {problemTitle}
+                                </Link>
+                              ) : (
+                                <span className="text-slate-400">Freeform Code Run</span>
+                              )}
+                            </td>
+                            <td className="py-2.5 px-2.5 whitespace-nowrap">
+                              {getStatusBadge(item.status)}
+                            </td>
+                            <td className="py-2.5 px-2.5 whitespace-nowrap font-mono text-slate-300 capitalize">
+                              {item.language || 'Java'}
+                            </td>
+                            <td className="py-2.5 px-2.5 whitespace-nowrap font-mono text-slate-400 hidden sm:table-cell">
+                              {item.executionTime != null ? `${item.executionTime} ms` : '—'}
+                            </td>
+                            <td className="py-2.5 px-2.5 whitespace-nowrap text-slate-400 hidden md:table-cell">
+                              {formatDate(item.createdAt)}
+                            </td>
+                            <td className="py-2.5 pl-2.5 whitespace-nowrap text-right">
+                              <Link
+                                to={item.problemId ? `/editor?problemId=${item.problemId}` : '/editor'}
+                                className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800/80 px-2 py-1 text-[11px] font-medium text-cyan-300 hover:border-cyan-400 hover:bg-slate-700 transition-all"
+                              >
+                                <span>Open</span>
+                                <svg className="h-3 w-3" viewBox="0 0 20 20" fill="currentColor">
+                                  <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
+                                </svg>
+                              </Link>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
           </div>
         </div>
 
-        {/* Bottom Section: Recent Submissions Activity */}
-        <section className="rounded-2xl border border-slate-800/80 bg-slate-900/70 p-6 backdrop-blur-xl shadow-2xl shadow-black/30">
-          <div className="flex items-center justify-between mb-5">
+        {/* Coming Soon Preview */}
+        <section className="rounded-2xl border border-dashed border-slate-700/80 bg-slate-900/50 p-5 backdrop-blur-xl">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
             <div>
-              <h2 className="text-base font-bold text-white">Recent Submissions</h2>
-              <p className="text-xs text-slate-400">Your most recent problem submissions and grading results</p>
+              <h2 className="text-sm font-bold text-white">Coming Soon Inside CodeArena</h2>
+              <p className="text-xs text-slate-400">New practice modules launching inside this same workspace</p>
             </div>
-            <Link
-              to="/problems"
-              className="text-xs font-semibold text-cyan-400 hover:text-cyan-300 transition-colors"
-            >
-              Browse all problems →
-            </Link>
+            <span className="self-start sm:self-auto rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-cyan-300">
+              In Progress
+            </span>
           </div>
-
-          {loading ? (
-            <div className="py-8 text-center text-xs text-slate-400">Loading submissions...</div>
-          ) : history.length === 0 ? (
-            <div className="py-8 text-center">
-              <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl border border-slate-800 bg-slate-950/80 text-slate-400 mb-2">
-                <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <polyline points="16 18 22 12 16 6" />
-                  <polyline points="8 6 2 12 8 18" />
-                </svg>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-4">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-sm font-bold text-white">SQL Practice Arena</h3>
+                <span className="rounded-full border border-sky-500/30 bg-sky-500/10 px-2 py-0.5 text-[10px] font-semibold text-sky-300">
+                  Coming Soon
+                </span>
               </div>
-              <p className="text-sm font-semibold text-white">No submissions yet</p>
-              <p className="text-xs text-slate-400 mt-1">Pick your first problem from the library and submit code!</p>
-              <Link
-                to="/problems"
-                className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-cyan-400 hover:underline"
-              >
-                Go to DSA Library →
-              </Link>
+              <p className="mt-1.5 text-xs text-slate-400 leading-relaxed">
+                Write and test real SQL queries — joins, subqueries, and window functions — against sample tables.
+              </p>
             </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-slate-800/60">
-                <thead>
-                  <tr className="text-left text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                    <th className="pb-3 pr-4">Problem</th>
-                    <th className="pb-3 px-4">Status</th>
-                    <th className="pb-3 px-4">Language</th>
-                    <th className="pb-3 px-4">Runtime</th>
-                    <th className="pb-3 px-4">Time</th>
-                    <th className="pb-3 pl-4 text-right">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-800/40 text-xs">
-                  {history.slice(0, 8).map((item) => {
-                    const prob = item.problemId ? problemsMap.get(item.problemId) : null;
-                    const problemTitle = prob ? `${prob.id}. ${prob.title}` : `Problem #${item.problemId || 'General'}`;
-                    return (
-                      <tr key={item.id} className="hover:bg-slate-800/40 transition-colors">
-                        <td className="py-3 pr-4 whitespace-nowrap">
-                          {item.problemId ? (
-                            <Link
-                              to={`/problems/${item.problemId}`}
-                              className="font-medium text-slate-200 hover:text-cyan-300 transition-colors"
-                            >
-                              {problemTitle}
-                            </Link>
-                          ) : (
-                            <span className="text-slate-400">Freeform Code Run</span>
-                          )}
-                        </td>
-                        <td className="py-3 px-4 whitespace-nowrap">
-                          {getStatusBadge(item.status)}
-                        </td>
-                        <td className="py-3 px-4 whitespace-nowrap font-mono text-slate-300 capitalize">
-                          {item.language || 'Java'}
-                        </td>
-                        <td className="py-3 px-4 whitespace-nowrap font-mono text-slate-400">
-                          {item.executionTime != null ? `${item.executionTime} ms` : '—'}
-                        </td>
-                        <td className="py-3 px-4 whitespace-nowrap text-slate-400">
-                          {formatDate(item.createdAt)}
-                        </td>
-                        <td className="py-3 pl-4 whitespace-nowrap text-right">
-                          <Link
-                            to={item.problemId ? `/editor?problemId=${item.problemId}` : '/editor'}
-                            className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-xs font-medium text-cyan-300 hover:border-cyan-400 hover:bg-slate-700 transition-all"
-                          >
-                            <span>Open</span>
-                            <svg className="h-3 w-3" viewBox="0 0 20 20" fill="currentColor">
-                              <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
-                            </svg>
-                          </Link>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+            <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-4">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-sm font-bold text-white">AI Mock Interview</h3>
+                <span className="rounded-full border border-violet-500/30 bg-violet-500/10 px-2 py-0.5 text-[10px] font-semibold text-violet-300">
+                  Coming Soon
+                </span>
+              </div>
+              <p className="mt-1.5 text-xs text-slate-400 leading-relaxed">
+                Practice technical and HR rounds with adaptive follow-up questions and structured feedback.
+              </p>
             </div>
-          )}
+          </div>
         </section>
       </main>
     </div>

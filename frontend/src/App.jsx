@@ -50,35 +50,67 @@ function App() {
         />
         <Route
           path="/problems"
-          element={<ProblemListPage />}
+          element={
+            <ProtectedRoute>
+              <ProblemListPage />
+            </ProtectedRoute>
+          }
         />
         <Route
           path="/problems/:id"
-          element={<ProblemDetailPage />}
+          element={
+            <ProtectedRoute>
+              <ProblemDetailPage />
+            </ProtectedRoute>
+          }
         />
         <Route
           path="/companies"
-          element={<CompaniesPage />}
+          element={
+            <ProtectedRoute>
+              <CompaniesPage />
+            </ProtectedRoute>
+          }
         />
         <Route
           path="/companies/:slug"
-          element={<CompanyDetailPage />}
+          element={
+            <ProtectedRoute>
+              <CompanyDetailPage />
+            </ProtectedRoute>
+          }
         />
         <Route
           path="/patterns"
-          element={<PatternsPage />}
+          element={
+            <ProtectedRoute>
+              <PatternsPage />
+            </ProtectedRoute>
+          }
         />
         <Route
           path="/patterns/:slug"
-          element={<PatternDetailPage />}
+          element={
+            <ProtectedRoute>
+              <PatternDetailPage />
+            </ProtectedRoute>
+          }
         />
         <Route
           path="/leaderboard"
-          element={<LeaderboardPage />}
+          element={
+            <ProtectedRoute>
+              <LeaderboardPage />
+            </ProtectedRoute>
+          }
         />
         <Route
           path="/mock-tests"
-          element={<MockTestsPage />}
+          element={
+            <ProtectedRoute>
+              <MockTestsPage />
+            </ProtectedRoute>
+          }
         />
         <Route
           path="/mock-tests/attempts/:attemptId"
