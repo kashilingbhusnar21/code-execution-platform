@@ -96,7 +96,7 @@ export default function LandingPage() {
               Sign In
             </Link>
             <Link
-              to="/login"
+              to="/login?mode=register"
               className="rounded-xl bg-gradient-to-r from-sky-500 to-cyan-400 px-3.5 py-1.5 text-xs font-bold text-slate-950 shadow-lg shadow-cyan-500/20 hover:brightness-110 transition-all"
             >
               Start Free
@@ -127,7 +127,7 @@ export default function LandingPage() {
 
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Link
-              to="/login"
+              to="/login?mode=register"
               className="rounded-xl bg-gradient-to-r from-sky-500 to-cyan-400 px-6 py-3 text-sm font-bold text-slate-950 shadow-xl shadow-cyan-500/25 hover:brightness-110 transition-all"
             >
               Start Free Now →
@@ -473,7 +473,7 @@ export default function LandingPage() {
             </p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
               <Link
-                to="/login"
+                to="/login?mode=register"
                 className="rounded-xl bg-gradient-to-r from-sky-500 to-cyan-400 px-7 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-cyan-500/25 hover:brightness-110 transition-all"
               >
                 Create Free Account

@@ -50,12 +50,17 @@ const EyeToggle = ({ shown, onClick }) => (
   </button>
 );
 
+const parseAuthMode = (search) => {
+  const param = new URLSearchParams(search).get('mode')?.toLowerCase();
+  return param === 'register' || param === 'signup' ? 'register' : 'login';
+};
+
 const LoginPage = ({ onAuthSuccess }) => {
   const navigate = useNavigate();
   const location = useLocation();
 
   // login | register | forgot
-  const [mode, setMode] = useState('login');
+  const [mode, setMode] = useState(() => parseAuthMode(location.search));
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -84,6 +89,22 @@ const LoginPage = ({ onAuthSuccess }) => {
     }
   }, [navigate, redirectTarget]);
 
+  useEffect(() => {
+    const requested = parseAuthMode(location.search);
+    if (requested !== mode && mode !== 'forgot') {
+      setMode(requested);
+      setError('');
+      setInfoMessage('');
+      setPassword('');
+      setConfirmPassword('');
+      setSignupStep(1);
+      setSignupOtp('');
+      setDevSignupCode('');
+      setShowPassword(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.search]);
+
   const switchMode = (nextMode) => {
     setMode(nextMode);
     setError('');
@@ -97,6 +118,12 @@ const LoginPage = ({ onAuthSuccess }) => {
     setResetCode('');
     setDevResetCode('');
     setShowPassword(false);
+    if (nextMode === 'register' || nextMode === 'login') {
+      const targetSearch = nextMode === 'register' ? '?mode=register' : '';
+      if (location.search !== targetSearch) {
+        navigate(`/login${targetSearch}`, { replace: true, state: location.state });
+      }
+    }
   };
 
   const validateNewPassword = (pw, confirm) => {
@@ -283,6 +310,41 @@ const LoginPage = ({ onAuthSuccess }) => {
             <div className="mt-6 text-center">
               <p className="text-[16px] font-medium text-slate-300">{heading}</p>
             </div>
+
+            {mode !== 'forgot' && (
+              <div
+                className="mt-5 grid grid-cols-2 gap-1.5 rounded-2xl border border-slate-800 bg-[#11131f] p-1"
+                role="tablist"
+                aria-label="Authentication mode"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={mode === 'login'}
+                  onClick={() => switchMode('login')}
+                  className={`rounded-xl py-2.5 text-sm font-semibold transition-all ${
+                    mode === 'login'
+                      ? 'bg-gradient-to-r from-[#ffad33] to-[#ff7433] text-slate-950 shadow-md shadow-orange-500/20'
+                      : 'text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  Sign In
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={mode === 'register'}
+                  onClick={() => switchMode('register')}
+                  className={`rounded-xl py-2.5 text-sm font-semibold transition-all ${
+                    mode === 'register'
+                      ? 'bg-gradient-to-r from-sky-500 to-cyan-400 text-slate-950 shadow-md shadow-cyan-500/20'
+                      : 'text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  Create Account
+                </button>
+              </div>
+            )}
           </div>
 
           {infoMessage && (
