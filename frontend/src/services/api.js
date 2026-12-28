@@ -191,6 +191,13 @@ export const api = {
     return response.data;
   },
 
+  getMostAskedProblems: async (limit = 6) => {
+    const response = await axios.get(`${API_BASE_URL}/companies/most-asked`, {
+      params: { limit },
+    });
+    return response.data;
+  },
+
   // Pattern-wise preparation & 6-week plan endpoint
   getAllPatterns: async () => {
     const client = api.isAuthenticated() ? axiosWithAuth : axios;

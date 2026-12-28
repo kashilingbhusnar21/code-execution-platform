@@ -3,6 +3,8 @@ package com.codeplatform.code_executor.company.service;
 import com.codeplatform.code_executor.company.dto.CompanyDetailDTO;
 import com.codeplatform.code_executor.company.dto.CompanyProblemDTO;
 import com.codeplatform.code_executor.company.dto.CompanySummaryDTO;
+import com.codeplatform.code_executor.company.dto.MostAskedResponseDTO;
+import com.codeplatform.code_executor.company.dto.MostAskedResponseDTO.MostAskedProblemDTO;
 import com.codeplatform.code_executor.company.entity.Company;
 import com.codeplatform.code_executor.company.entity.ProblemCompany;
 import com.codeplatform.code_executor.company.repository.CompanyRepository;
@@ -74,6 +76,46 @@ public class CompanyService {
                 .collect(Collectors.toList());
 
         return new CompanyDetailDTO(toSummary(company, links, solvedSet), problems);
+    }
+
+    @Transactional(readOnly = true)
+    public MostAskedResponseDTO getMostAsked(int limit) {
+        int safeLimit = Math.max(1, Math.min(limit, 50));
+        int totalCompanies = (int) companyRepository.count();
+        List<ProblemCompany> allMappings = problemCompanyRepository.findAllWithProblemAndCompany();
+
+        Map<Long, List<ProblemCompany>> byProblem = allMappings.stream()
+                .collect(Collectors.groupingBy(pc -> pc.getProblem().getId()));
+
+        List<MostAskedProblemDTO> ranked = new ArrayList<>();
+        for (List<ProblemCompany> links : byProblem.values()) {
+            if (links.isEmpty()) continue;
+            Problem p = links.get(0).getProblem();
+            List<String> topNames = links.stream()
+                    .sorted(Comparator.comparingInt(pc -> pc.getCompany().getDisplayOrder()))
+                    .map(pc -> pc.getCompany().getName())
+                    .distinct()
+                    .limit(4)
+                    .toList();
+            ranked.add(new MostAskedProblemDTO(
+                    p.getId(),
+                    p.getTitle(),
+                    p.getDifficulty().name(),
+                    links.size(),
+                    totalCompanies,
+                    topNames
+            ));
+        }
+
+        ranked.sort(Comparator.comparingInt(MostAskedProblemDTO::companyCount).reversed()
+                .thenComparing(MostAskedProblemDTO::title));
+
+        return new MostAskedResponseDTO(
+                totalCompanies,
+                allMappings.size(),
+                byProblem.size(),
+                ranked.stream().limit(safeLimit).toList()
+        );
     }
 
     private CompanySummaryDTO toSummary(Company company, List<ProblemCompany> links, Set<Long> solvedSet) {

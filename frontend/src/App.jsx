@@ -1,5 +1,6 @@
 import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
 import HomePage from './pages/HomePage';
 import EditorPage from './pages/EditorPage';
@@ -19,12 +20,12 @@ import AdminRoute from './routes/AdminRoute';
 import { api } from './services/api';
 
 /**
- * RootRoute - When user opens localhost:3000 (/):
- * - If not authenticated: opens /login immediately.
+ * RootRoute - When user opens (/):
+ * - If not authenticated: shows the public Landing Page.
  * - If authenticated: opens the personal Developer Dashboard (/home).
  */
 const RootRoute = () => {
-  return <Navigate to={api.isAuthenticated() ? '/home' : '/login'} replace />;
+  return api.isAuthenticated() ? <Navigate to="/home" replace /> : <LandingPage />;
 };
 
 function App() {

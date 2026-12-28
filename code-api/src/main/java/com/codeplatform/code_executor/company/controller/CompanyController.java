@@ -2,6 +2,7 @@ package com.codeplatform.code_executor.company.controller;
 
 import com.codeplatform.code_executor.company.dto.CompanyDetailDTO;
 import com.codeplatform.code_executor.company.dto.CompanySummaryDTO;
+import com.codeplatform.code_executor.company.dto.MostAskedResponseDTO;
 import com.codeplatform.code_executor.company.service.CompanyService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,6 +25,12 @@ public class CompanyController {
     public ResponseEntity<List<CompanySummaryDTO>> getAllCompanies(HttpServletRequest request) {
         Long userId = (Long) request.getAttribute("userId");
         return ResponseEntity.ok(companyService.getAllCompanies(userId));
+    }
+
+    @GetMapping("/most-asked")
+    public ResponseEntity<MostAskedResponseDTO> getMostAsked(
+            @RequestParam(defaultValue = "6") int limit) {
+        return ResponseEntity.ok(companyService.getMostAsked(limit));
     }
 
     @GetMapping("/{slug}/problems")
