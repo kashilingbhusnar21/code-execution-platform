@@ -82,6 +82,7 @@ const LoginPage = ({ onAuthSuccess }) => {
   const [loading, setLoading] = useState(false);
 
   const redirectTarget = location.state?.from?.pathname || '/home';
+  const isGatedRedirect = Boolean(location.state?.from?.pathname);
 
   useEffect(() => {
     if (api.isAuthenticated()) {
@@ -346,6 +347,14 @@ const LoginPage = ({ onAuthSuccess }) => {
               </div>
             )}
           </div>
+
+          {isGatedRedirect && !infoMessage && mode !== 'forgot' && (
+            <div className="mb-4 rounded-xl border border-sky-500/30 bg-sky-500/10 px-4 py-2.5 text-center text-xs text-sky-200 leading-relaxed">
+              {mode === 'register'
+                ? 'Create a free account to open problems, sheets, and mock tests. Already registered? Switch to Sign In.'
+                : 'Sign in to continue to your selected page.'}
+            </div>
+          )}
 
           {infoMessage && (
             <div className="mb-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-300 leading-relaxed">

@@ -13,12 +13,12 @@ import java.util.concurrent.ConcurrentHashMap;
 public class AuthRateLimiter {
 
     public static final int LOGIN_MAX_FAILURES = 5;
-    public static final long LOGIN_WINDOW_MS = 15 * 60_000L;
+    public static final long LOGIN_WINDOW_MS = 5 * 60_000L;
 
     public static final int RESET_MAX_REQUESTS = 3;
-    public static final long RESET_WINDOW_MS = 15 * 60_000L;
+    public static final long RESET_WINDOW_MS = 5 * 60_000L;
 
-    public static final int REGISTER_MAX_REQUESTS = 10;
+    public static final int REGISTER_MAX_REQUESTS = 150;
     public static final long REGISTER_WINDOW_MS = 15 * 60_000L;
 
     private static final int CLEANUP_THRESHOLD = 1_000;
