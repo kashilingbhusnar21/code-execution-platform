@@ -68,7 +68,7 @@ public class AuthService {
         return register(request, null);
     }
 
-    @Transactional
+    // Intentionally non-transactional so SMTP network latency never pins a JDBC pool connection.
     public ForgotPasswordResponse sendRegistrationOtp(RegisterRequest request) {
         if (request == null) {
             throw new IllegalArgumentException("Invalid registration request.");
@@ -203,7 +203,7 @@ public class AuthService {
         return new AuthResponse(token, user.getId(), user.getUsername(), user.getEmail(), user.getStreakCount(), role);
     }
 
-    @Transactional
+    // Intentionally non-transactional so SMTP network latency never pins a JDBC pool connection.
     public ForgotPasswordResponse requestPasswordReset(ForgotPasswordRequest request) {
         String email = PasswordPolicy.normalizeAndValidateEmail(request != null ? request.email() : null);
 

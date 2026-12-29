@@ -40,6 +40,7 @@ public class ProblemService {
     @Autowired
     private SubmissionRepository submissionRepository;
 
+    @Transactional(readOnly = true)
     public UserProgressDTO getUserProgress(Long userId) {
         logger.info("Calculating user progress for userId: {}", userId);
 
@@ -86,6 +87,7 @@ public class ProblemService {
         );
     }
 
+    @Transactional(readOnly = true)
     public List<ProblemDTO> getAllProblems() {
         logger.info("Fetching all problems");
         return problemRepository.findAll().stream()
@@ -93,6 +95,7 @@ public class ProblemService {
                 .collect(Collectors.toList());
     }
 
+    @Transactional(readOnly = true)
     public ProblemDTO getProblemById(Long id) {
         logger.info("Fetching problem with id: {}", id);
         Problem problem = problemRepository.findById(id)
@@ -100,6 +103,7 @@ public class ProblemService {
         return convertToDTO(problem);
     }
 
+    @Transactional(readOnly = true)
     public List<ProblemDTO> getProblemsByDifficulty(Difficulty difficulty) {
         logger.info("Fetching problems with difficulty: {}", difficulty);
         return problemRepository.findByDifficulty(difficulty).stream()
@@ -107,6 +111,7 @@ public class ProblemService {
                 .collect(Collectors.toList());
     }
 
+    @Transactional(readOnly = true)
     public List<ProblemDTO> getProblemsByTopic(String topicName) {
         logger.info("Fetching problems with topic: {}", topicName);
         return problemRepository.findByTopicName(topicName).stream()
@@ -114,6 +119,7 @@ public class ProblemService {
                 .collect(Collectors.toList());
     }
 
+    @Transactional(readOnly = true)
     public List<ProblemDTO> searchProblems(String keyword) {
         logger.info("Searching problems with keyword: {}", keyword);
         return problemRepository.searchByKeyword(keyword).stream()
@@ -121,6 +127,7 @@ public class ProblemService {
                 .collect(Collectors.toList());
     }
 
+    @Transactional(readOnly = true)
     public List<ProblemDTO> filterProblems(Difficulty difficulty, Long topicId) {
         logger.info("Filtering problems by difficulty: {} and topicId: {}", difficulty, topicId);
         return problemRepository.findByDifficultyAndTopic(difficulty, topicId).stream()
@@ -222,6 +229,7 @@ public class ProblemService {
         problemRepository.delete(problem);
     }
 
+    @Transactional(readOnly = true)
     public List<TopicDTO> getAllTopics() {
         logger.info("Fetching all topics");
         return topicRepository.findAll().stream()
