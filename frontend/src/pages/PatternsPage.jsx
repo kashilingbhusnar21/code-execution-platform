@@ -19,6 +19,7 @@ const PatternsPage = () => {
   const [scopeFilter, setScopeFilter] = useState('ALL'); // 'ALL' | 'CORE' | 'BONUS'
   const [search, setSearch] = useState('');
   const [hideHints, setHideHints] = useState(false);
+  const [viewMode, setViewMode] = useState('GRID'); // 'GRID' | 'LIST'
   const isAuth = api.isAuthenticated();
 
   useEffect(() => {
@@ -71,37 +72,49 @@ const PatternsPage = () => {
     });
   }, [patterns, scopeFilter, search]);
 
+  const continuePattern = useMemo(() => {
+    if (!isAuth || patterns.length === 0) return null;
+    const inProgress = patterns.find(
+      (p) => p.problemCount > 0 && p.solvedCount > 0 && p.solvedCount < p.problemCount
+    );
+    if (inProgress) return inProgress;
+    return patterns.find((p) => p.problemCount > 0 && p.solvedCount < p.problemCount) || null;
+  }, [patterns, isAuth]);
+
   const renderPatternCard = (pattern) => {
     const pct = pattern.problemCount > 0 ? Math.round((pattern.solvedCount / pattern.problemCount) * 100) : 0;
     const numLabel = String(pattern.displayOrder).padStart(2, '0');
     const detailUrl = hideHints ? `/patterns/${pattern.slug}?hideHints=1` : `/patterns/${pattern.slug}`;
     const isComplete = isAuth && pattern.problemCount > 0 && pattern.solvedCount === pattern.problemCount;
+    const isInProgress = isAuth && pattern.solvedCount > 0 && !isComplete;
 
     return (
       <Link
         key={pattern.slug}
         to={detailUrl}
-        className={`group flex flex-col justify-between rounded-xl border p-5 shadow-sm transition-colors ${
+        className={`group flex flex-col justify-between rounded-xl border p-4 shadow-sm transition-colors ${
           isComplete
             ? 'border-emerald-200 bg-emerald-50/50 hover:border-emerald-300'
+            : isInProgress
+            ? 'border-[#99F6E4] bg-[#F0FDFA]/40 hover:border-[#0F766E]'
             : 'border-[#E4E7EC] bg-white hover:border-[#0F766E] hover:bg-[#FAFCFC]'
         }`}
       >
         <div>
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
-              <span className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border text-xs font-bold font-mono tabular-nums ${
+              <span className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border text-[11px] font-bold font-mono tabular-nums ${
                 isComplete
                   ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
                   : 'border-[#99F6E4] bg-[#F0FDFA] text-[#0F766E]'
               }`}>
                 {numLabel}
               </span>
-              <h3 className="text-[15px] font-bold leading-snug text-[#111827] group-hover:text-[#0F766E] transition-colors truncate">
+              <h3 className="text-[14.5px] font-bold leading-snug text-[#111827] group-hover:text-[#0F766E] transition-colors truncate">
                 {pattern.name}
               </h3>
             </div>
-            <div className="flex items-center gap-1.5 shrink-0">
+            <div className="flex items-center gap-1 shrink-0">
               {!pattern.core && (
                 <span className="rounded-full border border-gray-200 bg-gray-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-gray-700">
                   Bonus
@@ -113,20 +126,20 @@ const PatternsPage = () => {
             </div>
           </div>
 
-          <div className="mt-3 min-h-[2.5rem]">
+          <div className="mt-2.5 min-h-[2.25rem]">
             {hideHints ? (
               <p className="text-xs italic text-amber-700">
-                Hints hidden — open to test pattern recall.
+                Quiz mode — open to test pattern recall.
               </p>
             ) : (
-              <p className="text-xs leading-relaxed text-[#4B5563] line-clamp-2">
+              <p className="text-xs leading-relaxed text-[#6B7280] line-clamp-2">
                 {pattern.spotItWhen}
               </p>
             )}
           </div>
         </div>
 
-        <div className="mt-4 pt-3.5 border-t border-[#E4E7EC]">
+        <div className="mt-3 pt-3 border-t border-[#E4E7EC]">
           <div className="flex items-center justify-between text-[11px] tabular-nums">
             <div className="flex items-center gap-2 font-semibold">
               <span className="text-emerald-700">E {pattern.easyCount}</span>
@@ -139,25 +152,97 @@ const PatternsPage = () => {
           </div>
 
           {isAuth && (
-            <div className="mt-2.5">
-              <div className="flex items-center justify-between text-[11px] mb-1">
-                <span className="text-[#6B7280]">
-                  {isComplete ? 'Completed' : 'Progress'}
-                </span>
-                <span className={`font-semibold tabular-nums ${isComplete ? 'text-emerald-700' : 'text-[#111827]'}`}>
-                  {pattern.solvedCount}/{pattern.problemCount} ({pct}%)
-                </span>
-              </div>
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#F1F3F6]">
+            <div className="mt-2 flex items-center gap-2.5">
+              <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#F1F3F6]">
                 <div
                   className={`h-full rounded-full transition-all ${
-                    isComplete ? 'bg-emerald-600' : 'bg-[#0F766E]'
+                    isComplete ? 'bg-[#047857]' : 'bg-[#0F766E]'
                   }`}
                   style={{ width: `${pct}%` }}
                 />
               </div>
+              <span className={`shrink-0 text-[11px] font-semibold tabular-nums ${isComplete ? 'text-[#047857]' : 'text-[#4B5563]'}`}>
+                {pattern.solvedCount}/{pattern.problemCount} ({pct}%)
+              </span>
             </div>
           )}
+        </div>
+      </Link>
+    );
+  };
+
+  const renderPatternRow = (pattern) => {
+    const pct = pattern.problemCount > 0 ? Math.round((pattern.solvedCount / pattern.problemCount) * 100) : 0;
+    const numLabel = String(pattern.displayOrder).padStart(2, '0');
+    const detailUrl = hideHints ? `/patterns/${pattern.slug}?hideHints=1` : `/patterns/${pattern.slug}`;
+    const isComplete = isAuth && pattern.problemCount > 0 && pattern.solvedCount === pattern.problemCount;
+
+    return (
+      <Link
+        key={pattern.slug}
+        to={detailUrl}
+        className="group flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 transition-colors hover:bg-[#F8FAFC]"
+      >
+        <div className="flex min-w-0 items-center gap-3">
+          <span className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border text-[11px] font-bold font-mono tabular-nums ${
+            isComplete
+              ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+              : 'border-[#99F6E4] bg-[#F0FDFA] text-[#0F766E]'
+          }`}>
+            {numLabel}
+          </span>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="truncate text-sm font-semibold text-[#111827] group-hover:text-[#0F766E] transition-colors">
+                {pattern.name}
+              </span>
+              <span className="rounded-full border border-[#E4E7EC] bg-[#F1F3F6] px-2 py-0.5 text-[10px] font-semibold tabular-nums text-[#4B5563]">
+                W{pattern.week}
+              </span>
+              {!pattern.core && (
+                <span className="rounded-full border border-gray-200 bg-gray-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-gray-700">
+                  Bonus
+                </span>
+              )}
+            </div>
+            {!hideHints && (
+              <p className="mt-0.5 hidden md:block truncate text-xs text-[#6B7280] max-w-xl">
+                {pattern.spotItWhen}
+              </p>
+            )}
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 pl-10 sm:pl-0 sm:justify-end sm:gap-4 shrink-0 tabular-nums">
+          <div className="flex items-center gap-2 text-[11px] font-semibold">
+            <span className="text-emerald-700">E {pattern.easyCount}</span>
+            <span className="text-amber-700">M {pattern.mediumCount}</span>
+            <span className="text-red-700">H {pattern.hardCount}</span>
+          </div>
+          {isAuth ? (
+            <div className="flex items-center gap-2 min-w-[125px] justify-end">
+              <div className="h-1.5 w-16 overflow-hidden rounded-full bg-[#F1F3F6]">
+                <div
+                  className={`h-full rounded-full ${isComplete ? 'bg-[#047857]' : 'bg-[#0F766E]'}`}
+                  style={{ width: `${pct}%` }}
+                />
+              </div>
+              <span className={`w-12 text-right text-[11px] font-semibold ${isComplete ? 'text-[#047857]' : 'text-[#4B5563]'}`}>
+                {pattern.solvedCount}/{pattern.problemCount}
+              </span>
+            </div>
+          ) : (
+            <span className="text-xs font-semibold text-[#0F766E]">{pattern.problemCount} Qs</span>
+          )}
+          <svg
+            className="hidden sm:block h-4 w-4 text-[#CBD2DC] group-hover:text-[#0F766E] transition-colors"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+          >
+            <path d="M8 5l5 5-5 5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
         </div>
       </Link>
     );
@@ -197,18 +282,42 @@ const PatternsPage = () => {
                   style={{ width: `${totalStats.pct}%` }}
                 />
               </div>
-              <div className="mt-2 flex items-center gap-3 text-[11px] font-semibold tabular-nums">
-                <span className="text-emerald-700">Easy {totalStats.easy}</span>
-                <span className="text-amber-700">Med {totalStats.medium}</span>
-                <span className="text-red-700">Hard {totalStats.hard}</span>
+              <div className="mt-2 flex items-center gap-2.5 text-[11px] font-semibold tabular-nums">
+                <span className="text-[#6B7280] font-medium">Pool:</span>
+                <span className="text-emerald-700">E {totalStats.easy}</span>
+                <span className="text-amber-700">M {totalStats.medium}</span>
+                <span className="text-red-700">H {totalStats.hard}</span>
               </div>
             </div>
           )}
         </div>
 
-        <section className="rounded-xl border border-[#E4E7EC] bg-white p-4 mb-6 shadow-sm">
-          <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-            <div className="flex flex-wrap items-center gap-3">
+        {/* Continue Learning Strip */}
+        {continuePattern && !loading && (
+          <Link
+            to={hideHints ? `/patterns/${continuePattern.slug}?hideHints=1` : `/patterns/${continuePattern.slug}`}
+            className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#99F6E4] bg-[#F0FDFA] px-4 py-2.5 transition-colors hover:bg-[#E6FAF7]"
+          >
+            <div className="flex min-w-0 items-center gap-2.5 text-xs">
+              <span className="rounded-full bg-[#0F766E] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+                {continuePattern.solvedCount > 0 ? 'Continue' : 'Start Here'}
+              </span>
+              <span className="truncate font-semibold text-[#111827]">
+                {String(continuePattern.displayOrder).padStart(2, '0')}. {continuePattern.name}
+              </span>
+              <span className="hidden sm:inline tabular-nums text-[#4B5563]">
+                ({continuePattern.solvedCount}/{continuePattern.problemCount} solved)
+              </span>
+            </div>
+            <span className="text-xs font-semibold text-[#0F766E] whitespace-nowrap">
+              Open checklist →
+            </span>
+          </Link>
+        )}
+
+        <section className="rounded-xl border border-[#E4E7EC] bg-white p-3.5 mb-5 shadow-sm">
+          <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
               <div className="flex rounded-lg bg-[#F1F3F6] p-1 border border-[#E4E7EC]">
                 {[
                   { key: 'PATTERNS', label: 'All Patterns' },
@@ -218,7 +327,7 @@ const PatternsPage = () => {
                     key={tab.key}
                     type="button"
                     onClick={() => setActiveTab(tab.key)}
-                    className={`rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                    className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
                       activeTab === tab.key
                         ? 'bg-white text-[#0F766E] shadow-sm'
                         : 'text-[#6B7280] hover:text-[#111827]'
@@ -231,18 +340,18 @@ const PatternsPage = () => {
 
               {activeTab === 'PATTERNS' && (
                 <>
-                  <div className="hidden sm:block h-6 w-px bg-[#E4E7EC]" />
+                  <div className="hidden sm:block h-5 w-px bg-[#E4E7EC]" />
                   <div className="flex flex-wrap gap-1.5">
                     {[
                       { key: 'ALL', label: `All (${patterns.length})` },
-                      { key: 'CORE', label: `Core ${totalStats.coreCount}` },
+                      { key: 'CORE', label: `Core (${totalStats.coreCount})` },
                       { key: 'BONUS', label: `Bonus (${totalStats.bonusCount})` },
                     ].map((s) => (
                       <button
                         key={s.key}
                         type="button"
                         onClick={() => setScopeFilter(s.key)}
-                        className={`rounded-lg px-3 py-1.5 text-xs font-semibold border transition-colors ${
+                        className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold border transition-colors ${
                           scopeFilter === s.key
                             ? 'border-[#99F6E4] bg-[#F0FDFA] text-[#0F766E]'
                             : 'border-[#E4E7EC] bg-[#F6F7F9] text-[#4B5563] hover:text-[#111827]'
@@ -256,27 +365,73 @@ const PatternsPage = () => {
               )}
             </div>
 
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => setHideHints((prev) => !prev)}
-                className={`rounded-lg border px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap ${
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
                   hideHints
                     ? 'border-amber-300 bg-amber-50 text-amber-800'
                     : 'border-[#CBD2DC] bg-white text-[#374151] hover:bg-[#F1F3F6]'
                 }`}
+                title="Hide pattern recognition hints to practice identifying patterns"
               >
-                {hideHints ? 'Hints Hidden (Quiz Mode)' : 'Hide Pattern Hints'}
+                <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  {hideHints ? (
+                    <>
+                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" strokeLinecap="round" strokeLinejoin="round" />
+                      <line x1="1" y1="1" x2="23" y2="23" strokeLinecap="round" />
+                    </>
+                  ) : (
+                    <>
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" strokeLinecap="round" strokeLinejoin="round" />
+                      <circle cx="12" cy="12" r="3" />
+                    </>
+                  )}
+                </svg>
+                <span>{hideHints ? 'Quiz Mode: On' : 'Quiz Mode'}</span>
               </button>
+
               {activeTab === 'PATTERNS' && (
-                <input
-                  type="text"
-                  aria-label="Search patterns or problems"
-                  placeholder="Search pattern or problem..."
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  className="w-full sm:w-64 rounded-lg border border-[#CBD2DC] bg-white px-3.5 py-2 text-sm text-[#111827] placeholder-[#6B7280] focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15"
-                />
+                <>
+                  <div className="flex rounded-lg border border-[#E4E7EC] bg-[#F1F3F6] p-0.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setViewMode('GRID')}
+                      aria-label="Grid view"
+                      title="Grid view"
+                      className={`rounded-md p-1.5 transition-colors ${
+                        viewMode === 'GRID' ? 'bg-white text-[#0F766E] shadow-sm' : 'text-[#6B7280] hover:text-[#111827]'
+                      }`}
+                    >
+                      <svg className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
+                        <path d="M3 4a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM11 4a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V4zM3 12a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H4a1 1 0 01-1-1v-4zM11 12a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z" />
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setViewMode('LIST')}
+                      aria-label="List view"
+                      title="List view"
+                      className={`rounded-md p-1.5 transition-colors ${
+                        viewMode === 'LIST' ? 'bg-white text-[#0F766E] shadow-sm' : 'text-[#6B7280] hover:text-[#111827]'
+                      }`}
+                    >
+                      <svg className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
+                        <path fillRule="evenodd" d="M3 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 15a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clipRule="evenodd" />
+                      </svg>
+                    </button>
+                  </div>
+
+                  <input
+                    type="text"
+                    aria-label="Search patterns or problems"
+                    placeholder="Search pattern or problem..."
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    className="w-full sm:w-56 rounded-lg border border-[#CBD2DC] bg-white px-3 py-1.5 text-sm text-[#111827] placeholder-[#6B7280] focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15"
+                  />
+                </>
               )}
             </div>
           </div>
@@ -304,8 +459,12 @@ const PatternsPage = () => {
                 Reset filters
               </button>
             </div>
+          ) : viewMode === 'LIST' ? (
+            <div className="overflow-hidden rounded-xl border border-[#E4E7EC] bg-white shadow-sm divide-y divide-[#E4E7EC]">
+              {filteredPatterns.map(renderPatternRow)}
+            </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
               {filteredPatterns.map(renderPatternCard)}
             </div>
           )
@@ -347,7 +506,7 @@ const PatternsPage = () => {
             <section className="rounded-xl border border-[#99F6E4] bg-[#F0FDFA] p-5">
               <h2 className="text-base font-bold text-[#0F766E]">Week 6 — Mixed Revision & Timed Practice</h2>
               <p className="mt-1 text-sm text-[#374151]">
-                Turn on <strong>Hide Pattern Hints</strong> above and solve 2 random problems a day under a 30–40 minute timer. Name the pattern and state time/space complexity before writing code, then revisit your weakest company track in{' '}
+                Turn on <strong>Quiz Mode</strong> above and solve 2 random problems a day under a 30–40 minute timer. Name the pattern and state time/space complexity before writing code, then revisit your weakest company track in{' '}
                 <Link to="/companies" className="text-[#0F766E] font-semibold underline hover:text-[#0D645E]">
                   Company-wise Prep
                 </Link>.

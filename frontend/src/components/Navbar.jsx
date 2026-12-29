@@ -134,69 +134,67 @@ export default function Navbar() {
         </svg>
       ),
     },
-    {
-      name: 'Editor',
-      path: '/editor',
-      active: location.pathname === '/editor',
-      icon: (
-        <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-          <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
-          <line x1="8" y1="21" x2="16" y2="21" />
-          <line x1="12" y1="17" x2="12" y2="21" />
-        </svg>
-      ),
-    },
   ];
 
+  const isEditorActive = location.pathname === '/editor';
   const displayName = user?.username || 'Developer';
   const initial = displayName.charAt(0).toUpperCase();
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#E4E7EC] bg-white">
-      <div className="mx-auto flex h-14 w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        {/* Left: Brand */}
-        <Link to="/home" className="flex items-center gap-2.5 shrink-0 group">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0F766E] text-white transition-colors group-hover:bg-[#0D645E]">
-            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
-              <path d="M16 18l6-6-6-6" strokeLinecap="round" strokeLinejoin="round" />
-              <path d="M8 6l-6 6 6 6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </div>
-          <div className="flex flex-col leading-tight">
-            <div className="flex items-center gap-2">
-              <span className="text-base font-bold tracking-tight text-[#111827] leading-none">
-                CodeArena
-              </span>
-              <span className="hidden lg:inline-flex rounded-full border border-[#99F6E4] bg-[#F0FDFA] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#0F766E] leading-none">
-                Placement Prep
-              </span>
-            </div>
-          </div>
+      <div className="mx-auto flex h-14 w-full max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+        {/* Left: Logo Mark Only */}
+        <Link
+          to="/home"
+          aria-label="CodeArena Home"
+          title="CodeArena"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#0F766E] text-white transition-colors hover:bg-[#0D645E]"
+        >
+          <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
+            <path d="M16 18l6-6-6-6" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M8 6l-6 6 6 6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
         </Link>
 
-        {/* Center: Primary Navigation */}
-        <nav className="hidden md:flex h-full items-center gap-1" aria-label="Primary navigation">
+        {/* Center: 6 Core Prep Features */}
+        <nav className="hidden md:flex items-center gap-1 lg:gap-1.5" aria-label="Primary navigation">
           {navLinks.map((link) => (
             <Link
               key={link.name}
               to={link.path}
-              className={`relative flex h-full items-center gap-1.5 px-3 text-[13px] font-medium whitespace-nowrap transition-colors ${
+              className={`flex items-center gap-1.5 rounded-lg border px-2.5 lg:px-3 py-1.5 text-[13px] lg:text-[13.5px] font-semibold whitespace-nowrap transition-colors ${
                 link.active
-                  ? 'text-[#0F766E] font-semibold'
-                  : 'text-[#4B5563] hover:text-[#111827]'
+                  ? 'border-[#99F6E4] bg-[#F0FDFA] text-[#0F766E] shadow-[0_1px_2px_rgba(15,118,110,0.08)]'
+                  : 'border-transparent text-[#374151] hover:bg-[#F1F3F6] hover:text-[#111827]'
               }`}
             >
               <span className={link.active ? 'text-[#0F766E]' : 'text-[#6B7280]'}>{link.icon}</span>
               <span>{link.name}</span>
-              {link.active && (
-                <span className="absolute inset-x-2 bottom-0 h-[2px] rounded-t-full bg-[#0F766E]" aria-hidden="true" />
-              )}
             </Link>
           ))}
         </nav>
 
-        {/* Right: User Menu (Desktop) + Hamburger (Mobile) */}
+        {/* Right: Standalone Code Editor + User Menu (Desktop) + Hamburger (Mobile) */}
         <div className="flex items-center gap-2 shrink-0">
+          <div className="hidden md:flex items-center gap-2.5">
+            <span className="h-5 w-px bg-[#E4E7EC]" aria-hidden="true" />
+            <Link
+              to="/editor"
+              title="Standalone multi-language code sandbox"
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
+                isEditorActive
+                  ? 'border-[#4338CA] bg-[#4338CA] text-white'
+                  : 'border-[#C7D2FE] bg-[#EEF2FF] text-[#4338CA] hover:bg-[#E0E7FF]'
+              }`}
+            >
+              <svg className="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1">
+                <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+                <line x1="8" y1="21" x2="16" y2="21" />
+                <line x1="12" y1="17" x2="12" y2="21" />
+              </svg>
+              <span>Code Editor</span>
+            </Link>
+          </div>
           {isAuth ? (
             <div className="relative hidden md:block" ref={dropdownRef}>
               <button
@@ -315,16 +313,39 @@ export default function Navbar() {
               <Link
                 key={link.name}
                 to={link.path}
-                className={`flex items-center gap-2.5 rounded-lg px-3.5 py-2.5 text-sm font-medium transition-colors ${
+                className={`flex items-center gap-2.5 rounded-lg border px-3.5 py-2.5 text-sm font-semibold transition-colors ${
                   link.active
-                    ? 'border border-[#99F6E4] bg-[#F0FDFA] text-[#0F766E] font-semibold'
-                    : 'text-[#4B5563] hover:bg-[#F1F3F6] hover:text-[#111827]'
+                    ? 'border-[#99F6E4] bg-[#F0FDFA] text-[#0F766E]'
+                    : 'border-transparent text-[#374151] hover:bg-[#F1F3F6] hover:text-[#111827]'
                 }`}
               >
                 <span className={link.active ? 'text-[#0F766E]' : 'text-[#6B7280]'}>{link.icon}</span>
                 <span>{link.name}</span>
               </Link>
             ))}
+
+            <div className="my-2 border-t border-[#E4E7EC] pt-2">
+              <Link
+                to="/editor"
+                className={`flex items-center justify-between gap-2.5 rounded-lg border px-3.5 py-2.5 text-sm font-semibold transition-colors ${
+                  isEditorActive
+                    ? 'border-[#4338CA] bg-[#4338CA] text-white'
+                    : 'border-[#C7D2FE] bg-[#EEF2FF] text-[#4338CA] hover:bg-[#E0E7FF]'
+                }`}
+              >
+                <span className="flex items-center gap-2.5">
+                  <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1">
+                    <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+                    <line x1="8" y1="21" x2="16" y2="21" />
+                    <line x1="12" y1="17" x2="12" y2="21" />
+                  </svg>
+                  <span>Code Editor</span>
+                </span>
+                <span className={`text-[10px] font-semibold uppercase tracking-wider ${isEditorActive ? 'text-white/80' : 'text-[#4338CA]/80'}`}>
+                  Sandbox
+                </span>
+              </Link>
+            </div>
             {isAuth && (
               <button
                 type="button"

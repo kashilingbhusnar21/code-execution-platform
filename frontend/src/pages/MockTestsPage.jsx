@@ -109,11 +109,11 @@ export default function MockTestsPage() {
             <div className="flex flex-wrap items-center gap-2.5 mb-2">
               <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#111827]">Mock Placement Tests</h1>
               <span className="rounded-full border border-[#99F6E4] bg-[#F0FDFA] px-2.5 py-0.5 text-[11px] font-semibold text-[#0F766E]">
-                Zero Overlap Pool
+                Unique Questions
               </span>
             </div>
             <p className="text-sm text-[#4B5563] max-w-2xl">
-              Simulate timed campus placement assessments with unique CS core MCQs, pseudocode dry-runs, aptitude, and real docker-graded coding rounds with partial credit.
+              Simulate timed campus placement assessments with unique CS core MCQs, pseudocode dry-runs, aptitude, and auto-graded coding rounds with partial credit.
             </p>
           </div>
 
@@ -134,12 +134,12 @@ export default function MockTestsPage() {
         </div>
 
         {/* Notice */}
-        <div className="mb-6 rounded-xl border border-[#E4E7EC] bg-white px-4 py-3 text-xs text-[#4B5563] flex flex-wrap items-center justify-between gap-2 shadow-sm">
+        <div className="mb-6 rounded-xl border border-[#E4E7EC] bg-white px-4 py-2.5 text-xs text-[#4B5563] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 shadow-sm">
           <span>
-            <span className="font-semibold text-[#0F766E]">Fair Scoring Rules:</span>{' '}
-            MCQs give +2 (0 negative marking). Coding uses partial credit based on test cases passed. Only your <span className="text-[#111827] font-semibold">first completed attempt</span> counts on each test leaderboard.
+            <span className="font-semibold text-[#0F766E]">Scoring Rules:</span>{' '}
+            MCQs +2 (no negative marking) · Coding partial credit · Only your <span className="text-[#111827] font-semibold">first attempt</span> counts on the leaderboard.
           </span>
-          <span className="text-[11px] text-[#6B7280]">Original practice mocks — not official company papers</span>
+          <span className="text-[11px] text-[#6B7280] shrink-0">Original practice mocks · not official papers</span>
         </div>
 
         {/* Category Filter Tabs */}
@@ -178,10 +178,15 @@ export default function MockTestsPage() {
               const badge = CATEGORY_BADGE[test.category] || CATEGORY_BADGE.SERVICE_BASED;
               const isResume = Boolean(test.activeAttemptId);
               const hasCompleted = test.userCompletedAttempts > 0;
+              const isStartHere = test.category === 'DIAGNOSTIC' && !hasCompleted && !isResume;
               return (
                 <div
                   key={test.slug}
-                  className="flex flex-col rounded-xl border border-[#E4E7EC] bg-white p-5 shadow-sm transition-colors hover:border-[#CBD2DC]"
+                  className={`flex flex-col rounded-xl border p-5 shadow-sm transition-colors ${
+                    isStartHere
+                      ? 'border-[#99F6E4] bg-[#F0FDFA]/30 hover:border-[#0F766E]'
+                      : 'border-[#E4E7EC] bg-white hover:border-[#CBD2DC]'
+                  }`}
                 >
                   <div className="flex items-start justify-between gap-2 mb-3">
                     <div className="flex flex-wrap items-center gap-1.5">
@@ -197,11 +202,15 @@ export default function MockTestsPage() {
                         </Link>
                       )}
                     </div>
-                    {isResume && (
+                    {isResume ? (
                       <span className="rounded-full border border-[#FDE68A] bg-[#FFFBEB] px-2 py-0.5 text-[10px] font-semibold text-[#B45309]">
                         In Progress
                       </span>
-                    )}
+                    ) : isStartHere ? (
+                      <span className="rounded-full border border-[#99F6E4] bg-[#F0FDFA] px-2 py-0.5 text-[10px] font-semibold text-[#0F766E]">
+                        Start Here
+                      </span>
+                    ) : null}
                   </div>
 
                   <h2 className="text-base font-bold text-[#111827] leading-snug">{test.title}</h2>
@@ -229,7 +238,11 @@ export default function MockTestsPage() {
 
                   {/* Status row */}
                   <div className="mt-3 flex items-center justify-between text-[11px] tabular-nums text-[#6B7280]">
-                    <span>{test.participantCount} ranked student{test.participantCount === 1 ? '' : 's'}</span>
+                    <span>
+                      {test.participantCount > 0
+                        ? `${test.participantCount} ranked student${test.participantCount === 1 ? '' : 's'}`
+                        : 'Be the first to rank'}
+                    </span>
                     {hasCompleted && (
                       <span className="font-semibold text-[#047857]">
                         Best: {test.userBestScore}/{test.maxScore}
@@ -270,14 +283,15 @@ export default function MockTestsPage() {
                     <button
                       type="button"
                       onClick={() => openLeaderboard(test.slug)}
-                      className="rounded-lg border border-[#CBD2DC] bg-white p-2 text-[#4B5563] hover:border-[#99F6E4] hover:bg-[#F0FDFA] hover:text-[#0F766E] transition-colors"
+                      className="inline-flex items-center gap-1 rounded-lg border border-[#CBD2DC] bg-white px-2.5 py-2 text-xs font-semibold text-[#4B5563] hover:border-[#99F6E4] hover:bg-[#F0FDFA] hover:text-[#0F766E] transition-colors shrink-0"
                       title="View Test Leaderboard"
                       aria-label={`View leaderboard for ${test.title}`}
                     >
-                      <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                         <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z" />
                         <path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3" />
                       </svg>
+                      <span>Ranks</span>
                     </button>
                   </div>
                 </div>

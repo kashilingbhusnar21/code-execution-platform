@@ -62,6 +62,8 @@ const CodeEditor = ({
   onReset,
   isProblemMode = false,
   hideInput = false,
+  compactHeader = false,
+  hideActionsBar = false,
 }) => {
   const [showInput, setShowInput] = React.useState(true);
 
@@ -92,10 +94,12 @@ const CodeEditor = ({
 
   return (
     <div className={containerClass}>
-      <div className="flex items-center justify-between gap-3 border-b border-[#E4E7EC] bg-[#F8FAFC] px-4 py-2 sm:px-5">
+      <div className={`flex items-center justify-between gap-3 border-b border-[#E4E7EC] bg-[#F8FAFC] ${compactHeader ? 'px-3 py-1.5' : 'px-4 py-2 sm:px-5'}`}>
         <div className="min-w-0">
           <div className="flex items-center gap-2.5">
-            <h2 className="truncate text-sm font-semibold text-[#111827]">Editor</h2>
+            {!compactHeader && (
+              <h2 className="truncate text-sm font-semibold text-[#111827]">Editor</h2>
+            )}
             <label htmlFor="editor-language-select" className="sr-only">
               Select programming language
             </label>
@@ -122,13 +126,33 @@ const CodeEditor = ({
               </svg>
             </div>
           </div>
-          <p className="mt-0.5 text-xs text-[#6B7280]">
-            Write code and run against the current input.
-          </p>
+          {!compactHeader && (
+            <p className="mt-0.5 text-xs text-[#6B7280]">
+              Write code and run against the current input.
+            </p>
+          )}
         </div>
+
+        {compactHeader && (
+          <button
+            type="button"
+            onClick={handleReset}
+            disabled={isRunning || isSubmitting}
+            title="Reset to starter code"
+            className="inline-flex items-center gap-1 rounded-md border border-[#CBD2DC] bg-white px-2.5 py-1 text-[11px] font-medium text-[#4B5563] transition-colors hover:bg-[#F1F3F6] hover:text-[#111827] disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <svg className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
+              <path d="M4 4v6h6" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M20 20v-6h-6" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M20 8a8 8 0 00-13.66-5.66L4 4" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M4 16a8 8 0 0013.66 5.66L20 20" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <span>Reset</span>
+          </button>
+        )}
       </div>
 
-      <div className="min-h-0 flex-[1_1_auto] overflow-hidden border-b border-[#E4E7EC]">
+      <div className={`min-h-0 flex-[1_1_auto] overflow-hidden ${!hideActionsBar || !hideInput ? 'border-b border-[#E4E7EC]' : ''}`}>
         <Editor
           height="100%"
           theme="codearena-light"
@@ -165,7 +189,8 @@ const CodeEditor = ({
         />
       </div>
 
-      <div className={`flex flex-wrap items-center justify-between gap-2.5 ${!hideInput ? 'border-b' : ''} border-[#E4E7EC] bg-[#F8FAFC] px-4 py-2 sm:px-5`}>
+      {!hideActionsBar && (
+        <div className={`flex flex-wrap items-center justify-between gap-2.5 ${!hideInput ? 'border-b' : ''} border-[#E4E7EC] bg-[#F8FAFC] px-4 py-2 sm:px-5`}>
         <div className="flex items-center gap-2 text-xs text-[#6B7280]">
           <span className="rounded-md border border-[#E4E7EC] bg-white px-2 py-0.5 font-medium text-[#4B5563]">
             Monaco
@@ -244,6 +269,7 @@ const CodeEditor = ({
           )}
         </div>
       </div>
+      )}
 
       {!hideInput && (
         <div className={`flex shrink-0 min-h-0 flex-col border-t border-[#E4E7EC] bg-[#F8FAFC] ${showInput ? 'max-h-40' : ''}`}>

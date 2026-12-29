@@ -7,10 +7,11 @@ const ProblemStatement = ({
   isLoading,
   error,
   onUseInput,
+  hideHeader = false,
 }) => {
   if (isLoading) {
     return (
-      <section className="flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-[#E4E7EC] bg-white p-6 shadow-sm">
+      <section className={`flex h-full min-h-0 flex-col overflow-hidden ${hideHeader ? 'bg-white' : 'rounded-xl border border-[#E4E7EC] bg-white shadow-sm'} p-6`}>
         <div className="flex h-full flex-col items-center justify-center gap-3 text-[#6B7280]">
           <svg className="h-7 w-7 animate-spin text-[#0F766E]" viewBox="0 0 24 24" fill="none">
             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
@@ -24,7 +25,7 @@ const ProblemStatement = ({
 
   if (error || !problem) {
     return (
-      <section className="flex h-full min-h-0 flex-col justify-center items-center overflow-hidden rounded-xl border border-[#FECACA] bg-white p-6 shadow-sm text-center">
+      <section className={`flex h-full min-h-0 flex-col justify-center items-center overflow-hidden ${hideHeader ? 'bg-white' : 'rounded-xl border border-[#FECACA] bg-white shadow-sm'} p-6 text-center`}>
         <div className="max-w-md">
           <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C]">
             <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -55,38 +56,43 @@ const ProblemStatement = ({
   }
 
   return (
-    <section className="flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-[#E4E7EC] bg-white shadow-sm">
+    <section className={`flex h-full min-h-0 flex-col overflow-hidden ${hideHeader ? 'bg-white' : 'rounded-xl border border-[#E4E7EC] bg-white shadow-sm'}`}>
       {/* Pane Header */}
-      <div className="flex shrink-0 items-center justify-between border-b border-[#E4E7EC] bg-[#F8FAFC] px-4 py-2.5 sm:px-5">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <Link
-            to="/problems"
-            className="flex items-center gap-1.5 rounded-lg border border-[#CBD2DC] bg-white px-2.5 py-1 text-xs font-medium text-[#4B5563] transition-colors hover:bg-[#F1F3F6] hover:text-[#111827]"
-            title="Back to Problem Library"
-          >
-            <svg className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
-              <path fillRule="evenodd" d="M17 10a.75.75 0 01-.75.75H5.612l4.158 3.96a.75.75 0 11-1.04 1.08l-5.5-5.25a.75.75 0 010-1.08l5.5-5.25a.75.75 0 111.04 1.08L5.612 9.25H16.25A.75.75 0 0117 10z" clipRule="evenodd" />
-            </svg>
-            <span>Problems</span>
-          </Link>
-          <div className="h-4 w-px bg-[#E4E7EC]" />
-          <h2 className="truncate text-sm font-semibold text-[#111827] tabular-nums">
-            {problem.id}. {problem.title}
-          </h2>
-        </div>
+      {!hideHeader && (
+        <div className="flex shrink-0 items-center justify-between border-b border-[#E4E7EC] bg-[#F8FAFC] px-4 py-2.5 sm:px-5">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Link
+              to="/problems"
+              className="flex items-center gap-1.5 rounded-lg border border-[#CBD2DC] bg-white px-2.5 py-1 text-xs font-medium text-[#4B5563] transition-colors hover:bg-[#F1F3F6] hover:text-[#111827]"
+              title="Back to Problem Library"
+            >
+              <svg className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
+                <path fillRule="evenodd" d="M17 10a.75.75 0 01-.75.75H5.612l4.158 3.96a.75.75 0 11-1.04 1.08l-5.5-5.25a.75.75 0 010-1.08l5.5-5.25a.75.75 0 111.04 1.08L5.612 9.25H16.25A.75.75 0 0117 10z" clipRule="evenodd" />
+              </svg>
+              <span>Problems</span>
+            </Link>
+            <div className="h-4 w-px bg-[#E4E7EC]" />
+            <h2 className="truncate text-sm font-semibold text-[#111827] tabular-nums">
+              {problem.id}. {problem.title}
+            </h2>
+          </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          <DifficultyBadge difficulty={problem.difficulty} />
+          <div className="flex items-center gap-2 shrink-0">
+            <DifficultyBadge difficulty={problem.difficulty} />
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Pane Scrollable Content */}
-      <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5 text-[#111827] space-y-6">
+      <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4 text-[#111827] space-y-5">
         {/* Title and Topics */}
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-[#111827] sm:text-2xl">
-            {problem.title}
-          </h1>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h1 className="text-lg font-bold tracking-tight text-[#111827] sm:text-xl">
+              {hideHeader ? `${problem.id}. ${problem.title}` : problem.title}
+            </h1>
+            {hideHeader && <DifficultyBadge difficulty={problem.difficulty} />}
+          </div>
 
           {problem.topics && problem.topics.length > 0 && (
             <div className="mt-2.5 flex flex-wrap gap-1.5">
