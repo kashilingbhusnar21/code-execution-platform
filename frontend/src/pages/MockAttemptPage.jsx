@@ -43,7 +43,7 @@ const renderFormattedText = (text) => {
     part.startsWith('`') && part.endsWith('`') ? (
       <code
         key={idx}
-        className="rounded bg-slate-800/90 px-1.5 py-0.5 font-mono text-[12px] text-cyan-300 border border-slate-700/70"
+        className="rounded bg-[#F1F3F6] px-1.5 py-0.5 font-mono text-[12px] text-[#0F766E] border border-[#E4E7EC]"
       >
         {part.slice(1, -1)}
       </code>
@@ -415,10 +415,10 @@ export default function MockAttemptPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#0b1120] text-slate-100 flex items-center justify-center">
+      <div className="ca-light min-h-screen bg-[#F6F7F9] text-[#111827] flex items-center justify-center">
         <div className="text-center">
-          <div className="inline-block animate-spin rounded-full h-8 w-8 border-2 border-cyan-400 border-t-transparent" />
-          <p className="mt-3 text-xs text-slate-300">Loading your mock assessment...</p>
+          <div className="inline-block animate-spin rounded-full h-8 w-8 border-2 border-[#0F766E] border-t-transparent" />
+          <p className="mt-3 text-xs text-[#6B7280]">Loading your mock assessment...</p>
         </div>
       </div>
     );
@@ -426,13 +426,13 @@ export default function MockAttemptPage() {
 
   if (error && !attempt) {
     return (
-      <div className="min-h-screen bg-[#0b1120] text-slate-100 flex items-center justify-center p-4">
-        <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6 text-center max-w-md">
-          <p className="text-sm text-rose-300 mb-4">{error}</p>
+      <div className="ca-light min-h-screen bg-[#F6F7F9] text-[#111827] flex items-center justify-center p-4">
+        <div className="rounded-xl border border-[#E4E7EC] bg-white p-6 text-center max-w-md shadow-sm">
+          <p className="text-sm text-[#B91C1C] mb-4">{error}</p>
           <button
             type="button"
             onClick={() => navigate('/mock-tests')}
-            className="rounded-xl border border-cyan-500/30 bg-cyan-500/15 px-4 py-2 text-xs font-semibold text-cyan-300"
+            className="rounded-lg border border-[#99F6E4] bg-[#F0FDFA] px-4 py-2 text-xs font-semibold text-[#0F766E] hover:bg-[#CCFBF1]/60"
           >
             ← Back to Mock Tests
           </button>
@@ -449,32 +449,32 @@ export default function MockAttemptPage() {
   const lowTime = secondsLeft !== null && secondsLeft <= 300;
 
   return (
-    <div className="min-h-screen bg-[#0b1120] text-slate-100 flex flex-col">
+    <div className="ca-light min-h-screen bg-[#F6F7F9] text-[#111827] flex flex-col">
       {/* Sticky Assessment Header */}
-      <header className="sticky top-0 z-40 border-b border-slate-800/90 bg-slate-950/95 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-[1600px] items-center justify-between gap-3 px-4">
+      <header className="sticky top-0 z-40 border-b border-[#E4E7EC] bg-white">
+        <div className="mx-auto flex h-14 max-w-[1600px] items-center justify-between gap-3 px-4">
           <div className="min-w-0">
-            <p className="truncate text-sm font-bold text-white">{attempt.testTitle}</p>
-            <div className="flex items-center gap-2 text-[11px] text-slate-400">
+            <p className="truncate text-sm font-bold text-[#111827]">{attempt.testTitle}</p>
+            <div className="flex items-center gap-2 text-[11px] text-[#6B7280]">
               <span>{saveState}</span>
               <span>·</span>
-              <span className={tabSwitches > 0 ? 'text-amber-300 font-semibold' : ''}>
+              <span className={tabSwitches > 0 ? 'text-[#B45309] font-semibold' : ''}>
                 Tab switches: {tabSwitches}
               </span>
               {!attempt.countsForLeaderboard && (
                 <>
                   <span>·</span>
-                  <span className="text-slate-400">Practice Retake</span>
+                  <span className="text-[#6B7280]">Practice Retake</span>
                 </>
               )}
             </div>
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            <div className={`rounded-xl border px-3 py-1.5 font-mono text-sm font-bold ${
+            <div className={`rounded-lg border px-3 py-1.5 font-mono text-sm font-bold tabular-nums ${
               lowTime
-                ? 'border-rose-500/50 bg-rose-500/20 text-rose-200 animate-pulse'
-                : 'border-slate-700 bg-slate-900 text-cyan-300'
+                ? 'border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C] animate-pulse'
+                : 'border-[#E4E7EC] bg-[#F8FAFC] text-[#0F766E]'
             }`}>
               {secondsLeft !== null ? formatClock(secondsLeft) : '--:--'}
             </div>
@@ -482,7 +482,7 @@ export default function MockAttemptPage() {
             <button
               type="button"
               onClick={() => setShowSubmitModal(true)}
-              className="rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 px-4 py-2 text-xs font-bold text-slate-950 shadow-lg shadow-emerald-500/20 hover:brightness-110 transition-all"
+              className="rounded-lg bg-[#047857] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#065F46] transition-colors"
             >
               Submit Test
             </button>
@@ -490,16 +490,16 @@ export default function MockAttemptPage() {
         </div>
 
         {/* Section Tabs */}
-        <div className="border-t border-slate-800/70 bg-slate-950/70 px-4">
-          <div className="mx-auto flex max-w-[1600px] items-center gap-2 py-2">
+        <div className="border-t border-[#E4E7EC] bg-[#F8FAFC] px-4">
+          <div className="mx-auto flex max-w-[1600px] items-center gap-2 py-1.5">
             {mcqs.length > 0 && (
               <button
                 type="button"
                 onClick={() => setSection('MCQ')}
-                className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all border ${
+                className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold tabular-nums transition-colors border ${
                   section === 'MCQ'
-                    ? 'border-sky-400/50 bg-sky-500/20 text-white'
-                    : 'border-transparent text-slate-400 hover:bg-slate-900 hover:text-slate-200'
+                    ? 'border-[#99F6E4] bg-[#F0FDFA] text-[#0F766E]'
+                    : 'border-transparent text-[#4B5563] hover:bg-[#F1F3F6] hover:text-[#111827]'
                 }`}
               >
                 MCQs ({answeredCount}/{mcqs.length})
@@ -508,10 +508,10 @@ export default function MockAttemptPage() {
             <button
               type="button"
               onClick={() => setSection('CODING')}
-              className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all border ${
+              className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold tabular-nums transition-colors border ${
                 section === 'CODING'
-                  ? 'border-emerald-400/50 bg-emerald-500/20 text-white'
-                  : 'border-transparent text-slate-400 hover:bg-slate-900 hover:text-slate-200'
+                  ? 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]'
+                  : 'border-transparent text-[#4B5563] hover:bg-[#F1F3F6] hover:text-[#111827]'
               }`}
             >
               Coding Round ({attemptedCodingCount}/{codingList.length})
@@ -522,7 +522,7 @@ export default function MockAttemptPage() {
 
       {error && (
         <div className="mx-auto mt-3 max-w-[1600px] w-full px-4">
-          <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2 text-xs text-rose-300">
+          <div className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-4 py-2 text-xs text-[#B91C1C]">
             {error}
           </div>
         </div>
@@ -533,10 +533,10 @@ export default function MockAttemptPage() {
         {section === 'MCQ' && currentMcq && (
           <div className="grid grid-cols-1 lg:grid-cols-4 gap-5">
             {/* Palette */}
-            <aside className="rounded-2xl border border-slate-800/80 bg-slate-900/70 p-4 h-fit">
+            <aside className="rounded-xl border border-[#E4E7EC] bg-white p-4 h-fit shadow-sm">
               <div className="flex items-center justify-between mb-3">
-                <h2 className="text-xs font-bold uppercase tracking-wider text-slate-300">Question Palette</h2>
-                <span className="text-[11px] text-cyan-300 font-semibold">{answeredCount}/{mcqs.length}</span>
+                <h2 className="text-xs font-bold uppercase tracking-wider text-[#4B5563]">Question Palette</h2>
+                <span className="text-[11px] tabular-nums text-[#0F766E] font-semibold">{answeredCount}/{mcqs.length}</span>
               </div>
               <div className="grid grid-cols-5 gap-2">
                 {mcqs.map((m, idx) => {
@@ -547,12 +547,12 @@ export default function MockAttemptPage() {
                       key={m.code}
                       type="button"
                       onClick={() => setMcqIdx(idx)}
-                      className={`h-9 rounded-lg text-xs font-bold border transition-all ${
+                      className={`h-9 rounded-lg text-xs font-bold tabular-nums border transition-colors ${
                         isCurrent
-                          ? 'border-sky-400 bg-sky-500/30 text-white ring-2 ring-sky-500/30'
+                          ? 'border-[#0F766E] bg-[#0F766E] text-white'
                           : isAnswered
-                          ? 'border-emerald-500/50 bg-emerald-500/20 text-emerald-200'
-                          : 'border-slate-800 bg-slate-950 text-slate-400 hover:border-slate-600'
+                          ? 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]'
+                          : 'border-[#E4E7EC] bg-[#F8FAFC] text-[#4B5563] hover:border-[#CBD2DC] hover:text-[#111827]'
                       }`}
                     >
                       {idx + 1}
@@ -560,33 +560,33 @@ export default function MockAttemptPage() {
                   );
                 })}
               </div>
-              <div className="mt-4 flex flex-wrap gap-3 text-[10px] text-slate-400">
-                <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded bg-emerald-500/40" />Answered</span>
-                <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded bg-slate-800 border border-slate-700" />Unanswered</span>
+              <div className="mt-4 flex flex-wrap gap-3 text-[10px] text-[#6B7280]">
+                <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded bg-[#ECFDF5] border border-[#A7F3D0]" />Answered</span>
+                <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded bg-[#F8FAFC] border border-[#CBD2DC]" />Unanswered</span>
               </div>
             </aside>
 
             {/* Active MCQ */}
-            <section className="lg:col-span-3 rounded-2xl border border-slate-800/80 bg-slate-900/70 p-6 flex flex-col justify-between min-h-[420px]">
+            <section className="lg:col-span-3 rounded-xl border border-[#E4E7EC] bg-white p-6 flex flex-col justify-between min-h-[420px] shadow-sm">
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-slate-400">Question {mcqIdx + 1} of {mcqs.length}</span>
-                    <span className="rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-cyan-300">
+                    <span className="text-xs font-bold tabular-nums text-[#6B7280]">Question {mcqIdx + 1} of {mcqs.length}</span>
+                    <span className="rounded-full border border-[#99F6E4] bg-[#F0FDFA] px-2.5 py-0.5 text-[10px] font-semibold text-[#0F766E]">
                       {SUBJECT_LABELS[currentMcq.subject] || currentMcq.subject}
                     </span>
-                    <span className="rounded-full border border-slate-700 bg-slate-800 px-2.5 py-0.5 text-[10px] font-semibold text-slate-300">
+                    <span className="rounded-full border border-[#E4E7EC] bg-[#F1F3F6] px-2.5 py-0.5 text-[10px] font-semibold text-[#4B5563]">
                       {currentMcq.difficulty}
                     </span>
                   </div>
-                  <span className="text-[11px] font-semibold text-emerald-300">+{attempt.mcqPoints} pts</span>
+                  <span className="text-[11px] font-semibold tabular-nums text-[#047857]">+{attempt.mcqPoints} pts</span>
                 </div>
 
-                <div className="text-base text-white leading-relaxed whitespace-pre-line mb-6">
+                <div className="text-base text-[#111827] leading-relaxed whitespace-pre-line mb-6">
                   {renderFormattedText(currentMcq.question)}
                 </div>
 
-                <div className="space-y-3">
+                <div className="space-y-2.5">
                   {currentMcq.options.map((opt, optIdx) => {
                     const selected = answers[currentMcq.code] === optIdx;
                     return (
@@ -594,14 +594,14 @@ export default function MockAttemptPage() {
                         key={optIdx}
                         type="button"
                         onClick={() => handleSelectOption(currentMcq.code, optIdx)}
-                        className={`w-full text-left rounded-xl border px-4 py-3.5 text-sm flex items-start gap-3 transition-all ${
+                        className={`w-full text-left rounded-xl border px-4 py-3 text-sm flex items-start gap-3 transition-colors ${
                           selected
-                            ? 'border-sky-400 bg-sky-500/15 text-white ring-1 ring-sky-400/40'
-                            : 'border-slate-800 bg-slate-950/70 text-slate-200 hover:border-slate-600 hover:bg-slate-900'
+                            ? 'border-[#0F766E] bg-[#F0FDFA] text-[#111827]'
+                            : 'border-[#E4E7EC] bg-white text-[#374151] hover:border-[#CBD2DC] hover:bg-[#F8FAFC]'
                         }`}
                       >
                         <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-bold ${
-                          selected ? 'bg-sky-400 text-slate-950' : 'bg-slate-800 text-slate-300'
+                          selected ? 'bg-[#0F766E] text-white' : 'bg-[#F1F3F6] text-[#4B5563]'
                         }`}>
                           {String.fromCharCode(65 + optIdx)}
                         </span>
@@ -612,12 +612,12 @@ export default function MockAttemptPage() {
                 </div>
               </div>
 
-              <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800/80 pt-4">
+              <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[#E4E7EC] pt-4">
                 <button
                   type="button"
                   onClick={() => handleClearOption(currentMcq.code)}
                   disabled={answers[currentMcq.code] === undefined}
-                  className="rounded-xl border border-slate-700 px-3.5 py-2 text-xs font-semibold text-slate-300 hover:bg-slate-800 disabled:opacity-40"
+                  className="rounded-lg border border-[#CBD2DC] bg-white px-3.5 py-2 text-xs font-semibold text-[#4B5563] hover:bg-[#F1F3F6] hover:text-[#111827] disabled:opacity-40"
                 >
                   Clear Choice
                 </button>
@@ -626,7 +626,7 @@ export default function MockAttemptPage() {
                     type="button"
                     onClick={() => setMcqIdx((i) => Math.max(0, i - 1))}
                     disabled={mcqIdx === 0}
-                    className="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700 disabled:opacity-40"
+                    className="rounded-lg border border-[#CBD2DC] bg-white px-4 py-2 text-xs font-semibold text-[#111827] hover:bg-[#F1F3F6] disabled:opacity-40"
                   >
                     ← Prev
                   </button>
@@ -634,7 +634,7 @@ export default function MockAttemptPage() {
                     <button
                       type="button"
                       onClick={() => setMcqIdx((i) => Math.min(mcqs.length - 1, i + 1))}
-                      className="rounded-xl bg-sky-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-sky-400"
+                      className="rounded-lg bg-[#0F766E] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0D645E]"
                     >
                       Next →
                     </button>
@@ -642,7 +642,7 @@ export default function MockAttemptPage() {
                     <button
                       type="button"
                       onClick={() => setSection('CODING')}
-                      className="rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400"
+                      className="rounded-lg bg-[#047857] px-4 py-2 text-xs font-semibold text-white hover:bg-[#065F46]"
                     >
                       Go to Coding Round →
                     </button>
@@ -669,19 +669,19 @@ export default function MockAttemptPage() {
                         setActiveCodingIdx(idx);
                         setRunOutput(null);
                       }}
-                      className={`rounded-xl border px-3.5 py-2 text-xs font-semibold transition-all flex items-center gap-2 ${
+                      className={`rounded-lg border px-3.5 py-2 text-xs font-semibold transition-colors flex items-center gap-2 ${
                         active
-                          ? 'border-emerald-400/50 bg-emerald-500/15 text-white'
-                          : 'border-slate-800 bg-slate-900/70 text-slate-300 hover:border-slate-700'
+                          ? 'border-[#99F6E4] bg-[#F0FDFA] text-[#0F766E]'
+                          : 'border-[#E4E7EC] bg-white text-[#374151] hover:border-[#CBD2DC]'
                       }`}
                     >
                       <span>Q{idx + 1}: {cp.title}</span>
-                      <span className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
+                      <span className={`rounded px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${
                         prog.bestStatus === 'ACCEPTED'
-                          ? 'bg-emerald-500/25 text-emerald-300'
+                          ? 'bg-[#ECFDF5] text-[#047857]'
                           : prog.attempts > 0
-                          ? 'bg-amber-500/20 text-amber-300'
-                          : 'bg-slate-800 text-slate-400'
+                          ? 'bg-[#FFFBEB] text-[#B45309]'
+                          : 'bg-[#F1F3F6] text-[#6B7280]'
                       }`}>
                         {prog.earnedPoints || 0}/{cp.points} pts
                       </span>
@@ -690,16 +690,16 @@ export default function MockAttemptPage() {
                 })}
               </div>
 
-              <div className="flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900 p-1">
+              <div className="flex items-center gap-1 rounded-lg border border-[#E4E7EC] bg-[#F1F3F6] p-1">
                 {['java', 'python', 'cpp'].map((lang) => (
                   <button
                     key={lang}
                     type="button"
                     onClick={() => setLanguage(lang)}
-                    className={`rounded-lg px-3 py-1 text-xs font-semibold transition-all ${
+                    className={`rounded-md px-3 py-1 text-xs font-semibold transition-colors ${
                       language === lang
-                        ? 'bg-sky-500/20 text-sky-300 ring-1 ring-sky-400/40'
-                        : 'text-slate-400 hover:text-white'
+                        ? 'bg-[#0F766E] text-white'
+                        : 'text-[#4B5563] hover:text-[#111827]'
                     }`}
                   >
                     {lang === 'cpp' ? 'C++' : lang.charAt(0).toUpperCase() + lang.slice(1)}
@@ -710,45 +710,45 @@ export default function MockAttemptPage() {
 
             {/* Split Problem & Editor */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-              <div className="lg:col-span-5 rounded-2xl border border-slate-800/80 bg-slate-900/70 p-5 overflow-y-auto max-h-[70vh] space-y-4">
+              <div className="lg:col-span-5 rounded-xl border border-[#E4E7EC] bg-white p-5 overflow-y-auto max-h-[70vh] space-y-4 shadow-sm">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="text-lg font-bold text-white">{activeCoding.title}</h2>
-                  <span className="rounded-full border border-slate-700 bg-slate-800 px-2.5 py-0.5 text-[10px] font-semibold text-slate-300">
+                  <h2 className="text-lg font-bold text-[#111827]">{activeCoding.title}</h2>
+                  <span className="rounded-full border border-[#E4E7EC] bg-[#F1F3F6] px-2.5 py-0.5 text-[10px] font-semibold text-[#4B5563]">
                     {activeCoding.difficulty}
                   </span>
-                  <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-300">
+                  <span className="rounded-full border border-[#A7F3D0] bg-[#ECFDF5] px-2.5 py-0.5 text-[10px] font-semibold tabular-nums text-[#047857]">
                     {activeCoding.points} pts (partial credit)
                   </span>
                 </div>
 
                 {activeProblem ? (
                   <>
-                    <div className="text-sm text-slate-200 whitespace-pre-line leading-relaxed">
+                    <div className="text-sm text-[#374151] whitespace-pre-line leading-relaxed">
                       {activeProblem.description}
                     </div>
                     {activeProblem.constraints && (
                       <div>
-                        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Constraints</p>
-                        <pre className="rounded-xl border border-slate-800 bg-slate-950/80 p-3 font-mono text-xs text-slate-300 whitespace-pre-wrap">
+                        <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1.5">Constraints</p>
+                        <pre className="rounded-lg border border-[#E4E7EC] bg-[#F1F3F6] p-3 font-mono text-xs text-[#374151] whitespace-pre-wrap">
                           {activeProblem.constraints}
                         </pre>
                       </div>
                     )}
                     {activeProblem.sampleTestCases && activeProblem.sampleTestCases.length > 0 && (
                       <div className="space-y-3">
-                        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Sample Cases</p>
+                        <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6B7280]">Sample Cases</p>
                         {activeProblem.sampleTestCases.map((tc, i) => (
-                          <div key={tc.id || i} className="rounded-xl border border-slate-800 bg-slate-950/80 p-3 space-y-2 text-xs">
-                            <p className="font-semibold text-cyan-300">Example {i + 1}</p>
-                            <pre className="rounded bg-slate-900 p-2 font-mono text-slate-200 overflow-x-auto">{tc.input}</pre>
-                            <pre className="rounded bg-slate-900 p-2 font-mono text-emerald-300 overflow-x-auto">{tc.expectedOutput}</pre>
+                          <div key={tc.id || i} className="rounded-lg border border-[#E4E7EC] bg-[#F8FAFC] p-3 space-y-2 text-xs">
+                            <p className="font-semibold text-[#111827]">Example {i + 1}</p>
+                            <pre className="rounded-md border border-[#E4E7EC] bg-white p-2 font-mono text-[#111827] overflow-x-auto">{tc.input}</pre>
+                            <pre className="rounded-md border border-[#E4E7EC] bg-white p-2 font-mono text-[#047857] overflow-x-auto">{tc.expectedOutput}</pre>
                           </div>
                         ))}
                       </div>
                     )}
                   </>
                 ) : (
-                  <p className="text-xs text-slate-400">Loading problem statement...</p>
+                  <p className="text-xs text-[#6B7280]">Loading problem statement...</p>
                 )}
               </div>
 
@@ -777,23 +777,23 @@ export default function MockAttemptPage() {
                 </div>
 
                 {runOutput && (
-                  <div className={`rounded-2xl border p-4 text-xs ${
+                  <div className={`rounded-xl border p-4 text-xs ${
                     runOutput.status === 'ACCEPTED' || runOutput.status === 'SUCCESS'
-                      ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-200'
+                      ? 'border-[#A7F3D0] bg-[#ECFDF5] text-[#065F46]'
                       : runOutput.status === 'RUNNING'
-                      ? 'border-sky-500/40 bg-sky-500/10 text-sky-200'
-                      : 'border-rose-500/40 bg-rose-500/10 text-rose-200'
+                      ? 'border-[#BFDBFE] bg-[#EFF6FF] text-[#1D4ED8]'
+                      : 'border-[#FECACA] bg-[#FEF2F2] text-[#991B1B]'
                   }`}>
                     <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
                       <span className="font-bold uppercase tracking-wider">{runOutput.status.replace(/_/g, ' ')}</span>
                       {runOutput.totalCount > 0 && (
-                        <span className="font-semibold">
+                        <span className="font-semibold tabular-nums">
                           Passed {runOutput.passedCount}/{runOutput.totalCount} · +{runOutput.earnedPoints}/{runOutput.maxPoints} pts
                         </span>
                       )}
                     </div>
                     {runOutput.text && (
-                      <pre className="mt-1.5 whitespace-pre-wrap font-mono text-[11px] opacity-90 max-h-36 overflow-y-auto">
+                      <pre className="mt-1.5 whitespace-pre-wrap font-mono text-[11px] max-h-36 overflow-y-auto">
                         {runOutput.text}
                       </pre>
                     )}
@@ -808,35 +808,35 @@ export default function MockAttemptPage() {
       {/* Confirm Submit Modal */}
       {showSubmitModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
           onClick={() => !submitting && setShowSubmitModal(false)}
         >
           <div
-            className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-950 p-6 shadow-2xl"
+            className="w-full max-w-md rounded-xl border border-[#E4E7EC] bg-white p-6 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <h2 className="text-lg font-bold text-white mb-2">Submit Mock Test?</h2>
-            <p className="text-xs text-slate-400 mb-4">
+            <h2 className="text-lg font-bold text-[#111827] mb-2">Submit Mock Test?</h2>
+            <p className="text-xs text-[#4B5563] mb-4">
               Once submitted, your answers are locked and your full scorecard & explanations will open.
             </p>
-            <div className="space-y-2 rounded-xl border border-slate-800 bg-slate-900/70 p-3.5 text-xs mb-4">
+            <div className="space-y-2 rounded-lg border border-[#E4E7EC] bg-[#F8FAFC] p-3.5 text-xs mb-4 tabular-nums">
               {mcqs.length > 0 && (
                 <div className="flex justify-between">
-                  <span className="text-slate-400">MCQs answered</span>
-                  <span className="font-bold text-white">{answeredCount}/{mcqs.length}</span>
+                  <span className="text-[#4B5563]">MCQs answered</span>
+                  <span className="font-bold text-[#111827]">{answeredCount}/{mcqs.length}</span>
                 </div>
               )}
               <div className="flex justify-between">
-                <span className="text-slate-400">Coding problems submitted</span>
-                <span className="font-bold text-white">{attemptedCodingCount}/{codingList.length}</span>
+                <span className="text-[#4B5563]">Coding problems submitted</span>
+                <span className="font-bold text-[#111827]">{attemptedCodingCount}/{codingList.length}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">Time remaining</span>
-                <span className="font-mono font-bold text-cyan-300">{formatClock(secondsLeft)}</span>
+                <span className="text-[#4B5563]">Time remaining</span>
+                <span className="font-mono font-bold text-[#0F766E]">{formatClock(secondsLeft)}</span>
               </div>
             </div>
             {(isCodeSubmitting || isRunning) && (
-              <p className="mb-3 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-200">
+              <p className="mb-3 rounded-lg border border-[#FDE68A] bg-[#FFFBEB] px-3 py-2 text-[11px] text-[#B45309]">
                 A coding submission is still grading — wait a few seconds so its test cases count.
               </p>
             )}
@@ -845,7 +845,7 @@ export default function MockAttemptPage() {
                 type="button"
                 disabled={submitting}
                 onClick={() => setShowSubmitModal(false)}
-                className="rounded-xl border border-slate-700 px-4 py-2 text-xs font-semibold text-slate-300 hover:bg-slate-800"
+                className="rounded-lg border border-[#CBD2DC] bg-white px-4 py-2 text-xs font-semibold text-[#111827] hover:bg-[#F1F3F6]"
               >
                 Keep Working
               </button>
@@ -853,7 +853,7 @@ export default function MockAttemptPage() {
                 type="button"
                 disabled={submitting}
                 onClick={performSubmit}
-                className="rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 px-4 py-2 text-xs font-bold text-slate-950 hover:brightness-110 disabled:opacity-60"
+                className="rounded-lg bg-[#047857] px-4 py-2 text-xs font-semibold text-white hover:bg-[#065F46] disabled:opacity-60"
               >
                 {submitting ? 'Submitting...' : 'Confirm Submit'}
               </button>

@@ -8,17 +8,17 @@ import { getProblemStarterCode } from '../utils/starterCodeTemplates';
 import { api } from '../services/api';
 
 const STATUS_META = {
-  ACCEPTED: { label: 'Accepted', tone: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' },
-  SUCCESS: { label: 'Success', tone: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' },
-  WRONG_ANSWER: { label: 'Wrong Answer', tone: 'bg-rose-500/15 text-rose-300 border-rose-500/30' },
-  COMPILE_ERROR: { label: 'Compile Error', tone: 'bg-rose-500/15 text-rose-300 border-rose-500/30' },
-  COMPILATION_ERROR: { label: 'Compilation Error', tone: 'bg-rose-500/15 text-rose-300 border-rose-500/30' },
-  RUNTIME_ERROR: { label: 'Runtime Error', tone: 'bg-rose-500/15 text-rose-300 border-rose-500/30' },
-  TIME_LIMIT_EXCEEDED: { label: 'Time Limit Exceeded', tone: 'bg-amber-500/15 text-amber-300 border-amber-500/30' },
-  TIMEOUT: { label: 'Timeout', tone: 'bg-amber-500/15 text-amber-300 border-amber-500/30' },
-  ERROR: { label: 'Error', tone: 'bg-rose-500/15 text-rose-300 border-rose-500/30' },
-  PENDING: { label: 'Pending', tone: 'bg-sky-500/15 text-sky-300 border-sky-500/30' },
-  RUNNING: { label: 'Running', tone: 'bg-sky-500/15 text-sky-300 border-sky-500/30' },
+  ACCEPTED: { label: 'Accepted', tone: 'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]' },
+  SUCCESS: { label: 'Success', tone: 'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]' },
+  WRONG_ANSWER: { label: 'Wrong Answer', tone: 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]' },
+  COMPILE_ERROR: { label: 'Compile Error', tone: 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]' },
+  COMPILATION_ERROR: { label: 'Compilation Error', tone: 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]' },
+  RUNTIME_ERROR: { label: 'Runtime Error', tone: 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]' },
+  TIME_LIMIT_EXCEEDED: { label: 'Time Limit Exceeded', tone: 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]' },
+  TIMEOUT: { label: 'Timeout', tone: 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]' },
+  ERROR: { label: 'Error', tone: 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]' },
+  PENDING: { label: 'Pending', tone: 'bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE]' },
+  RUNNING: { label: 'Running', tone: 'bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE]' },
 };
 
 const LANGUAGE_LABELS = {
@@ -74,6 +74,17 @@ function EditorPage() {
   const userMenuRef = useRef(null);
   const splitContainerRef = useRef(null);
   const rightPaneRef = useRef(null);
+  const activeVerdictCleanupsRef = useRef(new Set());
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      activeVerdictCleanupsRef.current.forEach((cancel) => cancel());
+      activeVerdictCleanupsRef.current.clear();
+    };
+  }, []);
 
   // Window resize listener for responsive layout
   useEffect(() => {
@@ -373,19 +384,31 @@ function EditorPage() {
     const eventSource = api.streamSubmissionStatus(submissionId);
 
     const cleanup = () => {
+      clearTimeout(timeoutId);
       if (fallbackInterval) {
         clearInterval(fallbackInterval);
         fallbackInterval = null;
       }
       eventSource.close();
+      activeVerdictCleanupsRef.current.delete(cancelSubscription);
+    };
+
+    const cancelSubscription = () => {
+      if (settled) return;
+      settled = true;
+      cleanup();
     };
 
     const timeoutId = setTimeout(() => {
       if (settled) return;
       settled = true;
       cleanup();
-      onFailure(new Error('Execution timed out after 60 seconds.'));
+      if (isMountedRef.current) {
+        onFailure(new Error('Execution timed out after 60 seconds.'));
+      }
     }, 60000);
+
+    activeVerdictCleanupsRef.current.add(cancelSubscription);
 
     const finish = (rawResult) => {
       if (settled) return;
@@ -398,9 +421,10 @@ function EditorPage() {
         return; // Ignore non-terminal or stale events
       }
       settled = true;
-      clearTimeout(timeoutId);
       cleanup();
-      onFinalResult(normalized);
+      if (isMountedRef.current) {
+        onFinalResult(normalized);
+      }
     };
 
     eventSource.addEventListener('verdict', (event) => {
@@ -425,9 +449,10 @@ function EditorPage() {
           } catch (err) {
             if (!settled) {
               settled = true;
-              clearTimeout(timeoutId);
               cleanup();
-              onFailure(err);
+              if (isMountedRef.current) {
+                onFailure(err);
+              }
             }
           }
         }, 2000);
@@ -438,15 +463,17 @@ function EditorPage() {
   const applyResult = (result) => {
     if (typeof result === 'string') {
       const detected = detectStatus(result);
+      const isOk = detected === 'SUCCESS' || detected === 'ACCEPTED';
       setStatus(detected);
-      setStdout(detected === 'SUCCESS' ? result : '');
-      setStderr(detected === 'SUCCESS' ? '' : result);
+      setStdout(isOk ? result : '');
+      setStderr(isOk ? '' : result);
       return;
     }
 
     const nextStatus = result.status || detectStatus(result.output || '');
-    const resolvedStdout = result.stdout ?? (nextStatus === 'SUCCESS' ? (result.output || '') : '');
-    const resolvedStderr = result.stderr ?? (nextStatus === 'SUCCESS' ? '' : (result.output || ''));
+    const isOk = nextStatus === 'SUCCESS' || nextStatus === 'ACCEPTED';
+    const resolvedStdout = result.stdout ?? (isOk ? (result.output || '') : '');
+    const resolvedStderr = result.stderr ?? (isOk ? '' : (result.output || ''));
 
     setStatus(nextStatus);
     setStdout(resolvedStdout);
@@ -472,10 +499,13 @@ function EditorPage() {
           result.submissionId,
           async (statusResult) => {
             applyResult(statusResult);
+            setIsRunning(false);
             historyRef.current?.refresh?.();
             try {
               const userInfo = await api.getUserInfo();
-              setStreak(userInfo.streakCount || 0);
+              if (isMountedRef.current) {
+                setStreak(userInfo.streakCount || 0);
+              }
             } catch (e) {
               console.error('Failed to update streak after run:', e);
             }
@@ -486,11 +516,13 @@ function EditorPage() {
             setStderr(message);
             setStatus(message.includes('timed out') ? 'TIMEOUT' : 'ERROR');
             setExecutionTime(0);
+            setIsRunning(false);
           }
         );
       } else {
         // Fallback for synchronous execution
         applyResult(result);
+        setIsRunning(false);
         historyRef.current?.refresh?.();
       }
     } catch (error) {
@@ -507,7 +539,6 @@ function EditorPage() {
         setStatus('ERROR');
         setExecutionTime(0);
       }
-    } finally {
       setIsRunning(false);
     }
   };
@@ -606,40 +637,36 @@ function EditorPage() {
   const isProblemMode = Boolean(problemId);
 
   return (
-    <div className="h-screen overflow-hidden bg-[#0b1120] text-slate-100">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(59,130,246,0.14),transparent_35%),radial-gradient(circle_at_top_right,rgba(16,185,129,0.10),transparent_30%),linear-gradient(to_bottom,rgba(15,23,42,0.96),rgba(2,6,23,1))] pointer-events-none" />
-
+    <div className="ca-light h-screen overflow-hidden bg-[#F6F7F9] text-[#111827]">
       <div className={`relative flex h-full flex-col ${(isDragging || isVerticalDragging) ? 'select-none' : ''}`}>
-        <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-xl">
-          <div className="mx-auto flex h-16 w-full max-w-[1600px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-            <div className="flex min-w-0 items-center gap-6">
-              <Link to="/home" className="flex items-center gap-3 group">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-sky-500/30 bg-sky-500/10 text-sky-400 shadow-lg shadow-sky-500/10 transition-all group-hover:border-sky-400/60 group-hover:bg-sky-500/20">
-                  <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <header className="sticky top-0 z-30 border-b border-[#E4E7EC] bg-white">
+          <div className="mx-auto flex h-14 w-full max-w-[1600px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+            <div className="flex min-w-0 items-center gap-5">
+              <Link to="/home" className="flex items-center gap-2.5 group">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0F766E] text-white transition-colors group-hover:bg-[#0D645E]">
+                  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
                     <path d="M16 18l6-6-6-6" strokeLinecap="round" strokeLinejoin="round" />
                     <path d="M8 6l-6 6 6 6" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-lg font-bold tracking-tight text-white group-hover:text-sky-300 transition-colors">
-                      CodeArena
-                    </span>
-                    <span className="rounded-full border border-sky-500/30 bg-sky-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-sky-300">
-                      DSA Platform
-                    </span>
-                  </div>
+                <div className="flex items-center gap-2">
+                  <span className="text-base font-bold tracking-tight text-[#111827]">
+                    CodeArena
+                  </span>
+                  <span className="hidden sm:inline-flex rounded-full border border-[#99F6E4] bg-[#F0FDFA] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#0F766E]">
+                    DSA Platform
+                  </span>
                 </div>
               </Link>
 
-              {/* Primary Navigation matching Navbar exactly */}
-              <nav className="flex items-center gap-1.5 border-l border-slate-800 pl-4 sm:pl-6">
+              {/* Primary Navigation */}
+              <nav className="flex items-center gap-1 border-l border-[#E4E7EC] pl-4 sm:pl-5">
                 <Link
                   to="/home"
-                  className="flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all text-slate-400 hover:bg-slate-900/60 hover:text-slate-200"
+                  className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors text-[#4B5563] hover:bg-[#F1F3F6] hover:text-[#111827]"
                   title="Dashboard"
                 >
-                  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                     <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
                     <polyline points="9 22 9 12 15 12 15 22" />
                   </svg>
@@ -648,14 +675,14 @@ function EditorPage() {
 
                 <Link
                   to="/problems"
-                  className={`flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all ${
+                  className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                     isProblemsActive
-                      ? 'border border-sky-500/40 bg-sky-500/20 text-white shadow-md shadow-sky-500/15 ring-1 ring-sky-400/30'
-                      : 'text-slate-400 hover:bg-slate-900/60 hover:text-slate-200'
+                      ? 'border border-[#99F6E4] bg-[#F0FDFA] text-[#0F766E]'
+                      : 'text-[#4B5563] hover:bg-[#F1F3F6] hover:text-[#111827]'
                   }`}
                   title="Browse DSA Problems"
                 >
-                  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                     <polyline points="16 18 22 12 16 6" />
                     <polyline points="8 6 2 12 8 18" />
                   </svg>
@@ -664,14 +691,14 @@ function EditorPage() {
 
                 <Link
                   to="/editor"
-                  className={`flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all ${
+                  className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                     !isProblemsActive
-                      ? 'border border-sky-500/40 bg-sky-500/20 text-white shadow-md shadow-sky-500/15 ring-1 ring-sky-400/30'
-                      : 'text-slate-400 hover:bg-slate-900/60 hover:text-slate-200'
+                      ? 'border border-[#99F6E4] bg-[#F0FDFA] text-[#0F766E]'
+                      : 'text-[#4B5563] hover:bg-[#F1F3F6] hover:text-[#111827]'
                   }`}
                   title="Code Editor"
                 >
-                  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                     <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
                     <line x1="8" y1="21" x2="16" y2="21" />
                     <line x1="12" y1="17" x2="12" y2="21" />
@@ -681,18 +708,18 @@ function EditorPage() {
               </nav>
             </div>
 
-            <div className="flex items-center gap-3">
-              <div className="flex items-center gap-1 rounded-full border border-slate-800 bg-slate-900/70 px-1.5 py-1.5">
+            <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-0.5 rounded-lg border border-[#E4E7EC] bg-[#F1F3F6] p-0.5">
                 {['java', 'python', 'cpp'].map((lang) => (
                   <button
                     key={lang}
                     type="button"
                     onClick={() => handleLanguageChange(lang)}
-                    disabled={isRunning}
-                    className={`relative px-4 py-1.5 text-sm font-medium transition-all duration-200 rounded-lg ${
+                    disabled={isRunning || isSubmitting}
+                    className={`px-3 py-1 text-xs font-semibold transition-colors rounded-md ${
                       language === lang
-                        ? 'bg-gradient-to-r from-sky-500 to-cyan-400 text-slate-950 shadow-lg shadow-sky-500/20'
-                        : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
+                        ? 'bg-[#0F766E] text-white shadow-sm'
+                        : 'text-[#4B5563] hover:text-[#111827]'
                     } disabled:cursor-not-allowed disabled:opacity-50`}
                   >
                     {LANGUAGE_LABELS[lang] || lang}
@@ -700,26 +727,26 @@ function EditorPage() {
                 ))}
               </div>
 
-              <div className="hidden items-center gap-2 rounded-full border border-orange-500/30 bg-orange-500/10 px-3 py-1.5 text-xs font-semibold text-orange-300 md:flex">
-                <span className="text-lg">🔥</span>
+              <div className="hidden items-center gap-1.5 rounded-full border border-[#FDE68A] bg-[#FFFBEB] px-2.5 py-1 text-xs font-semibold tabular-nums text-[#B45309] md:flex">
+                <span>🔥</span>
                 <span>{streak} day streak</span>
               </div>
 
-              <div className="hidden items-center gap-2 rounded-full border border-slate-800 bg-slate-900/70 px-3 py-1.5 text-xs text-slate-300 md:flex">
-                <span className="h-2 w-2 rounded-full bg-emerald-400" />
+              <div className="hidden items-center gap-1.5 rounded-full border border-[#E4E7EC] bg-[#F8FAFC] px-2.5 py-1 text-xs text-[#4B5563] md:flex">
+                <span className={`h-2 w-2 rounded-full ${isRunning ? 'bg-[#1D4ED8] animate-pulse' : 'bg-[#047857]'}`} />
                 {isRunning ? 'Running' : 'Ready'}
               </div>
 
               {/* User profile & Sign Out */}
               {user ? (
-                <div className="flex items-center gap-3 border-l border-slate-800 pl-3">
+                <div className="flex items-center gap-2.5 border-l border-[#E4E7EC] pl-2.5">
                   <div className="hidden sm:flex flex-col text-right">
-                    <span className="text-xs font-semibold text-slate-200 leading-none">{user?.username || 'Developer'}</span>
-                    <span className="text-[11px] text-slate-400 truncate max-w-[130px] mt-1 leading-none">{user?.email}</span>
+                    <span className="text-xs font-semibold text-[#111827] leading-none">{user?.username || 'Developer'}</span>
+                    <span className="text-[11px] text-[#6B7280] truncate max-w-[130px] mt-1 leading-none">{user?.email}</span>
                   </div>
                   <button
                     onClick={handleLogout}
-                    className="rounded-xl border border-slate-700 bg-slate-900/80 px-3 py-1.5 text-xs font-medium text-slate-300 hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-300 transition-all"
+                    className="rounded-lg border border-[#CBD2DC] bg-white px-2.5 py-1.5 text-xs font-medium text-[#4B5563] hover:border-[#FECACA] hover:bg-[#FEF2F2] hover:text-[#B91C1C] transition-colors"
                   >
                     Sign Out
                   </button>
@@ -727,7 +754,7 @@ function EditorPage() {
               ) : (
                 <Link
                   to="/login"
-                  className="rounded-xl border border-sky-500/30 bg-sky-500/15 px-3.5 py-1.5 text-xs font-semibold text-sky-200 shadow-sm hover:border-sky-400/50 hover:bg-sky-500/25 transition-all"
+                  className="rounded-lg bg-[#0F766E] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#0D645E] transition-colors"
                 >
                   Sign In
                 </Link>
@@ -736,7 +763,7 @@ function EditorPage() {
           </div>
         </header>
 
-        <main className="relative mx-auto flex w-full max-w-[1600px] flex-1 min-h-0 flex-col gap-3 overflow-hidden p-3 sm:p-4 lg:p-5">
+        <main className="relative mx-auto flex w-full max-w-[1600px] flex-1 min-h-0 flex-col gap-3 overflow-hidden p-3 sm:p-4">
           {isProblemMode ? (
             /* Split-pane layout with draggable divider when problemId is present */
             <div
@@ -767,15 +794,19 @@ function EditorPage() {
 
               {/* Draggable Vertical Divider between Problem and Editor */}
               <div
+                role="separator"
+                aria-orientation="vertical"
+                aria-label="Resize problem statement and editor panels"
                 onMouseDown={handleMouseDown}
+                onTouchStart={handleTouchStart}
                 className={`hidden lg:flex w-3 shrink-0 cursor-col-resize items-center justify-center select-none group z-10 transition-colors ${
-                  isDragging ? 'bg-sky-500/20' : 'hover:bg-sky-500/10'
+                  isDragging ? 'bg-[#0F766E]/10' : 'hover:bg-[#0F766E]/5'
                 }`}
                 title="Drag to resize panels"
               >
                 <div
                   className={`h-12 w-1 rounded-full transition-colors ${
-                    isDragging ? 'bg-sky-400' : 'bg-slate-700 group-hover:bg-sky-400'
+                    isDragging ? 'bg-[#0F766E]' : 'bg-[#CBD2DC] group-hover:bg-[#0F766E]'
                   }`}
                 />
               </div>
@@ -822,46 +853,49 @@ function EditorPage() {
 
                 {/* Draggable Horizontal Divider between Editor and Console Drawer */}
                 <div
+                  role="separator"
+                  aria-orientation="horizontal"
+                  aria-label="Resize editor and console panels"
                   onMouseDown={handleVerticalMouseDown}
                   onTouchStart={handleVerticalTouchStart}
                   style={{ cursor: 'ns-resize' }}
                   className={`my-0.5 flex h-2.5 w-full shrink-0 cursor-ns-resize items-center justify-center select-none group z-10 transition-colors ${
-                    isVerticalDragging ? 'bg-sky-500/20' : 'hover:bg-sky-500/10'
+                    isVerticalDragging ? 'bg-[#0F766E]/10' : 'hover:bg-[#0F766E]/5'
                   }`}
                   title="Drag up or down to resize editor and console"
                 >
                   <div
                     className={`h-1 w-12 rounded-full transition-colors ${
-                      isVerticalDragging ? 'bg-sky-400' : 'bg-slate-700 group-hover:bg-sky-400'
+                      isVerticalDragging ? 'bg-[#0F766E]' : 'bg-[#CBD2DC] group-hover:bg-[#0F766E]'
                     }`}
                   />
                 </div>
 
                 {/* Bottom Console Drawer: Testcase (stdin), Result, History */}
                 <div
-                  className={`flex flex-col overflow-hidden rounded-3xl border border-slate-800 bg-slate-950/90 shadow-2xl backdrop-blur ${
+                  className={`flex flex-col overflow-hidden rounded-xl border border-[#E4E7EC] bg-white shadow-sm ${
                     isConsoleCollapsed ? 'shrink-0' : 'flex-1 min-h-[120px]'
                   }`}
                 >
-                  <div className="flex shrink-0 items-center justify-between border-b border-slate-800 bg-slate-900/70 px-4 py-2 sm:px-5">
-                    <div className="flex items-center gap-1.5">
+                  <div className="flex shrink-0 items-center justify-between border-b border-[#E4E7EC] bg-[#F8FAFC] px-3 py-1.5 sm:px-4">
+                    <div className="flex items-center gap-1 overflow-x-auto">
                       <button
                         type="button"
                         onClick={() => {
                           setActiveConsoleTab('input');
                           setIsConsoleCollapsed(false);
                         }}
-                        className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
+                        className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
                           activeConsoleTab === 'input' && !isConsoleCollapsed
-                            ? 'bg-slate-800 text-sky-300 shadow'
-                            : 'text-slate-400 hover:text-slate-200'
+                            ? 'border border-[#99F6E4] bg-[#F0FDFA] text-[#0F766E]'
+                            : 'text-[#4B5563] hover:bg-[#F1F3F6] hover:text-[#111827]'
                         }`}
                       >
                         <svg className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
                           <path fillRule="evenodd" d="M3 4.5A1.5 1.5 0 014.5 3h11A1.5 1.5 0 0117 4.5v11a1.5 1.5 0 01-1.5 1.5h-11A1.5 1.5 0 013 15.5v-11zm3.75 3a.75.75 0 000 1.5h6.5a.75.75 0 000-1.5h-6.5zm0 3a.75.75 0 000 1.5h6.5a.75.75 0 000-1.5h-6.5z" clipRule="evenodd" />
                         </svg>
                         <span>Testcase (stdin)</span>
-                        {input && <span className="h-1.5 w-1.5 rounded-full bg-sky-400" />}
+                        {input && <span className="h-1.5 w-1.5 rounded-full bg-[#0F766E]" />}
                       </button>
 
                       <button
@@ -870,10 +904,10 @@ function EditorPage() {
                           setActiveConsoleTab('output');
                           setIsConsoleCollapsed(false);
                         }}
-                        className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
+                        className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
                           activeConsoleTab === 'output' && !isConsoleCollapsed
-                            ? 'bg-slate-800 text-sky-300 shadow'
-                            : 'text-slate-400 hover:text-slate-200'
+                            ? 'border border-[#99F6E4] bg-[#F0FDFA] text-[#0F766E]'
+                            : 'text-[#4B5563] hover:bg-[#F1F3F6] hover:text-[#111827]'
                         }`}
                       >
                         <svg className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
@@ -883,7 +917,7 @@ function EditorPage() {
                         {status && (
                           <span
                             className={`h-1.5 w-1.5 rounded-full ${
-                              status === 'SUCCESS' ? 'bg-emerald-400' : 'bg-rose-400'
+                              status === 'SUCCESS' || status === 'ACCEPTED' ? 'bg-[#047857]' : 'bg-[#DC2626]'
                             }`}
                           />
                         )}
@@ -895,10 +929,10 @@ function EditorPage() {
                           setActiveConsoleTab('evaluation');
                           setIsConsoleCollapsed(false);
                         }}
-                        className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
+                        className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
                           activeConsoleTab === 'evaluation' && !isConsoleCollapsed
-                            ? 'bg-slate-800 text-sky-300 shadow'
-                            : 'text-slate-400 hover:text-slate-200'
+                            ? 'border border-[#99F6E4] bg-[#F0FDFA] text-[#0F766E]'
+                            : 'text-[#4B5563] hover:bg-[#F1F3F6] hover:text-[#111827]'
                         }`}
                       >
                         <svg className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
@@ -907,14 +941,14 @@ function EditorPage() {
                         <span>Submit Result</span>
                         {isSubmitting && (
                           <span className="relative flex h-2 w-2">
-                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#047857] opacity-75"></span>
+                            <span className="relative inline-flex rounded-full h-2 w-2 bg-[#047857]"></span>
                           </span>
                         )}
                         {!isSubmitting && submissionResult?.status && (
                           <span
                             className={`h-1.5 w-1.5 rounded-full ${
-                              submissionResult.status === 'ACCEPTED' ? 'bg-emerald-400' : 'bg-rose-400'
+                              submissionResult.status === 'ACCEPTED' ? 'bg-[#047857]' : 'bg-[#DC2626]'
                             }`}
                           />
                         )}
@@ -926,10 +960,10 @@ function EditorPage() {
                           setActiveConsoleTab('history');
                           setIsConsoleCollapsed(false);
                         }}
-                        className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
+                        className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
                           activeConsoleTab === 'history' && !isConsoleCollapsed
-                            ? 'bg-slate-800 text-sky-300 shadow'
-                            : 'text-slate-400 hover:text-slate-200'
+                            ? 'border border-[#99F6E4] bg-[#F0FDFA] text-[#0F766E]'
+                            : 'text-[#4B5563] hover:bg-[#F1F3F6] hover:text-[#111827]'
                         }`}
                       >
                         <svg className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
@@ -939,21 +973,21 @@ function EditorPage() {
                       </button>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 shrink-0 ml-2">
                       {activeConsoleTab === 'output' && executionTime !== null && !isConsoleCollapsed && (
-                        <span className="hidden sm:inline-block rounded-md border border-slate-800 bg-slate-900 px-2 py-0.5 text-[11px] text-slate-400">
+                        <span className="hidden sm:inline-block rounded-md border border-[#E4E7EC] bg-white px-2 py-0.5 text-[11px] font-mono tabular-nums text-[#4B5563]">
                           {executionTime} ms
                         </span>
                       )}
                       {activeConsoleTab === 'evaluation' && submissionResult?.executionTimeMs !== undefined && submissionResult?.executionTimeMs !== null && !isConsoleCollapsed && (
-                        <span className="hidden sm:inline-block rounded-md border border-slate-800 bg-slate-900 px-2 py-0.5 text-[11px] text-slate-400">
+                        <span className="hidden sm:inline-block rounded-md border border-[#E4E7EC] bg-white px-2 py-0.5 text-[11px] font-mono tabular-nums text-[#4B5563]">
                           {submissionResult.executionTimeMs} ms
                         </span>
                       )}
                       <button
                         type="button"
                         onClick={() => setIsConsoleCollapsed(!isConsoleCollapsed)}
-                        className="flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900/60 px-2.5 py-1 text-xs text-slate-400 hover:border-slate-700 hover:text-slate-200 transition-colors"
+                        className="flex items-center gap-1 rounded-lg border border-[#CBD2DC] bg-white px-2.5 py-1 text-xs text-[#4B5563] hover:bg-[#F1F3F6] hover:text-[#111827] transition-colors"
                         title={isConsoleCollapsed ? 'Expand console drawer' : 'Collapse console drawer'}
                       >
                         <span>{isConsoleCollapsed ? 'Expand' : 'Collapse'}</span>
@@ -973,20 +1007,20 @@ function EditorPage() {
                   {!isConsoleCollapsed && (
                     <div className="flex-1 min-h-0 overflow-hidden">
                       {activeConsoleTab === 'input' && (
-                        <div className="flex h-full flex-col bg-slate-950 p-3 sm:p-4">
-                          <div className="mb-2 flex items-center justify-between text-xs text-slate-400 shrink-0">
+                        <div className="flex h-full flex-col bg-white p-3 sm:p-4">
+                          <div className="mb-2 flex items-center justify-between text-xs text-[#6B7280] shrink-0">
                             <span>Custom standard input for execution:</span>
                             <div className="flex items-center gap-2">
                               {problem?.sampleTestCases?.[0]?.input && (
                                 <button
                                   type="button"
                                   onClick={() => setInput(problem.sampleTestCases[0].input)}
-                                  className="text-xs text-sky-400 hover:text-sky-300 underline"
+                                  className="text-xs font-medium text-[#0F766E] hover:text-[#0D645E] underline"
                                 >
                                   Reset to Sample 1
                                 </button>
                               )}
-                              <span className="rounded-full border border-slate-800 bg-slate-900 px-2 py-0.5 text-[11px] text-slate-400">
+                              <span className="rounded-md border border-[#E4E7EC] bg-[#F1F3F6] px-2 py-0.5 text-[11px] tabular-nums text-[#4B5563]">
                                 {input ? `${input.length} chars` : 'Empty'}
                               </span>
                             </div>
@@ -994,7 +1028,7 @@ function EditorPage() {
                           <textarea
                             value={input}
                             onChange={(e) => setInput(e.target.value)}
-                            className="flex-1 resize-none overflow-y-auto rounded-xl border border-slate-800 bg-slate-900/60 p-3 font-mono text-sm text-slate-100 outline-none focus:border-sky-500/50 placeholder:text-slate-600"
+                            className="flex-1 resize-none overflow-y-auto rounded-lg border border-[#CBD2DC] bg-[#F8FAFC] p-3 font-mono text-sm text-[#111827] outline-none focus:border-[#0F766E] focus:bg-white placeholder:text-[#9CA3AF]"
                             placeholder="e.g. nums = [3,2,4]\ntarget = 6"
                             spellCheck="false"
                             disabled={isRunning}
@@ -1015,106 +1049,106 @@ function EditorPage() {
                       )}
 
                       {activeConsoleTab === 'evaluation' && (
-                        <div className="h-full overflow-y-auto bg-slate-950 p-3 sm:p-4 text-xs">
+                        <div className="h-full overflow-y-auto bg-white p-3 sm:p-4 text-xs">
                           {isSubmitting ? (
                             <div className="flex h-full flex-col items-center justify-center gap-3 text-center">
                               <div className="relative flex h-9 w-9 items-center justify-center">
-                                <div className="absolute h-9 w-9 animate-ping rounded-full bg-emerald-500/20" />
-                                <div className="h-7 w-7 animate-spin rounded-full border-2 border-emerald-400 border-t-transparent" />
+                                <div className="absolute h-9 w-9 animate-ping rounded-full bg-[#047857]/15" />
+                                <div className="h-7 w-7 animate-spin rounded-full border-2 border-[#047857] border-t-transparent" />
                               </div>
                               <div>
-                                <div className="text-sm font-semibold text-slate-100">
+                                <div className="text-sm font-semibold text-[#111827]">
                                   Evaluating Test Cases...
                                 </div>
-                                <div className="mt-1 text-xs text-slate-400">
+                                <div className="mt-1 text-xs text-[#6B7280]">
                                   Executing in isolated sandbox against all test cases.
                                 </div>
                               </div>
                             </div>
                           ) : !submissionResult ? (
-                            <div className="flex h-full flex-col items-center justify-center gap-2 text-center text-slate-400">
-                              <svg className="h-8 w-8 text-slate-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                            <div className="flex h-full flex-col items-center justify-center gap-2 text-center text-[#6B7280]">
+                              <svg className="h-8 w-8 text-[#CBD2DC]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
                                 <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" strokeLinecap="round" strokeLinejoin="round" />
                               </svg>
-                              <div className="text-sm font-medium text-slate-300">No Submission Evaluated</div>
-                              <div className="text-xs text-slate-500">
-                                Click <span className="font-semibold text-emerald-400">Submit</span> to evaluate your code against all test cases.
+                              <div className="text-sm font-medium text-[#111827]">No Submission Evaluated</div>
+                              <div className="text-xs text-[#6B7280]">
+                                Click <span className="font-semibold text-[#047857]">Submit</span> to evaluate your code against all test cases.
                               </div>
                             </div>
                           ) : (
                             <div className="flex flex-col gap-3">
                               {/* Verdict Banner */}
-                              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-900/80 p-3">
+                              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E4E7EC] bg-[#F8FAFC] p-3">
                                 <div className="flex items-center gap-3">
                                   {submissionResult.status === 'ACCEPTED' ? (
-                                    <div className="flex items-center gap-2 text-emerald-400">
-                                      <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/20 text-emerald-400">
+                                    <div className="flex items-center gap-2 text-[#047857]">
+                                      <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857]">
                                         <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                                           <path fillRule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clipRule="evenodd" />
                                         </svg>
                                       </div>
                                       <div>
-                                        <div className="text-base font-bold text-emerald-400">Accepted</div>
-                                        <div className="text-xs text-slate-400">All test cases passed</div>
+                                        <div className="text-base font-bold text-[#047857]">Accepted</div>
+                                        <div className="text-xs text-[#6B7280]">All test cases passed</div>
                                       </div>
                                     </div>
                                   ) : submissionResult.status === 'WRONG_ANSWER' ? (
-                                    <div className="flex items-center gap-2 text-rose-400">
-                                      <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-rose-500/20 text-rose-400">
+                                    <div className="flex items-center gap-2 text-[#B91C1C]">
+                                      <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C]">
                                         <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                                           <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
                                         </svg>
                                       </div>
                                       <div>
-                                        <div className="text-base font-bold text-rose-400">Wrong Answer</div>
-                                        <div className="text-xs text-slate-400">Output did not match expected output</div>
+                                        <div className="text-base font-bold text-[#B91C1C]">Wrong Answer</div>
+                                        <div className="text-xs text-[#6B7280]">Output did not match expected output</div>
                                       </div>
                                     </div>
                                   ) : submissionResult.status === 'COMPILE_ERROR' || submissionResult.status === 'COMPILATION_ERROR' ? (
-                                    <div className="flex items-center gap-2 text-rose-400">
-                                      <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-rose-500/20 text-rose-400">
+                                    <div className="flex items-center gap-2 text-[#B91C1C]">
+                                      <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C]">
                                         <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                                           <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
                                         </svg>
                                       </div>
                                       <div>
-                                        <div className="text-base font-bold text-rose-400">Compile Error</div>
-                                        <div className="text-xs text-slate-400">Failed to compile solution</div>
+                                        <div className="text-base font-bold text-[#B91C1C]">Compile Error</div>
+                                        <div className="text-xs text-[#6B7280]">Failed to compile solution</div>
                                       </div>
                                     </div>
                                   ) : submissionResult.status === 'TIME_LIMIT_EXCEEDED' || submissionResult.status === 'TIMEOUT' ? (
-                                    <div className="flex items-center gap-2 text-amber-400">
-                                      <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500/20 text-amber-400">
+                                    <div className="flex items-center gap-2 text-[#B45309]">
+                                      <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#FFFBEB] border border-[#FDE68A] text-[#B45309]">
                                         <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                                           <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm.75-13a.75.75 0 00-1.5 0v5c0 .414.336.75.75.75h4a.75.75 0 000-1.5h-3.25V5z" clipRule="evenodd" />
                                         </svg>
                                       </div>
                                       <div>
-                                        <div className="text-base font-bold text-amber-400">Time Limit Exceeded</div>
-                                        <div className="text-xs text-slate-400">Execution exceeded time limit</div>
+                                        <div className="text-base font-bold text-[#B45309]">Time Limit Exceeded</div>
+                                        <div className="text-xs text-[#6B7280]">Execution exceeded time limit</div>
                                       </div>
                                     </div>
                                   ) : (
-                                    <div className="flex items-center gap-2 text-rose-400">
-                                      <div className="text-base font-bold text-rose-400">
+                                    <div className="flex items-center gap-2 text-[#B91C1C]">
+                                      <div className="text-base font-bold text-[#B91C1C]">
                                         {submissionResult.status?.replace(/_/g, ' ') || 'Evaluation Failed'}
                                       </div>
                                     </div>
                                   )}
                                 </div>
 
-                                <div className="flex items-center gap-3">
+                                <div className="flex items-center gap-2 tabular-nums">
                                   {submissionResult.totalCount !== undefined && submissionResult.totalCount !== null && (
-                                    <div className="rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-xs">
-                                      <span className="text-slate-400">Passed: </span>
-                                      <span className={`font-semibold ${submissionResult.passedCount === submissionResult.totalCount ? 'text-emerald-400' : 'text-slate-200'}`}>
+                                    <div className="rounded-lg border border-[#E4E7EC] bg-white px-2.5 py-1 text-xs">
+                                      <span className="text-[#6B7280]">Passed: </span>
+                                      <span className={`font-semibold ${submissionResult.passedCount === submissionResult.totalCount ? 'text-[#047857]' : 'text-[#111827]'}`}>
                                         {submissionResult.passedCount ?? 0} / {submissionResult.totalCount}
                                       </span>
                                     </div>
                                   )}
                                   {submissionResult.executionTimeMs !== undefined && submissionResult.executionTimeMs !== null && (
-                                    <div className="rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-xs text-slate-400">
-                                      Runtime: <span className="font-semibold text-slate-200">{submissionResult.executionTimeMs} ms</span>
+                                    <div className="rounded-lg border border-[#E4E7EC] bg-white px-2.5 py-1 text-xs text-[#6B7280]">
+                                      Runtime: <span className="font-mono font-semibold text-[#111827]">{submissionResult.executionTimeMs} ms</span>
                                     </div>
                                   )}
                                 </div>
@@ -1122,11 +1156,11 @@ function EditorPage() {
 
                               {/* Error details (if any) */}
                               {submissionResult.errorDetails && (
-                                <div className="rounded-xl border border-rose-500/20 bg-rose-500/10 p-3">
-                                  <div className="mb-1 text-xs font-semibold uppercase tracking-wider text-rose-400">
+                                <div className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] p-3">
+                                  <div className="mb-1 text-xs font-semibold uppercase tracking-wider text-[#B91C1C]">
                                     Error Details
                                   </div>
-                                  <pre className="font-mono text-xs text-rose-200 whitespace-pre-wrap overflow-x-auto max-h-32">
+                                  <pre className="font-mono text-xs text-[#991B1B] whitespace-pre-wrap overflow-x-auto max-h-32">
                                     {submissionResult.errorDetails}
                                   </pre>
                                 </div>
@@ -1136,7 +1170,7 @@ function EditorPage() {
                               {submissionResult.testCaseResults && submissionResult.testCaseResults.length > 0 && (
                                 <div className="flex flex-col gap-2">
                                   {/* Test Case Selector Tabs */}
-                                  <div className="flex flex-wrap items-center gap-1.5 border-b border-slate-800/80 pb-2">
+                                  <div className="flex flex-wrap items-center gap-1.5 border-b border-[#E4E7EC] pb-2">
                                     {submissionResult.testCaseResults.map((tc, idx) => {
                                       const isPassed = tc.status === 'PASSED';
                                       const isSelected = selectedTestCaseIndex === idx;
@@ -1145,15 +1179,15 @@ function EditorPage() {
                                           key={tc.testCaseId || idx}
                                           type="button"
                                           onClick={() => setSelectedTestCaseIndex(idx)}
-                                          className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs transition-colors ${
+                                          className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs transition-colors ${
                                             isSelected
-                                              ? 'bg-slate-800 text-slate-100 font-semibold ring-1 ring-slate-700'
-                                              : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'
+                                              ? 'border-[#CBD2DC] bg-[#F1F3F6] text-[#111827] font-semibold'
+                                              : 'border-transparent text-[#4B5563] hover:text-[#111827] hover:bg-[#F8FAFC]'
                                           }`}
                                         >
                                           <span
                                             className={`h-2 w-2 rounded-full ${
-                                              isPassed ? 'bg-emerald-400' : 'bg-rose-400'
+                                              isPassed ? 'bg-[#047857]' : 'bg-[#DC2626]'
                                             }`}
                                           />
                                           <span>
@@ -1172,43 +1206,43 @@ function EditorPage() {
                                     const isPassed = tc.status === 'PASSED';
 
                                     return (
-                                      <div className="rounded-xl border border-slate-800/80 bg-slate-900/50 p-3 space-y-2.5">
+                                      <div className="rounded-lg border border-[#E4E7EC] bg-[#F8FAFC] p-3 space-y-2.5">
                                         <div className="flex items-center justify-between text-xs">
                                           <div className="flex items-center gap-2">
-                                            <span className="font-semibold text-slate-200">
+                                            <span className="font-semibold text-[#111827]">
                                               Case {selectedTestCaseIndex + 1}
                                             </span>
                                             <span
                                               className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${
                                                 isPassed
-                                                  ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400'
-                                                  : 'border-rose-500/30 bg-rose-500/10 text-rose-400'
+                                                  ? 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]'
+                                                  : 'border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C]'
                                               }`}
                                             >
                                               {tc.status}
                                             </span>
                                             {tc.isHidden && (
-                                              <span className="rounded-full border border-sky-500/30 bg-sky-500/10 px-2 py-0.5 text-[10px] font-medium text-sky-400">
+                                              <span className="rounded-full border border-[#BFDBFE] bg-[#EFF6FF] px-2 py-0.5 text-[10px] font-medium text-[#1D4ED8]">
                                                 Hidden Test Case
                                               </span>
                                             )}
                                           </div>
                                           {tc.executionTimeMs !== undefined && tc.executionTimeMs !== null && (
-                                            <span className="text-slate-400">
+                                            <span className="font-mono tabular-nums text-[#6B7280]">
                                               {tc.executionTimeMs} ms
                                             </span>
                                           )}
                                         </div>
 
                                         {tc.isHidden ? (
-                                          <div className="rounded-lg border border-slate-800 bg-slate-950/80 p-3 text-xs text-slate-400">
-                                            <div className="flex items-center gap-2 text-slate-300 mb-1">
-                                              <svg className="h-4 w-4 text-sky-400" viewBox="0 0 20 20" fill="currentColor">
+                                          <div className="rounded-lg border border-[#E4E7EC] bg-white p-3 text-xs text-[#4B5563]">
+                                            <div className="flex items-center gap-2 text-[#111827] mb-1">
+                                              <svg className="h-4 w-4 text-[#0F766E]" viewBox="0 0 20 20" fill="currentColor">
                                                 <path fillRule="evenodd" d="M10 2a4 4 0 00-4 4v2H5a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2h-1V6a4 4 0 00-4-4zm2 6V6a2 2 0 10-4 0v2h4z" clipRule="evenodd" />
                                               </svg>
                                               <span className="font-medium">Confidential Test Case</span>
                                             </div>
-                                            <p className="text-[11px] text-slate-500">
+                                            <p className="text-[11px] text-[#6B7280]">
                                               Inputs and expected outputs for hidden test cases are kept private on the server to prevent hardcoding.
                                             </p>
                                           </div>
@@ -1216,25 +1250,27 @@ function EditorPage() {
                                           <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
                                             {tc.input !== undefined && tc.input !== null && (
                                               <div className="col-span-full">
-                                                <div className="text-[11px] font-semibold text-slate-400 mb-1">Input</div>
-                                                <pre className="font-mono text-xs rounded-lg border border-slate-800 bg-slate-950 p-2 text-slate-200 overflow-x-auto whitespace-pre-wrap">
+                                                <div className="text-[11px] font-semibold text-[#6B7280] mb-1">Input</div>
+                                                <pre className="font-mono text-xs rounded-md border border-[#E4E7EC] bg-white p-2 text-[#111827] overflow-x-auto whitespace-pre-wrap">
                                                   {tc.input}
                                                 </pre>
                                               </div>
                                             )}
                                             {tc.expectedOutput !== undefined && tc.expectedOutput !== null && (
                                               <div>
-                                                <div className="text-[11px] font-semibold text-slate-400 mb-1">Expected Output</div>
-                                                <pre className="font-mono text-xs rounded-lg border border-slate-800 bg-slate-950 p-2 text-emerald-300 overflow-x-auto whitespace-pre-wrap">
+                                                <div className="text-[11px] font-semibold text-[#6B7280] mb-1">Expected Output</div>
+                                                <pre className="font-mono text-xs rounded-md border border-[#E4E7EC] bg-white p-2 text-[#047857] overflow-x-auto whitespace-pre-wrap">
                                                   {tc.expectedOutput}
                                                 </pre>
                                               </div>
                                             )}
                                             {tc.actualOutput !== undefined && tc.actualOutput !== null && (
                                               <div>
-                                                <div className="text-[11px] font-semibold text-slate-400 mb-1">Your Output</div>
-                                                <pre className={`font-mono text-xs rounded-lg border border-slate-800 bg-slate-950 p-2 overflow-x-auto whitespace-pre-wrap ${
-                                                  isPassed ? 'text-emerald-300' : 'text-rose-300'
+                                                <div className="text-[11px] font-semibold text-[#6B7280] mb-1">Your Output</div>
+                                                <pre className={`font-mono text-xs rounded-md border p-2 overflow-x-auto whitespace-pre-wrap ${
+                                                  isPassed
+                                                    ? 'border-[#A7F3D0] bg-[#ECFDF5] text-[#065F46]'
+                                                    : 'border-[#FECACA] bg-[#FEF2F2] text-[#991B1B]'
                                                 }`}>
                                                   {tc.actualOutput || '<Empty Output>'}
                                                 </pre>
@@ -1242,8 +1278,8 @@ function EditorPage() {
                                             )}
                                             {tc.errorMessage && (
                                               <div className="col-span-full">
-                                                <div className="text-[11px] font-semibold text-rose-400 mb-1">Error</div>
-                                                <pre className="font-mono text-xs rounded-lg border border-rose-500/20 bg-rose-500/10 p-2 text-rose-200 overflow-x-auto whitespace-pre-wrap">
+                                                <div className="text-[11px] font-semibold text-[#B91C1C] mb-1">Error</div>
+                                                <pre className="font-mono text-xs rounded-md border border-[#FECACA] bg-[#FEF2F2] p-2 text-[#991B1B] overflow-x-auto whitespace-pre-wrap">
                                                   {tc.errorMessage}
                                                 </pre>
                                               </div>

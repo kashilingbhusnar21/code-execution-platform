@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../services/api';
 import Navbar from '../components/Navbar';
+import DifficultyBadge from '../components/ui/DifficultyBadge';
 
 const CompanyDetailPage = () => {
   const { slug } = useParams();
@@ -42,18 +43,7 @@ const CompanyDetailPage = () => {
     });
   }, [detail, statusFilter, difficultyFilter, search]);
 
-  const getDifficultyBadge = (difficulty) => {
-    switch (difficulty) {
-      case 'EASY':
-        return <span className="inline-flex items-center rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-300">Easy</span>;
-      case 'MEDIUM':
-        return <span className="inline-flex items-center rounded-full border border-amber-500/40 bg-amber-500/15 px-2.5 py-0.5 text-xs font-semibold text-amber-300">Medium</span>;
-      case 'HARD':
-        return <span className="inline-flex items-center rounded-full border border-rose-500/40 bg-rose-500/15 px-2.5 py-0.5 text-xs font-semibold text-rose-300">Hard</span>;
-      default:
-        return <span className="text-xs text-slate-300">{difficulty}</span>;
-    }
-  };
+  const getDifficultyBadge = (difficulty) => <DifficultyBadge difficulty={difficulty} />;
 
   const company = detail?.company;
   const pct = company && company.problemCount > 0
@@ -61,48 +51,47 @@ const CompanyDetailPage = () => {
     : 0;
 
   return (
-    <div className="min-h-screen bg-[#0b1120] text-slate-100 relative overflow-hidden">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(59,130,246,0.14),transparent_35%),radial-gradient(circle_at_top_right,rgba(16,185,129,0.10),transparent_30%),linear-gradient(to_bottom,rgba(15,23,42,0.96),rgba(2,6,23,1))] pointer-events-none" />
+    <div className="ca-light min-h-screen bg-[#F6F7F9] text-[#111827]">
       <Navbar />
 
-      <main className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <Link to="/companies" className="inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-400 hover:text-cyan-300 mb-4">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <Link to="/companies" className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F766E] hover:text-[#0D645E] mb-4">
           <span>← Back to all companies</span>
         </Link>
 
         {loading ? (
-          <div className="rounded-2xl border border-slate-800/80 bg-slate-900/60 p-12 text-center backdrop-blur-xl">
-            <div className="inline-block animate-spin rounded-full h-8 w-8 border-2 border-cyan-400 border-t-transparent" />
-            <p className="mt-3 text-xs font-medium text-slate-300">Loading company checklist...</p>
+          <div className="rounded-xl border border-[#E4E7EC] bg-white p-12 text-center">
+            <div className="inline-block animate-spin rounded-full h-7 w-7 border-2 border-[#0F766E] border-t-transparent" />
+            <p className="mt-3 text-xs font-medium text-[#4B5563]">Loading company checklist...</p>
           </div>
         ) : error ? (
-          <div className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-6 text-sm text-rose-200">
+          <div className="rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">
             {error}
           </div>
         ) : company && (
           <>
-            <section className="rounded-2xl border border-slate-800/80 bg-slate-900/70 p-6 mb-6 backdrop-blur-xl shadow-xl shadow-black/20">
+            <section className="rounded-xl border border-[#E4E7EC] bg-white p-6 mb-5 shadow-sm">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                  <h1 className="text-2xl sm:text-3xl font-bold text-white">{company.name} Prep Checklist</h1>
-                  <div className="mt-2 flex flex-wrap items-center gap-3 text-xs">
-                    <span className="rounded-full border border-sky-500/30 bg-sky-500/10 px-2.5 py-0.5 font-semibold text-sky-300">
+                  <h1 className="text-2xl font-bold text-[#111827]">{company.name} Prep Checklist</h1>
+                  <div className="mt-2 flex flex-wrap items-center gap-3 text-xs tabular-nums">
+                    <span className="rounded-full border border-[#99F6E4] bg-[#F0FDFA] px-2.5 py-0.5 font-semibold text-[#0F766E]">
                       {company.problemCount} curated questions
                     </span>
-                    <span className="text-emerald-300 font-medium">Easy: {company.easyCount}</span>
-                    <span className="text-amber-300 font-medium">Medium: {company.mediumCount}</span>
-                    <span className="text-rose-300 font-medium">Hard: {company.hardCount}</span>
+                    <span className="text-emerald-700 font-semibold">Easy: {company.easyCount}</span>
+                    <span className="text-amber-700 font-semibold">Medium: {company.mediumCount}</span>
+                    <span className="text-red-700 font-semibold">Hard: {company.hardCount}</span>
                   </div>
                 </div>
                 {isAuth && (
                   <div className="w-full md:w-64">
-                    <div className="flex items-center justify-between text-xs text-slate-300 mb-1.5">
+                    <div className="flex items-center justify-between text-xs text-[#4B5563] mb-1.5">
                       <span>Completed</span>
-                      <span className="font-bold text-cyan-300">{company.solvedCount} / {company.problemCount} ({pct}%)</span>
+                      <span className="font-bold tabular-nums text-[#0F766E]">{company.solvedCount} / {company.problemCount} ({pct}%)</span>
                     </div>
-                    <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-800">
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-[#F1F3F6]">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-sky-500 to-emerald-400 transition-all"
+                        className="h-full rounded-full bg-[#0F766E] transition-all"
                         style={{ width: `${pct}%` }}
                       />
                     </div>
@@ -111,18 +100,18 @@ const CompanyDetailPage = () => {
               </div>
             </section>
 
-            <section className="rounded-2xl border border-slate-800/80 bg-slate-900/70 p-4 mb-6 backdrop-blur-xl">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="flex rounded-xl bg-slate-950/80 p-1 border border-slate-800">
+            <section className="rounded-xl border border-[#E4E7EC] bg-white p-4 mb-5 shadow-sm">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="flex rounded-lg bg-[#F1F3F6] p-1 border border-[#E4E7EC]">
                   {['ALL', 'SOLVED', 'UNSOLVED'].map((key) => (
                     <button
                       key={key}
                       type="button"
                       onClick={() => setStatusFilter(key)}
-                      className={`flex-1 rounded-lg py-1.5 text-xs font-medium transition-all ${
+                      className={`flex-1 rounded-md py-1.5 text-xs font-semibold transition-colors ${
                         statusFilter === key
-                          ? 'bg-gradient-to-r from-sky-500 to-cyan-400 text-slate-950 font-bold'
-                          : 'text-slate-400 hover:text-slate-200'
+                          ? 'bg-white text-[#0F766E] shadow-sm'
+                          : 'text-[#6B7280] hover:text-[#111827]'
                       }`}
                     >
                       {key === 'ALL' ? 'All' : key === 'SOLVED' ? 'Solved' : 'Unsolved'}
@@ -130,9 +119,10 @@ const CompanyDetailPage = () => {
                   ))}
                 </div>
                 <select
+                  aria-label="Filter by difficulty"
                   value={difficultyFilter}
                   onChange={(e) => setDifficultyFilter(e.target.value)}
-                  className="rounded-xl border border-slate-800 bg-slate-950/80 px-3.5 py-2 text-sm text-slate-100 focus:border-cyan-500 focus:outline-none"
+                  className="rounded-lg border border-[#CBD2DC] bg-white px-3.5 py-2 text-sm text-[#111827] focus:border-[#0F766E] focus:outline-none"
                 >
                   <option value="">All Difficulties</option>
                   <option value="EASY">Easy</option>
@@ -141,61 +131,62 @@ const CompanyDetailPage = () => {
                 </select>
                 <input
                   type="text"
+                  aria-label="Search company problems"
                   placeholder="Search problems..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="rounded-xl border border-slate-800 bg-slate-950/80 px-3.5 py-2 text-sm text-slate-100 placeholder-slate-500 focus:border-cyan-500 focus:outline-none"
+                  className="rounded-lg border border-[#CBD2DC] bg-white px-3.5 py-2 text-sm text-[#111827] placeholder-[#6B7280] focus:border-[#0F766E] focus:outline-none"
                 />
               </div>
             </section>
 
-            <div className="overflow-hidden rounded-2xl border border-slate-800/80 bg-slate-900/70 shadow-2xl shadow-black/30 backdrop-blur-xl">
+            <div className="overflow-hidden rounded-xl border border-[#E4E7EC] bg-white shadow-sm">
               <div className="overflow-x-auto">
-                <table className="min-w-full divide-y divide-slate-800/80">
-                  <thead className="bg-slate-950/80">
+                <table className="min-w-full divide-y divide-[#E4E7EC]">
+                  <thead className="bg-[#F1F3F6]">
                     <tr>
-                      <th className="w-20 px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-300">Status</th>
-                      <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-300">Title</th>
-                      <th className="w-28 px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-300">Difficulty</th>
-                      <th className="w-28 px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-300">Frequency</th>
-                      <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-300">Topics</th>
+                      <th className="w-24 px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-[#4B5563]">Status</th>
+                      <th className="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-[#4B5563]">Title</th>
+                      <th className="w-28 px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-[#4B5563]">Difficulty</th>
+                      <th className="w-32 px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-[#4B5563]">Frequency</th>
+                      <th className="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-[#4B5563]">Topics</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800/60">
+                  <tbody className="divide-y divide-[#E4E7EC]">
                     {filteredProblems.map((p) => (
-                      <tr key={p.id} className="hover:bg-slate-800/50 transition-colors">
-                        <td className="px-5 py-3.5 whitespace-nowrap">
+                      <tr key={p.id} className="hover:bg-[#F6F7F9] transition-colors">
+                        <td className="px-5 py-3 whitespace-nowrap">
                           {p.solved ? (
-                            <span className="inline-flex items-center rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-300">
+                            <span className="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
                               Solved
                             </span>
                           ) : (
-                            <span className="inline-flex items-center rounded-full border border-slate-700 bg-slate-800/60 px-2.5 py-0.5 text-xs text-slate-400">
+                            <span className="inline-flex items-center rounded-full border border-[#E4E7EC] bg-[#F1F3F6] px-2 py-0.5 text-[11px] text-[#6B7280]">
                               Todo
                             </span>
                           )}
                         </td>
-                        <td className="px-5 py-3.5">
-                          <Link to={`/problems/${p.id}`} className="text-sm font-semibold text-slate-100 hover:text-cyan-300 transition-colors">
+                        <td className="px-5 py-3">
+                          <Link to={`/problems/${p.id}`} className="text-sm font-semibold text-[#111827] hover:text-[#0F766E] transition-colors">
                             {p.title}
                           </Link>
                         </td>
-                        <td className="px-5 py-3.5 whitespace-nowrap">{getDifficultyBadge(p.difficulty)}</td>
-                        <td className="px-5 py-3.5 whitespace-nowrap">
+                        <td className="px-5 py-3 whitespace-nowrap">{getDifficultyBadge(p.difficulty)}</td>
+                        <td className="px-5 py-3 whitespace-nowrap">
                           <div className="flex items-center gap-2">
-                            <div className="h-1.5 w-14 overflow-hidden rounded-full bg-slate-800">
+                            <div className="h-1.5 w-14 overflow-hidden rounded-full bg-[#F1F3F6]">
                               <div
-                                className="h-full rounded-full bg-cyan-400"
+                                className="h-full rounded-full bg-[#0F766E]"
                                 style={{ width: `${Math.min(100, Math.max(0, p.frequency || 0))}%` }}
                               />
                             </div>
-                            <span className="text-xs text-slate-300">{Math.round(p.frequency || 0)}%</span>
+                            <span className="text-xs tabular-nums text-[#4B5563]">{Math.round(p.frequency || 0)}%</span>
                           </div>
                         </td>
-                        <td className="px-5 py-3.5">
+                        <td className="px-5 py-3">
                           <div className="flex flex-wrap gap-1.5">
                             {(p.topics || []).slice(0, 3).map((t) => (
-                              <span key={t.id || t.name} className="rounded-md border border-slate-700/80 bg-slate-800/70 px-2 py-0.5 text-[11px] text-slate-300">
+                              <span key={t.id || t.name} className="rounded-md border border-[#E4E7EC] bg-[#F1F3F6] px-2 py-0.5 text-[11px] text-[#4B5563]">
                                 {t.name}
                               </span>
                             ))}
@@ -207,7 +198,7 @@ const CompanyDetailPage = () => {
                 </table>
               </div>
               {filteredProblems.length === 0 && (
-                <p className="p-8 text-center text-sm text-slate-400">No problems match your filters.</p>
+                <p className="p-8 text-center text-sm text-[#6B7280]">No problems match your filters.</p>
               )}
             </div>
           </>

@@ -7,17 +7,17 @@ import React, {
 import { api } from '../services/api';
 
 const STATUS_META = {
-  ACCEPTED: { label: 'Accepted', tone: 'border-emerald-500/25 bg-emerald-500/10 text-emerald-300' },
-  SUCCESS: { label: 'Success', tone: 'border-emerald-500/25 bg-emerald-500/10 text-emerald-300' },
-  WRONG_ANSWER: { label: 'Wrong Answer', tone: 'border-rose-500/25 bg-rose-500/10 text-rose-300' },
-  COMPILE_ERROR: { label: 'Compile Error', tone: 'border-rose-500/25 bg-rose-500/10 text-rose-300' },
-  COMPILATION_ERROR: { label: 'Compilation Error', tone: 'border-rose-500/25 bg-rose-500/10 text-rose-300' },
-  RUNTIME_ERROR: { label: 'Runtime Error', tone: 'border-rose-500/25 bg-rose-500/10 text-rose-300' },
-  TIME_LIMIT_EXCEEDED: { label: 'Time Limit Exceeded', tone: 'border-amber-500/25 bg-amber-500/10 text-amber-300' },
-  TIMEOUT: { label: 'Timeout', tone: 'border-amber-500/25 bg-amber-500/10 text-amber-300' },
-  PENDING: { label: 'Pending', tone: 'border-sky-500/25 bg-sky-500/10 text-sky-300' },
-  RUNNING: { label: 'Running', tone: 'border-sky-500/25 bg-sky-500/10 text-sky-300' },
-  ERROR: { label: 'Error', tone: 'border-rose-500/25 bg-rose-500/10 text-rose-300' },
+  ACCEPTED: { label: 'Accepted', tone: 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]' },
+  SUCCESS: { label: 'Success', tone: 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]' },
+  WRONG_ANSWER: { label: 'Wrong Answer', tone: 'border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C]' },
+  COMPILE_ERROR: { label: 'Compile Error', tone: 'border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C]' },
+  COMPILATION_ERROR: { label: 'Compilation Error', tone: 'border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C]' },
+  RUNTIME_ERROR: { label: 'Runtime Error', tone: 'border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C]' },
+  TIME_LIMIT_EXCEEDED: { label: 'Time Limit Exceeded', tone: 'border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]' },
+  TIMEOUT: { label: 'Timeout', tone: 'border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]' },
+  PENDING: { label: 'Pending', tone: 'border-[#BFDBFE] bg-[#EFF6FF] text-[#1D4ED8]' },
+  RUNNING: { label: 'Running', tone: 'border-[#BFDBFE] bg-[#EFF6FF] text-[#1D4ED8]' },
+  ERROR: { label: 'Error', tone: 'border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C]' },
 };
 
 const HistoryPanel = forwardRef(({ onLoadCode, problemId }, ref) => {
@@ -83,23 +83,23 @@ const HistoryPanel = forwardRef(({ onLoadCode, problemId }, ref) => {
 
   const getStatusMeta = (status) => STATUS_META[status] || {
     label: String(status || 'Unknown').replace(/_/g, ' '),
-    tone: 'border-slate-700 bg-slate-800 text-slate-300',
+    tone: 'border-[#E4E7EC] bg-[#F1F3F6] text-[#4B5563]',
   };
 
   return (
-    <section className="flex h-full flex-col overflow-hidden rounded-3xl border border-slate-800 bg-slate-950/80 shadow-2xl shadow-black/20 backdrop-blur">
-      <div className="flex items-center justify-between border-b border-slate-800 bg-slate-900/70 px-4 py-3 sm:px-5">
+    <section className="flex h-full flex-col overflow-hidden rounded-xl border border-[#E4E7EC] bg-white shadow-sm">
+      <div className="flex items-center justify-between border-b border-[#E4E7EC] bg-[#F8FAFC] px-4 py-2.5 sm:px-5">
         <div>
-          <h2 className="text-sm font-semibold text-slate-100">History</h2>
-          <p className="mt-1 text-xs text-slate-400">Recent submissions and outcomes</p>
+          <h2 className="text-sm font-semibold text-[#111827]">History</h2>
+          <p className="mt-0.5 text-xs text-[#6B7280]">Recent submissions and outcomes</p>
         </div>
         <button
           type="button"
           onClick={loadHistory}
           disabled={loading}
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-medium text-slate-200 transition-all duration-200 hover:border-slate-600 hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[#CBD2DC] bg-white px-2.5 py-1.5 text-xs font-medium text-[#111827] transition-colors hover:bg-[#F1F3F6] disabled:cursor-not-allowed disabled:opacity-50"
         >
-          <svg className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+          <svg className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
             <path d="M4 4v6h6" strokeLinecap="round" strokeLinejoin="round" />
             <path d="M20 20v-6h-6" strokeLinecap="round" strokeLinejoin="round" />
             <path d="M20 8a8 8 0 00-13.66-5.66L4 4" strokeLinecap="round" strokeLinejoin="round" />
@@ -111,8 +111,8 @@ const HistoryPanel = forwardRef(({ onLoadCode, problemId }, ref) => {
 
       <div className="min-h-0 flex-1 overflow-y-auto px-3 py-3 sm:px-4">
         {loading && (
-          <div className="flex items-center justify-center gap-2 rounded-2xl border border-slate-800 bg-slate-950/60 px-4 py-8 text-sm text-slate-400">
-            <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
+          <div className="flex items-center justify-center gap-2 rounded-lg border border-[#E4E7EC] bg-[#F8FAFC] px-4 py-8 text-xs text-[#4B5563]">
+            <svg className="h-4 w-4 animate-spin text-[#0F766E]" viewBox="0 0 24 24" fill="none">
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
               <path className="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
             </svg>
@@ -121,19 +121,19 @@ const HistoryPanel = forwardRef(({ onLoadCode, problemId }, ref) => {
         )}
 
         {!loading && error && (
-          <div className="rounded-2xl border border-rose-500/20 bg-rose-500/10 px-4 py-6 text-sm text-rose-300">
+          <div className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-4 py-5 text-xs text-[#B91C1C]">
             {error}
           </div>
         )}
 
         {!loading && !error && history.length === 0 && (
-          <div className="rounded-2xl border border-dashed border-slate-800 bg-slate-950/60 px-4 py-8 text-center text-sm text-slate-500">
+          <div className="rounded-lg border border-dashed border-[#CBD2DC] bg-[#F8FAFC] px-4 py-8 text-center text-xs text-[#6B7280]">
             No submissions yet
           </div>
         )}
 
         {!loading && history.length > 0 && (
-          <div className="space-y-3">
+          <div className="space-y-2">
             {history.map((item) => {
               const meta = getStatusMeta(item.status);
               return (
@@ -141,42 +141,42 @@ const HistoryPanel = forwardRef(({ onLoadCode, problemId }, ref) => {
                   key={item.id}
                   type="button"
                   onClick={() => handleLoadCode(item)}
-                  className={`w-full rounded-2xl border p-4 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-sky-500/40 hover:bg-slate-900/90 ${
+                  className={`w-full rounded-lg border p-3 text-left transition-colors ${
                     activeId === item.id
-                      ? 'border-sky-500/40 bg-slate-900/95 shadow-lg shadow-sky-500/10'
-                      : 'border-slate-800 bg-slate-950/70'
+                      ? 'border-[#99F6E4] bg-[#F0FDFA]'
+                      : 'border-[#E4E7EC] bg-white hover:border-[#CBD2DC] hover:bg-[#F8FAFC]'
                   }`}
                 >
-                  <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-start justify-between gap-2.5">
                     <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="rounded-full border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-200">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="rounded-md border border-[#E4E7EC] bg-[#F1F3F6] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#111827]">
                           {String(item.language || 'unknown').toUpperCase()}
                         </span>
-                        <span className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] ${meta.tone}`}>
+                        <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${meta.tone}`}>
                           {meta.label}
                         </span>
                         {item.totalCount != null && item.totalCount > 0 && (
-                          <span className="rounded-full border border-slate-700 bg-slate-900 px-2 py-0.5 text-[11px] font-medium text-slate-300">
+                          <span className="rounded-md border border-[#E4E7EC] bg-white px-2 py-0.5 text-[10px] font-medium tabular-nums text-[#4B5563]">
                             {item.passedCount != null ? item.passedCount : 0}/{item.totalCount} passed
                           </span>
                         )}
                       </div>
 
-                      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400">
+                      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] tabular-nums text-[#6B7280]">
                         <span>{formatDate(item.createdAt)}</span>
                         {item.executionTime != null && <span>{item.executionTime} ms</span>}
-                        {loadingId === item.id && <span className="text-sky-300">Loading...</span>}
+                        {loadingId === item.id && <span className="font-medium text-[#0F766E]">Loading...</span>}
                       </div>
                     </div>
 
-                    <svg className="mt-1 h-4 w-4 shrink-0 text-slate-500" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8">
+                    <svg className="mt-0.5 h-4 w-4 shrink-0 text-[#9CA3AF]" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8">
                       <path d="M8 5l5 5-5 5" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
                   </div>
 
                   <div
-                    className="mt-3 text-sm leading-6 text-slate-300"
+                    className="mt-2 text-xs leading-5 text-[#4B5563]"
                     style={{
                       display: '-webkit-box',
                       WebkitLineClamp: 2,

@@ -11,9 +11,9 @@ const CATEGORIES = [
 ];
 
 const CATEGORY_BADGE = {
-  DIAGNOSTIC: { label: 'Diagnostic', cls: 'border-sky-500/40 bg-sky-500/15 text-sky-300' },
-  SERVICE_BASED: { label: 'Service-Based', cls: 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300' },
-  PRODUCT_BASED: { label: 'Product-Based', cls: 'border-amber-500/40 bg-amber-500/15 text-amber-300' },
+  DIAGNOSTIC: { label: 'Diagnostic', cls: 'border-[#BFDBFE] bg-[#EFF6FF] text-[#1D4ED8]' },
+  SERVICE_BASED: { label: 'Service-Based', cls: 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]' },
+  PRODUCT_BASED: { label: 'Product-Based', cls: 'border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]' },
 };
 
 const formatDuration = (secs) => {
@@ -99,48 +99,47 @@ export default function MockTestsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0b1120] text-slate-100 relative overflow-hidden">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.12),transparent_36%),radial-gradient(circle_at_top_right,rgba(16,185,129,0.10),transparent_32%),linear-gradient(to_bottom,rgba(15,23,42,0.96),rgba(2,6,23,1))] pointer-events-none" />
+    <div className="ca-light min-h-screen bg-[#F6F7F9] text-[#111827]">
       <Navbar />
 
-      <main className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
+      <main className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
         {/* Hero */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-6">
           <div>
             <div className="flex flex-wrap items-center gap-2.5 mb-2">
-              <h1 className="text-3xl font-bold tracking-tight text-white">Mock Placement Tests</h1>
-              <span className="rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-cyan-300">
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#111827]">Mock Placement Tests</h1>
+              <span className="rounded-full border border-[#99F6E4] bg-[#F0FDFA] px-2.5 py-0.5 text-[11px] font-semibold text-[#0F766E]">
                 Zero Overlap Pool
               </span>
             </div>
-            <p className="text-sm text-slate-400 max-w-2xl">
+            <p className="text-sm text-[#4B5563] max-w-2xl">
               Simulate timed campus placement assessments with unique CS core MCQs, pseudocode dry-runs, aptitude, and real docker-graded coding rounds with partial credit.
             </p>
           </div>
 
           <div className="grid grid-cols-3 gap-3 shrink-0">
-            <div className="rounded-2xl border border-slate-800/80 bg-slate-900/70 px-4 py-3 text-center backdrop-blur-xl">
-              <p className="text-xl font-bold text-white">{tests.length || 6}</p>
-              <p className="text-[11px] text-slate-400">Mock Tests</p>
+            <div className="rounded-xl border border-[#E4E7EC] bg-white px-4 py-3 text-center shadow-sm">
+              <p className="text-xl font-bold tabular-nums text-[#111827]">{tests.length || 6}</p>
+              <p className="text-[11px] text-[#6B7280]">Mock Tests</p>
             </div>
-            <div className="rounded-2xl border border-slate-800/80 bg-slate-900/70 px-4 py-3 text-center backdrop-blur-xl">
-              <p className="text-xl font-bold text-cyan-300">{totals.mcqs || 90}</p>
-              <p className="text-[11px] text-slate-400">Unique MCQs</p>
+            <div className="rounded-xl border border-[#E4E7EC] bg-white px-4 py-3 text-center shadow-sm">
+              <p className="text-xl font-bold tabular-nums text-[#0F766E]">{totals.mcqs || 90}</p>
+              <p className="text-[11px] text-[#6B7280]">Unique MCQs</p>
             </div>
-            <div className="rounded-2xl border border-slate-800/80 bg-slate-900/70 px-4 py-3 text-center backdrop-blur-xl">
-              <p className="text-xl font-bold text-emerald-300">{totals.coding || 12}</p>
-              <p className="text-[11px] text-slate-400">Coding Qs</p>
+            <div className="rounded-xl border border-[#E4E7EC] bg-white px-4 py-3 text-center shadow-sm">
+              <p className="text-xl font-bold tabular-nums text-[#047857]">{totals.coding || 12}</p>
+              <p className="text-[11px] text-[#6B7280]">Coding Qs</p>
             </div>
           </div>
         </div>
 
         {/* Notice */}
-        <div className="mb-6 rounded-2xl border border-slate-800/80 bg-slate-900/60 px-4 py-3 text-xs text-slate-300 flex flex-wrap items-center justify-between gap-2">
+        <div className="mb-6 rounded-xl border border-[#E4E7EC] bg-white px-4 py-3 text-xs text-[#4B5563] flex flex-wrap items-center justify-between gap-2 shadow-sm">
           <span>
-            <span className="font-semibold text-cyan-300">Fair Scoring Rules:</span>{' '}
-            MCQs give +2 (0 negative marking). Coding uses partial credit based on test cases passed. Only your <span className="text-white font-semibold">first completed attempt</span> counts on each test leaderboard.
+            <span className="font-semibold text-[#0F766E]">Fair Scoring Rules:</span>{' '}
+            MCQs give +2 (0 negative marking). Coding uses partial credit based on test cases passed. Only your <span className="text-[#111827] font-semibold">first completed attempt</span> counts on each test leaderboard.
           </span>
-          <span className="text-[11px] text-slate-500">Original practice mocks — not official company papers</span>
+          <span className="text-[11px] text-[#6B7280]">Original practice mocks — not official company papers</span>
         </div>
 
         {/* Category Filter Tabs */}
@@ -150,10 +149,10 @@ export default function MockTestsPage() {
               key={c.id}
               type="button"
               onClick={() => setCategory(c.id)}
-              className={`rounded-xl px-4 py-2 text-xs font-semibold transition-all border ${
+              className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors border ${
                 category === c.id
-                  ? 'border-sky-400/50 bg-sky-500/20 text-white shadow-sm shadow-sky-500/15'
-                  : 'border-slate-800 bg-slate-900/70 text-slate-400 hover:border-slate-700 hover:text-slate-100'
+                  ? 'border-[#99F6E4] bg-[#F0FDFA] text-[#0F766E]'
+                  : 'border-[#E4E7EC] bg-white text-[#4B5563] hover:border-[#CBD2DC] hover:text-[#111827]'
               }`}
             >
               {c.label}
@@ -162,19 +161,19 @@ export default function MockTestsPage() {
         </div>
 
         {error && (
-          <div className="mb-6 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs text-rose-300">
+          <div className="mb-6 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-xs text-[#B91C1C]">
             {error}
           </div>
         )}
 
         {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             {[1, 2, 3, 4, 5, 6].map((n) => (
-              <div key={n} className="h-64 rounded-2xl border border-slate-800/80 bg-slate-900/50 animate-pulse" />
+              <div key={n} className="h-64 rounded-xl border border-[#E4E7EC] bg-white animate-pulse" />
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             {filtered.map((test) => {
               const badge = CATEGORY_BADGE[test.category] || CATEGORY_BADGE.SERVICE_BASED;
               const isResume = Boolean(test.activeAttemptId);
@@ -182,7 +181,7 @@ export default function MockTestsPage() {
               return (
                 <div
                   key={test.slug}
-                  className="flex flex-col rounded-2xl border border-slate-800/80 bg-slate-900/70 p-5 backdrop-blur-xl shadow-xl shadow-black/20 transition-all hover:border-slate-700"
+                  className="flex flex-col rounded-xl border border-[#E4E7EC] bg-white p-5 shadow-sm transition-colors hover:border-[#CBD2DC]"
                 >
                   <div className="flex items-start justify-between gap-2 mb-3">
                     <div className="flex flex-wrap items-center gap-1.5">
@@ -192,47 +191,47 @@ export default function MockTestsPage() {
                       {test.companySlug && (
                         <Link
                           to={`/companies/${test.companySlug}`}
-                          className="rounded-full border border-slate-700 bg-slate-800/80 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-300 hover:border-cyan-500/40 hover:text-cyan-300"
+                          className="rounded-full border border-[#E4E7EC] bg-[#F1F3F6] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#4B5563] hover:border-[#99F6E4] hover:text-[#0F766E]"
                         >
                           {test.companySlug}
                         </Link>
                       )}
                     </div>
                     {isResume && (
-                      <span className="rounded-full border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-300 animate-pulse">
+                      <span className="rounded-full border border-[#FDE68A] bg-[#FFFBEB] px-2 py-0.5 text-[10px] font-semibold text-[#B45309]">
                         In Progress
                       </span>
                     )}
                   </div>
 
-                  <h2 className="text-lg font-bold text-white leading-snug">{test.title}</h2>
-                  <p className="mt-1.5 text-xs text-slate-400 leading-relaxed flex-1">{test.subtitle}</p>
+                  <h2 className="text-base font-bold text-[#111827] leading-snug">{test.title}</h2>
+                  <p className="mt-1.5 text-xs text-[#4B5563] leading-relaxed flex-1">{test.subtitle}</p>
 
                   {/* Metrics */}
-                  <div className="mt-4 grid grid-cols-4 gap-2 rounded-xl border border-slate-800/80 bg-slate-950/60 p-3 text-center">
+                  <div className="mt-4 grid grid-cols-4 gap-2 rounded-lg border border-[#E4E7EC] bg-[#F8FAFC] p-2.5 text-center tabular-nums">
                     <div>
-                      <p className="text-sm font-bold text-white">{test.durationMinutes}m</p>
-                      <p className="text-[10px] text-slate-500">Time</p>
+                      <p className="text-sm font-bold text-[#111827]">{test.durationMinutes}m</p>
+                      <p className="text-[10px] text-[#6B7280]">Time</p>
                     </div>
                     <div>
-                      <p className="text-sm font-bold text-cyan-300">{test.mcqCount}</p>
-                      <p className="text-[10px] text-slate-500">MCQs</p>
+                      <p className="text-sm font-bold text-[#0F766E]">{test.mcqCount}</p>
+                      <p className="text-[10px] text-[#6B7280]">MCQs</p>
                     </div>
                     <div>
-                      <p className="text-sm font-bold text-emerald-300">{test.codingCount}</p>
-                      <p className="text-[10px] text-slate-500">Coding</p>
+                      <p className="text-sm font-bold text-[#047857]">{test.codingCount}</p>
+                      <p className="text-[10px] text-[#6B7280]">Coding</p>
                     </div>
                     <div>
-                      <p className="text-sm font-bold text-amber-300">{test.maxScore}</p>
-                      <p className="text-[10px] text-slate-500">Points</p>
+                      <p className="text-sm font-bold text-[#B45309]">{test.maxScore}</p>
+                      <p className="text-[10px] text-[#6B7280]">Points</p>
                     </div>
                   </div>
 
                   {/* Status row */}
-                  <div className="mt-3 flex items-center justify-between text-[11px] text-slate-400">
+                  <div className="mt-3 flex items-center justify-between text-[11px] tabular-nums text-[#6B7280]">
                     <span>{test.participantCount} ranked student{test.participantCount === 1 ? '' : 's'}</span>
                     {hasCompleted && (
-                      <span className="font-semibold text-emerald-300">
+                      <span className="font-semibold text-[#047857]">
                         Best: {test.userBestScore}/{test.maxScore}
                       </span>
                     )}
@@ -244,10 +243,10 @@ export default function MockTestsPage() {
                       type="button"
                       onClick={() => handleStart(test)}
                       disabled={startingSlug === test.slug}
-                      className={`flex-1 rounded-xl px-4 py-2.5 text-xs font-bold transition-all disabled:opacity-60 ${
+                      className={`flex-1 rounded-lg px-4 py-2 text-xs font-semibold text-white transition-colors disabled:opacity-60 ${
                         isResume
-                          ? 'bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 shadow-lg shadow-amber-500/20 hover:brightness-110'
-                          : 'bg-gradient-to-r from-sky-500 to-cyan-400 text-slate-950 shadow-lg shadow-cyan-500/20 hover:brightness-110'
+                          ? 'bg-[#B45309] hover:bg-[#92400E]'
+                          : 'bg-[#0F766E] hover:bg-[#0D645E]'
                       }`}
                     >
                       {startingSlug === test.slug
@@ -262,7 +261,7 @@ export default function MockTestsPage() {
                     {test.latestScorecardAttemptId && (
                       <Link
                         to={`/mock-tests/attempts/${test.latestScorecardAttemptId}/scorecard`}
-                        className="rounded-xl border border-slate-700 bg-slate-800/80 px-3 py-2.5 text-xs font-semibold text-slate-200 hover:border-emerald-500/40 hover:text-emerald-300 transition-colors"
+                        className="rounded-lg border border-[#CBD2DC] bg-white px-3 py-2 text-xs font-semibold text-[#111827] hover:bg-[#F1F3F6] transition-colors"
                       >
                         Scorecard
                       </Link>
@@ -271,8 +270,9 @@ export default function MockTestsPage() {
                     <button
                       type="button"
                       onClick={() => openLeaderboard(test.slug)}
-                      className="rounded-xl border border-slate-700 bg-slate-800/80 p-2.5 text-slate-300 hover:border-sky-500/40 hover:text-sky-300 transition-colors"
+                      className="rounded-lg border border-[#CBD2DC] bg-white p-2 text-[#4B5563] hover:border-[#99F6E4] hover:bg-[#F0FDFA] hover:text-[#0F766E] transition-colors"
                       title="View Test Leaderboard"
+                      aria-label={`View leaderboard for ${test.title}`}
                     >
                       <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                         <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z" />
@@ -286,12 +286,12 @@ export default function MockTestsPage() {
           </div>
         )}
 
-        <div className="mt-6 rounded-2xl border border-dashed border-slate-700/80 bg-slate-900/50 px-5 py-4 text-center">
-          <span className="inline-flex rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-300">
+        <div className="mt-6 rounded-xl border border-dashed border-[#CBD2DC] bg-white px-5 py-4 text-center">
+          <span className="inline-flex rounded-full border border-[#FDE68A] bg-[#FFFBEB] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#B45309]">
             Coming Soon
           </span>
-          <p className="mt-2 text-sm font-semibold text-white">More mock tests coming soon</p>
-          <p className="mt-0.5 text-xs text-slate-400">
+          <p className="mt-2 text-sm font-semibold text-[#111827]">More mock tests coming soon</p>
+          <p className="mt-0.5 text-xs text-[#6B7280]">
             New company-style timed assessments with fresh MCQs and coding rounds are added regularly.
           </p>
         </div>
@@ -300,24 +300,25 @@ export default function MockTestsPage() {
       {/* Leaderboard Modal */}
       {lbOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
           onClick={() => setLbOpen(false)}
         >
           <div
-            className="w-full max-w-2xl rounded-2xl border border-slate-800 bg-slate-950 p-6 shadow-2xl"
+            className="w-full max-w-2xl rounded-xl border border-[#E4E7EC] bg-white p-6 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-4 mb-4">
               <div>
-                <h2 className="text-lg font-bold text-white">{lbData?.testTitle || 'Test Leaderboard'}</h2>
-                <p className="text-xs text-slate-400">
+                <h2 className="text-lg font-bold text-[#111827]">{lbData?.testTitle || 'Test Leaderboard'}</h2>
+                <p className="text-xs text-[#6B7280]">
                   Ranked by first completed attempt — Score DESC, Time ASC. Emails stay private.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setLbOpen(false)}
-                className="rounded-lg border border-slate-800 p-1.5 text-slate-400 hover:text-white"
+                aria-label="Close leaderboard"
+                className="rounded-lg border border-[#E4E7EC] p-1.5 text-[#6B7280] hover:bg-[#F1F3F6] hover:text-[#111827]"
               >
                 <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <line x1="18" y1="6" x2="6" y2="18" />
@@ -327,17 +328,17 @@ export default function MockTestsPage() {
             </div>
 
             {lbLoading ? (
-              <div className="py-12 text-center text-xs text-slate-400">Loading rankings...</div>
+              <div className="py-12 text-center text-xs text-[#6B7280]">Loading rankings...</div>
             ) : lbError ? (
-              <div className="py-8 text-center text-xs text-rose-300">{lbError}</div>
+              <div className="py-8 text-center text-xs text-[#B91C1C]">{lbError}</div>
             ) : !lbData || lbData.entries.length === 0 ? (
-              <div className="py-12 text-center text-xs text-slate-400">
+              <div className="py-12 text-center text-xs text-[#6B7280]">
                 No completed attempts yet. Be the first to hit #1!
               </div>
             ) : (
-              <div className="max-h-96 overflow-y-auto rounded-xl border border-slate-800">
-                <table className="w-full text-left text-xs">
-                  <thead className="sticky top-0 bg-slate-900 text-slate-400 uppercase tracking-wider text-[10px]">
+              <div className="max-h-96 overflow-y-auto rounded-lg border border-[#E4E7EC]">
+                <table className="w-full text-left text-xs tabular-nums">
+                  <thead className="sticky top-0 bg-[#F8FAFC] text-[#6B7280] uppercase tracking-wider text-[10px] border-b border-[#E4E7EC]">
                     <tr>
                       <th className="px-3 py-2.5">Rank</th>
                       <th className="px-3 py-2.5">Student</th>
@@ -347,11 +348,11 @@ export default function MockTestsPage() {
                       <th className="px-3 py-2.5 text-right">Time</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800/80">
+                  <tbody className="divide-y divide-[#E4E7EC]">
                     {lbData.entries.map((row) => (
                       <tr
                         key={`${row.rank}-${row.userId}`}
-                        className={row.isCurrentUser ? 'bg-sky-500/10 text-white font-semibold' : 'text-slate-300'}
+                        className={row.isCurrentUser ? 'bg-[#F0FDFA] text-[#111827] font-semibold' : 'text-[#374151] hover:bg-[#F8FAFC]'}
                       >
                         <td className="px-3 py-2.5 font-bold">
                           {row.rank === 1 ? '🥇 #1' : row.rank === 2 ? '🥈 #2' : row.rank === 3 ? '🥉 #3' : `#${row.rank}`}
@@ -359,13 +360,13 @@ export default function MockTestsPage() {
                         <td className="px-3 py-2.5">
                           {row.username}
                           {row.isCurrentUser && (
-                            <span className="ml-1.5 rounded bg-sky-500/20 px-1.5 py-0.5 text-[10px] text-sky-300">You</span>
+                            <span className="ml-1.5 rounded bg-[#CCFBF1] px-1.5 py-0.5 text-[10px] font-semibold text-[#0F766E]">You</span>
                           )}
                         </td>
-                        <td className="px-3 py-2.5 text-right text-cyan-300">{row.mcqScore}</td>
-                        <td className="px-3 py-2.5 text-right text-emerald-300">{row.codingScore}</td>
-                        <td className="px-3 py-2.5 text-right font-bold text-white">{row.totalScore}/{row.maxScore}</td>
-                        <td className="px-3 py-2.5 text-right text-slate-400">{formatDuration(row.timeTakenSeconds)}</td>
+                        <td className="px-3 py-2.5 text-right text-[#0F766E]">{row.mcqScore}</td>
+                        <td className="px-3 py-2.5 text-right text-[#047857]">{row.codingScore}</td>
+                        <td className="px-3 py-2.5 text-right font-bold text-[#111827]">{row.totalScore}/{row.maxScore}</td>
+                        <td className="px-3 py-2.5 text-right text-[#6B7280]">{formatDuration(row.timeTakenSeconds)}</td>
                       </tr>
                     ))}
                   </tbody>

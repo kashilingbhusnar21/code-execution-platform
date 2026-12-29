@@ -17,7 +17,7 @@ const renderFormattedText = (text) => {
     part.startsWith('`') && part.endsWith('`') ? (
       <code
         key={idx}
-        className="rounded bg-slate-800/90 px-1.5 py-0.5 font-mono text-[12px] text-cyan-300 border border-slate-700/70"
+        className="rounded bg-[#F1F3F6] px-1.5 py-0.5 font-mono text-[12px] text-[#0F766E] border border-[#E4E7EC]"
       >
         {part.slice(1, -1)}
       </code>
@@ -84,20 +84,20 @@ export default function MockScorecardPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#0b1120] text-slate-100">
+      <div className="ca-light min-h-screen bg-[#F6F7F9] text-[#111827]">
         <Navbar />
-        <div className="py-24 text-center text-sm text-slate-400">Calculating your placement scorecard...</div>
+        <div className="py-24 text-center text-sm text-[#6B7280]">Calculating your placement scorecard...</div>
       </div>
     );
   }
 
   if (error || !card) {
     return (
-      <div className="min-h-screen bg-[#0b1120] text-slate-100">
+      <div className="ca-light min-h-screen bg-[#F6F7F9] text-[#111827]">
         <Navbar />
         <div className="mx-auto max-w-md py-24 px-4 text-center">
-          <p className="text-sm text-rose-300 mb-4">{error || 'Scorecard not found.'}</p>
-          <Link to="/mock-tests" className="rounded-xl border border-cyan-500/30 bg-cyan-500/15 px-4 py-2 text-xs font-semibold text-cyan-300">
+          <p className="text-sm text-[#B91C1C] mb-4">{error || 'Scorecard not found.'}</p>
+          <Link to="/mock-tests" className="inline-flex rounded-lg border border-[#99F6E4] bg-[#F0FDFA] px-4 py-2 text-xs font-semibold text-[#0F766E] hover:bg-[#CCFBF1]/60">
             ← Back to Mock Tests
           </Link>
         </div>
@@ -106,60 +106,59 @@ export default function MockScorecardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0b1120] text-slate-100 relative overflow-hidden">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.12),transparent_36%),radial-gradient(circle_at_top_right,rgba(16,185,129,0.10),transparent_32%),linear-gradient(to_bottom,rgba(15,23,42,0.96),rgba(2,6,23,1))] pointer-events-none" />
+    <div className="ca-light min-h-screen bg-[#F6F7F9] text-[#111827]">
       <Navbar />
 
-      <main className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-        <Link to="/mock-tests" className="inline-flex items-center gap-1.5 text-xs font-medium text-cyan-400 hover:text-cyan-300">
+      <main className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+        <Link to="/mock-tests" className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0F766E] hover:text-[#0D645E]">
           ← Back to Mock Placement Tests
         </Link>
 
         {/* Hero Score Card */}
-        <section className="rounded-2xl border border-slate-800/80 bg-slate-900/75 p-6 backdrop-blur-xl shadow-2xl">
+        <section className="rounded-xl border border-[#E4E7EC] bg-white p-6 shadow-sm">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div>
               <div className="flex flex-wrap items-center gap-2 mb-2">
                 <span className={`rounded-full border px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${
                   card.status === 'EXPIRED'
-                    ? 'border-amber-500/40 bg-amber-500/15 text-amber-300'
-                    : 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
+                    ? 'border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]'
+                    : 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]'
                 }`}>
                   {card.status === 'EXPIRED' ? 'Auto-Submitted (Time Up)' : 'Submitted'}
                 </span>
                 {card.countsForLeaderboard ? (
-                  <span className="rounded-full border border-sky-500/40 bg-sky-500/15 px-2.5 py-0.5 text-[10px] font-semibold text-sky-300">
+                  <span className="rounded-full border border-[#BFDBFE] bg-[#EFF6FF] px-2.5 py-0.5 text-[10px] font-semibold text-[#1D4ED8] tabular-nums">
                     Ranked Attempt #{card.rank || '—'} of {card.totalParticipants}
                   </span>
                 ) : (
-                  <span className="rounded-full border border-slate-700 bg-slate-800 px-2.5 py-0.5 text-[10px] font-semibold text-slate-300">
+                  <span className="rounded-full border border-[#E4E7EC] bg-[#F1F3F6] px-2.5 py-0.5 text-[10px] font-semibold text-[#4B5563]">
                     Practice Retake
                   </span>
                 )}
               </div>
-              <h1 className="text-2xl sm:text-3xl font-bold text-white">{card.testTitle}</h1>
-              <p className="mt-1 text-xs text-slate-400">
-                Completed in <span className="text-slate-200 font-semibold">{formatDuration(card.timeTakenSeconds)}</span>
-                {' · '}Tab switches recorded: <span className={card.tabSwitches > 0 ? 'text-amber-300 font-semibold' : 'text-emerald-300 font-semibold'}>{card.tabSwitches}</span>
+              <h1 className="text-2xl sm:text-3xl font-bold text-[#111827]">{card.testTitle}</h1>
+              <p className="mt-1 text-xs text-[#6B7280] tabular-nums">
+                Completed in <span className="text-[#111827] font-semibold">{formatDuration(card.timeTakenSeconds)}</span>
+                {' · '}Tab switches recorded: <span className={card.tabSwitches > 0 ? 'text-[#B45309] font-semibold' : 'text-[#047857] font-semibold'}>{card.tabSwitches}</span>
               </p>
             </div>
 
-            <div className="flex items-center gap-5">
+            <div className="flex items-center gap-5 tabular-nums">
               <div className="text-center">
-                <p className="text-4xl font-extrabold text-white">
+                <p className="text-4xl font-extrabold text-[#111827]">
                   {card.totalScore}
-                  <span className="text-lg font-semibold text-slate-400">/{card.maxScore}</span>
+                  <span className="text-lg font-semibold text-[#6B7280]">/{card.maxScore}</span>
                 </p>
-                <p className="text-xs font-semibold text-cyan-300">{pct}% Overall</p>
+                <p className="text-xs font-semibold text-[#0F766E]">{pct}% Overall</p>
               </div>
               <div className="grid grid-cols-2 gap-2.5 text-center">
-                <div className="rounded-xl border border-slate-800 bg-slate-950/70 px-4 py-2.5">
-                  <p className="text-base font-bold text-cyan-300">{card.mcqScore}/{card.maxMcqScore}</p>
-                  <p className="text-[10px] text-slate-400">MCQ Score</p>
+                <div className="rounded-lg border border-[#E4E7EC] bg-[#F8FAFC] px-4 py-2.5">
+                  <p className="text-base font-bold text-[#0F766E]">{card.mcqScore}/{card.maxMcqScore}</p>
+                  <p className="text-[10px] text-[#6B7280]">MCQ Score</p>
                 </div>
-                <div className="rounded-xl border border-slate-800 bg-slate-950/70 px-4 py-2.5">
-                  <p className="text-base font-bold text-emerald-300">{card.codingScore}/{card.maxCodingScore}</p>
-                  <p className="text-[10px] text-slate-400">Coding Score</p>
+                <div className="rounded-lg border border-[#E4E7EC] bg-[#F8FAFC] px-4 py-2.5">
+                  <p className="text-base font-bold text-[#047857]">{card.codingScore}/{card.maxCodingScore}</p>
+                  <p className="text-[10px] text-[#6B7280]">Coding Score</p>
                 </div>
               </div>
             </div>
@@ -169,10 +168,10 @@ export default function MockScorecardPage() {
         {/* Subject Breakdown & Coding Breakdown */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {card.subjectBreakdown && card.subjectBreakdown.length > 0 && (
-            <section className="rounded-2xl border border-slate-800/80 bg-slate-900/70 p-6 backdrop-blur-xl">
+            <section className="rounded-xl border border-[#E4E7EC] bg-white p-6 shadow-sm">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-sm font-bold text-white">Subject-wise Accuracy</h2>
-                <span className="text-[11px] text-slate-400">
+                <h2 className="text-sm font-bold text-[#111827]">Subject-wise Accuracy</h2>
+                <span className="text-[11px] tabular-nums text-[#6B7280]">
                   {card.mcqCorrect}/{card.mcqTotal} correct
                 </span>
               </div>
@@ -180,19 +179,19 @@ export default function MockScorecardPage() {
                 {card.subjectBreakdown.map((s) => (
                   <div key={s.subject}>
                     <div className="flex items-center justify-between text-xs mb-1">
-                      <span className="font-medium text-slate-200">{SUBJECT_LABELS[s.subject] || s.subject}</span>
-                      <span className="text-slate-400">
+                      <span className="font-medium text-[#111827]">{SUBJECT_LABELS[s.subject] || s.subject}</span>
+                      <span className="tabular-nums text-[#6B7280]">
                         {s.correct}/{s.total} ({s.accuracyPercent}%)
                       </span>
                     </div>
-                    <div className="h-2 w-full rounded-full bg-slate-800 overflow-hidden">
+                    <div className="h-2 w-full rounded-full bg-[#F1F3F6] overflow-hidden">
                       <div
                         className={`h-full rounded-full transition-all ${
                           s.accuracyPercent >= 70
-                            ? 'bg-emerald-400'
+                            ? 'bg-[#047857]'
                             : s.accuracyPercent >= 40
-                            ? 'bg-amber-400'
-                            : 'bg-rose-400'
+                            ? 'bg-[#D97706]'
+                            : 'bg-[#DC2626]'
                         }`}
                         style={{ width: `${Math.min(100, s.accuracyPercent)}%` }}
                       />
@@ -203,14 +202,14 @@ export default function MockScorecardPage() {
               <div className="mt-5 flex flex-wrap gap-2">
                 <Link
                   to="/patterns"
-                  className="rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-3 py-1.5 text-[11px] font-semibold text-cyan-300 hover:bg-cyan-500/20"
+                  className="rounded-lg border border-[#99F6E4] bg-[#F0FDFA] px-3 py-1.5 text-[11px] font-semibold text-[#0F766E] hover:bg-[#CCFBF1]/60"
                 >
                   Revise DSA Patterns →
                 </Link>
                 {card.companySlug && (
                   <Link
                     to={`/companies/${card.companySlug}`}
-                    className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-[11px] font-semibold text-emerald-300 hover:bg-emerald-500/20"
+                    className="rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] px-3 py-1.5 text-[11px] font-semibold text-[#047857] hover:bg-[#D1FAE5]/70"
                   >
                     Practice {card.companySlug.toUpperCase()} Pool →
                   </Link>
@@ -220,43 +219,43 @@ export default function MockScorecardPage() {
           )}
 
           {/* Coding Results */}
-          <section className={`rounded-2xl border border-slate-800/80 bg-slate-900/70 p-6 backdrop-blur-xl ${
+          <section className={`rounded-xl border border-[#E4E7EC] bg-white p-6 shadow-sm ${
             (!card.subjectBreakdown || card.subjectBreakdown.length === 0) ? 'lg:col-span-2' : ''
           }`}>
-            <h2 className="text-sm font-bold text-white mb-4">Coding Round Breakdown</h2>
+            <h2 className="text-sm font-bold text-[#111827] mb-4">Coding Round Breakdown</h2>
             <div className="space-y-3">
               {(card.codingResults || []).map((c) => {
                 const statusCls =
                   c.bestStatus === 'ACCEPTED'
-                    ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
+                    ? 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]'
                     : c.bestStatus === 'NOT_ATTEMPTED'
-                    ? 'border-slate-700 bg-slate-800 text-slate-400'
-                    : 'border-amber-500/40 bg-amber-500/15 text-amber-300';
+                    ? 'border-[#E4E7EC] bg-[#F1F3F6] text-[#6B7280]'
+                    : 'border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]';
                 return (
                   <div
                     key={c.title}
-                    className="rounded-xl border border-slate-800 bg-slate-950/70 p-4 flex flex-wrap items-center justify-between gap-3"
+                    className="rounded-lg border border-[#E4E7EC] bg-[#F8FAFC] p-4 flex flex-wrap items-center justify-between gap-3"
                   >
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <p className="text-sm font-bold text-white">{c.title}</p>
+                        <p className="text-sm font-bold text-[#111827]">{c.title}</p>
                         <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${statusCls}`}>
                           {c.bestStatus.replace(/_/g, ' ')}
                         </span>
                       </div>
-                      <p className="mt-1 text-xs text-slate-400">
+                      <p className="mt-1 text-xs tabular-nums text-[#6B7280]">
                         {c.totalCount > 0 ? `${c.bestPassedCount}/${c.totalCount} tests passed` : 'No graded test count'}
                         {' · '}{c.attempts} attempt{c.attempts === 1 ? '' : 's'}
                       </p>
                     </div>
                     <div className="flex items-center gap-3">
-                      <span className="text-base font-bold text-emerald-300">
+                      <span className="text-base font-bold tabular-nums text-[#047857]">
                         {c.earnedPoints}/{c.maxPoints} pts
                       </span>
                       {c.problemId && (
                         <Link
                           to={`/editor?problemId=${c.problemId}`}
-                          className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-[11px] font-semibold text-slate-200 hover:border-cyan-500/40 hover:text-cyan-300"
+                          className="rounded-lg border border-[#CBD2DC] bg-white px-3 py-1.5 text-[11px] font-semibold text-[#111827] hover:border-[#99F6E4] hover:text-[#0F766E]"
                         >
                           Open IDE
                         </Link>
@@ -271,19 +270,19 @@ export default function MockScorecardPage() {
 
         {/* Full MCQ Review */}
         {card.mcqReview && card.mcqReview.length > 0 && (
-          <section className="rounded-2xl border border-slate-800/80 bg-slate-900/70 p-6 backdrop-blur-xl">
+          <section className="rounded-xl border border-[#E4E7EC] bg-white p-6 shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-              <h2 className="text-sm font-bold text-white">MCQ Solutions & Explanations</h2>
+              <h2 className="text-sm font-bold text-[#111827]">MCQ Solutions & Explanations</h2>
               <div className="flex flex-wrap gap-1.5">
                 {['ALL', 'INCORRECT', 'CORRECT', 'UNANSWERED'].map((f) => (
                   <button
                     key={f}
                     type="button"
                     onClick={() => setFilter(f)}
-                    className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold border transition-all ${
+                    className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold border transition-colors ${
                       filter === f
-                        ? 'border-sky-400/50 bg-sky-500/20 text-white'
-                        : 'border-slate-800 bg-slate-950 text-slate-400 hover:text-slate-200'
+                        ? 'border-[#99F6E4] bg-[#F0FDFA] text-[#0F766E]'
+                        : 'border-[#E4E7EC] bg-white text-[#4B5563] hover:text-[#111827]'
                     }`}
                   >
                     {f === 'ALL' ? `All (${card.mcqReview.length})` : f.charAt(0) + f.slice(1).toLowerCase()}
@@ -294,25 +293,25 @@ export default function MockScorecardPage() {
 
             <div className="space-y-4">
               {filteredMcqs.map((q, idx) => (
-                <div key={q.code} className="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
+                <div key={q.code} className="rounded-lg border border-[#E4E7EC] bg-[#F8FAFC] p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-slate-400">#{idx + 1}</span>
-                      <span className="rounded bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-cyan-300">
+                      <span className="text-xs font-bold tabular-nums text-[#6B7280]">#{idx + 1}</span>
+                      <span className="rounded bg-[#F0FDFA] border border-[#99F6E4] px-2 py-0.5 text-[10px] font-semibold text-[#0F766E]">
                         {SUBJECT_LABELS[q.subject] || q.subject}
                       </span>
-                      <span className="rounded bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-slate-300">
+                      <span className="rounded bg-white border border-[#E4E7EC] px-2 py-0.5 text-[10px] font-semibold text-[#4B5563]">
                         {q.difficulty}
                       </span>
                     </div>
                     <span className={`text-[11px] font-semibold ${
-                      q.correct ? 'text-emerald-300' : q.selectedIndex === null ? 'text-slate-400' : 'text-rose-300'
+                      q.correct ? 'text-[#047857]' : q.selectedIndex === null ? 'text-[#6B7280]' : 'text-[#B91C1C]'
                     }`}>
                       {q.correct ? '✓ Correct (+2)' : q.selectedIndex === null ? 'Unanswered (0)' : '✗ Incorrect (0)'}
                     </span>
                   </div>
 
-                  <p className="text-sm text-slate-100 whitespace-pre-line leading-relaxed mb-3">
+                  <p className="text-sm text-[#111827] whitespace-pre-line leading-relaxed mb-3">
                     {renderFormattedText(q.question)}
                   </p>
 
@@ -320,9 +319,9 @@ export default function MockScorecardPage() {
                     {q.options.map((opt, optIdx) => {
                       const isCorrect = optIdx === q.correctIndex;
                       const isPicked = optIdx === q.selectedIndex;
-                      let cls = 'border-slate-800 bg-slate-900/60 text-slate-300';
-                      if (isCorrect) cls = 'border-emerald-500/50 bg-emerald-500/15 text-emerald-200';
-                      else if (isPicked && !isCorrect) cls = 'border-rose-500/50 bg-rose-500/15 text-rose-200';
+                      let cls = 'border-[#E4E7EC] bg-white text-[#374151]';
+                      if (isCorrect) cls = 'border-[#A7F3D0] bg-[#ECFDF5] text-[#065F46]';
+                      else if (isPicked && !isCorrect) cls = 'border-[#FECACA] bg-[#FEF2F2] text-[#991B1B]';
                       return (
                         <div key={optIdx} className={`rounded-lg border px-3 py-2 text-xs flex items-center gap-2 ${cls}`}>
                           <span className="font-bold">{String.fromCharCode(65 + optIdx)}.</span>
@@ -334,14 +333,14 @@ export default function MockScorecardPage() {
                     })}
                   </div>
 
-                  <p className="text-xs text-slate-400 bg-slate-900/80 border border-slate-800/80 rounded-lg px-3 py-2 leading-relaxed">
-                    <span className="font-semibold text-cyan-300">Explanation:</span>{' '}
+                  <p className="text-xs text-[#4B5563] bg-white border border-[#E4E7EC] rounded-lg px-3 py-2 leading-relaxed">
+                    <span className="font-semibold text-[#0F766E]">Explanation:</span>{' '}
                     {renderFormattedText(q.explanation)}
                   </p>
                 </div>
               ))}
               {filteredMcqs.length === 0 && (
-                <p className="text-center py-6 text-xs text-slate-400">No questions match this filter.</p>
+                <p className="text-center py-6 text-xs text-[#6B7280]">No questions match this filter.</p>
               )}
             </div>
           </section>
@@ -349,11 +348,11 @@ export default function MockScorecardPage() {
 
         {/* Inline Test Leaderboard */}
         {lb && lb.entries && lb.entries.length > 0 && (
-          <section className="rounded-2xl border border-slate-800/80 bg-slate-900/70 p-6 backdrop-blur-xl">
-            <h2 className="text-sm font-bold text-white mb-3">Leaderboard — {lb.testTitle}</h2>
-            <div className="overflow-x-auto rounded-xl border border-slate-800">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-900 text-slate-400 uppercase tracking-wider text-[10px]">
+          <section className="rounded-xl border border-[#E4E7EC] bg-white p-6 shadow-sm">
+            <h2 className="text-sm font-bold text-[#111827] mb-3">Leaderboard — {lb.testTitle}</h2>
+            <div className="overflow-x-auto rounded-lg border border-[#E4E7EC]">
+              <table className="w-full text-left text-xs tabular-nums">
+                <thead className="bg-[#F8FAFC] text-[#6B7280] uppercase tracking-wider text-[10px] border-b border-[#E4E7EC]">
                   <tr>
                     <th className="px-3 py-2.5">Rank</th>
                     <th className="px-3 py-2.5">Student</th>
@@ -363,23 +362,23 @@ export default function MockScorecardPage() {
                     <th className="px-3 py-2.5 text-right">Time</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/80">
+                <tbody className="divide-y divide-[#E4E7EC]">
                   {lb.entries.slice(0, 20).map((row) => (
                     <tr
                       key={`${row.rank}-${row.userId}`}
-                      className={row.isCurrentUser ? 'bg-sky-500/10 text-white font-semibold' : 'text-slate-300'}
+                      className={row.isCurrentUser ? 'bg-[#F0FDFA] text-[#111827] font-semibold' : 'text-[#374151] hover:bg-[#F8FAFC]'}
                     >
                       <td className="px-3 py-2.5 font-bold">#{row.rank}</td>
                       <td className="px-3 py-2.5">
                         {row.username}
                         {row.isCurrentUser && (
-                          <span className="ml-1.5 rounded bg-sky-500/20 px-1.5 py-0.5 text-[10px] text-sky-300">You</span>
+                          <span className="ml-1.5 rounded bg-[#CCFBF1] px-1.5 py-0.5 text-[10px] font-semibold text-[#0F766E]">You</span>
                         )}
                       </td>
-                      <td className="px-3 py-2.5 text-right text-cyan-300">{row.mcqScore}</td>
-                      <td className="px-3 py-2.5 text-right text-emerald-300">{row.codingScore}</td>
-                      <td className="px-3 py-2.5 text-right font-bold text-white">{row.totalScore}/{row.maxScore}</td>
-                      <td className="px-3 py-2.5 text-right text-slate-400">{formatDuration(row.timeTakenSeconds)}</td>
+                      <td className="px-3 py-2.5 text-right text-[#0F766E]">{row.mcqScore}</td>
+                      <td className="px-3 py-2.5 text-right text-[#047857]">{row.codingScore}</td>
+                      <td className="px-3 py-2.5 text-right font-bold text-[#111827]">{row.totalScore}/{row.maxScore}</td>
+                      <td className="px-3 py-2.5 text-right text-[#6B7280]">{formatDuration(row.timeTakenSeconds)}</td>
                     </tr>
                   ))}
                 </tbody>

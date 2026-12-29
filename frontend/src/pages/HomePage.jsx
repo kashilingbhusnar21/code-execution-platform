@@ -4,6 +4,8 @@ import { api } from '../services/api';
 import Navbar from '../components/Navbar';
 import DsaProgressCard from '../components/DsaProgressCard';
 import FeedbackModal from '../components/FeedbackModal';
+import StatusBadge from '../components/ui/StatusBadge';
+import { DIFFICULTY_META } from '../constants/statusMeta';
 
 const STATUS_META = {
   ACCEPTED: { label: 'Accepted', tone: 'border-emerald-500/30 bg-emerald-500/15 text-emerald-300' },
@@ -20,9 +22,9 @@ const STATUS_META = {
 };
 
 const LANGUAGE_META = {
-  java: { label: 'Java 17', short: 'JV', dot: 'bg-orange-400', bar: 'bg-orange-400', pill: 'border-orange-500/30 bg-orange-500/10 text-orange-200' },
-  python: { label: 'Python 3', short: 'PY', dot: 'bg-sky-400', bar: 'bg-sky-400', pill: 'border-sky-500/30 bg-sky-500/10 text-sky-200' },
-  cpp: { label: 'C++', short: 'C++', dot: 'bg-violet-400', bar: 'bg-violet-400', pill: 'border-violet-500/30 bg-violet-500/10 text-violet-200' },
+  java: { label: 'Java 17', short: 'JV', dot: 'bg-orange-500', bar: 'bg-orange-500', pill: 'border-orange-200 bg-orange-50 text-orange-700' },
+  python: { label: 'Python 3', short: 'PY', dot: 'bg-blue-500', bar: 'bg-blue-500', pill: 'border-blue-200 bg-blue-50 text-blue-700' },
+  cpp: { label: 'C++', short: 'C++', dot: 'bg-[#0F766E]', bar: 'bg-[#0F766E]', pill: 'border-[#99F6E4] bg-[#F0FDFA] text-[#0F766E]' },
 };
 
 const AVAILABLE_LANGUAGES = ['java', 'python', 'cpp'];
@@ -146,17 +148,7 @@ export default function HomePage() {
     return date.toLocaleDateString();
   };
 
-  const getStatusBadge = (status) => {
-    const meta = STATUS_META[status] || {
-      label: String(status || 'Unknown').replace(/_/g, ' '),
-      tone: 'border-slate-700 bg-slate-800 text-slate-300',
-    };
-    return (
-      <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${meta.tone}`}>
-        <span>{meta.label}</span>
-      </span>
-    );
-  };
+  const getStatusBadge = (status) => <StatusBadge status={status} />;
 
   const streak = userInfo?.streakCount ?? user?.streakCount ?? 0;
   const username = userInfo?.username || user?.username || 'Developer';
@@ -166,48 +158,44 @@ export default function HomePage() {
   const totalPool = problems.length;
 
   return (
-    <div className="min-h-screen bg-[#0b1120] text-slate-100 relative overflow-hidden">
-      {/* Background radial atmosphere */}
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(59,130,246,0.14),transparent_35%),radial-gradient(circle_at_top_right,rgba(16,185,129,0.10),transparent_30%),linear-gradient(to_bottom,rgba(15,23,42,0.96),rgba(2,6,23,1))] pointer-events-none" />
-
+    <div className="ca-light min-h-screen bg-[#F6F7F9] text-[#111827]">
       {/* Navigation Header */}
       <Navbar />
 
-      <main className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7">
         {/* Welcome Hero Greeting */}
-        <div className="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-3">
-              <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="text-xl font-bold tracking-tight text-[#111827] sm:text-2xl">
                 Welcome back, {username}
               </h1>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-500/30 bg-orange-500/10 px-3 py-1 text-xs font-semibold text-orange-300 shadow-sm shadow-orange-500/10">
-                <span>🔥</span>
+              <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-amber-700">
                 <span>{streak} Day Streak</span>
               </span>
             </div>
-            <p className="mt-1 text-sm text-slate-300">
+            <p className="mt-1 text-sm text-[#4B5563]">
               Track your DSA problem solving, coding progress, and recent submission outcomes.
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <Link
               to="/problems"
-              className="inline-flex items-center gap-2 rounded-xl border border-sky-500/30 bg-sky-500/10 px-4 py-2 text-xs sm:text-sm font-semibold text-sky-200 shadow-sm hover:border-sky-400 hover:bg-sky-500/20 transition-all"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#CBD2DC] bg-white px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#374151] hover:bg-[#F1F3F6] hover:text-[#111827] transition-colors"
             >
-              <svg className="h-4 w-4 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <svg className="h-4 w-4 text-[#6B7280]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <polyline points="16 18 22 12 16 6" />
                 <polyline points="8 6 2 12 8 18" />
               </svg>
-              <span>DSA Library</span>
+              <span>Problems</span>
             </Link>
 
             <Link
               to="/editor"
-              className="inline-flex items-center gap-2 rounded-xl border border-cyan-500/40 bg-cyan-500/15 px-4 py-2 text-xs sm:text-sm font-semibold text-cyan-200 shadow-lg shadow-cyan-500/15 hover:border-cyan-400 hover:bg-cyan-500/25 transition-all"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F766E] px-3.5 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-[#0D645E] transition-colors"
             >
-              <svg className="h-4 w-4 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
                 <line x1="8" y1="21" x2="16" y2="21" />
                 <line x1="12" y1="17" x2="12" y2="21" />
@@ -217,78 +205,75 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* 2-Column Grid: Profile / Jump Back In on Left & Donut Progress on Right */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-          {/* Left Column: Developer Profile Card */}
-          <div className="space-y-6">
-            <div className="rounded-2xl border border-slate-800/80 bg-slate-900/75 p-6 backdrop-blur-xl shadow-xl shadow-black/20">
-              {/* Profile Header */}
-              <div className="flex items-center gap-4 mb-5">
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-500 to-cyan-400 text-xl font-bold text-slate-950 shadow-lg shadow-sky-500/20">
+        {/* 2-Column Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-6">
+          {/* Left Column */}
+          <div className="space-y-4">
+            <div className="rounded-xl border border-[#E4E7EC] bg-white p-5 shadow-sm">
+              <div className="flex items-center gap-3.5 mb-4">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-[#0F766E] text-lg font-bold text-white">
                   {username.charAt(0).toUpperCase()}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <h2 className="text-lg font-bold text-white truncate">{username}</h2>
-                  </div>
-                  <p className="text-xs leading-normal text-slate-400 truncate">{email}</p>
+                  <h2 className="text-base font-bold text-[#111827] truncate">{username}</h2>
+                  <p className="text-xs text-[#6B7280] truncate">{email}</p>
                   <span
-                    className={`inline-flex items-center gap-1.5 mt-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${
+                    className={`inline-flex items-center gap-1.5 mt-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${
                       role === 'ADMIN'
-                        ? 'border-violet-500/40 bg-violet-500/15 text-violet-300'
-                        : 'border-cyan-500/30 bg-cyan-500/10 text-cyan-300'
+                        ? 'border-gray-300 bg-gray-100 text-gray-700'
+                        : 'border-[#99F6E4] bg-[#F0FDFA] text-[#0F766E]'
                     }`}
                   >
-                    <span className={`h-1.5 w-1.5 rounded-full ${role === 'ADMIN' ? 'bg-violet-400' : 'bg-cyan-400'}`} />
+                    <span className={`h-1.5 w-1.5 rounded-full ${role === 'ADMIN' ? 'bg-gray-600' : 'bg-[#0F766E]'}`} />
                     {role === 'ADMIN' ? 'Admin' : 'Placement Prep'}
                   </span>
                 </div>
               </div>
 
               {/* 2x2 KPI Stat Tiles */}
-              <div className="grid grid-cols-2 gap-2.5 border-t border-slate-800/80 pt-4">
-                <div className="rounded-xl border border-orange-500/20 bg-orange-500/[0.06] p-3">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Streak</p>
-                  <p className="mt-1 text-lg font-bold text-orange-300 leading-tight">🔥 {streak}d</p>
+              <div className="grid grid-cols-2 gap-2.5 border-t border-[#E4E7EC] pt-4">
+                <div className="rounded-lg border border-[#E4E7EC] bg-[#F6F7F9] p-3">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-[#6B7280]">Streak</p>
+                  <p className="mt-1 text-base font-bold tabular-nums text-amber-700">{streak}d</p>
                 </div>
 
-                <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.06] p-3">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Solved</p>
-                  <p className="mt-1 text-lg font-bold text-emerald-300 leading-tight">
+                <div className="rounded-lg border border-[#E4E7EC] bg-[#F6F7F9] p-3">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-[#6B7280]">Solved</p>
+                  <p className="mt-1 text-base font-bold tabular-nums text-emerald-700">
                     {solvedCount}
-                    {totalPool > 0 && <span className="text-xs font-medium text-slate-400"> / {totalPool}</span>}
+                    {totalPool > 0 && <span className="text-xs font-medium text-[#6B7280]"> / {totalPool}</span>}
                   </p>
                 </div>
 
                 <Link
                   to="/leaderboard"
-                  className="rounded-xl border border-sky-500/20 bg-sky-500/[0.06] p-3 transition-all hover:border-sky-400/50 hover:bg-sky-500/10"
+                  className="rounded-lg border border-[#E4E7EC] bg-[#F6F7F9] p-3 transition-colors hover:border-[#0F766E] hover:bg-[#F0FDFA]"
                 >
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Monthly Rank</p>
-                  <p className="mt-1 text-lg font-bold text-sky-300 leading-tight">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-[#6B7280]">Monthly Rank</p>
+                  <p className="mt-1 text-base font-bold tabular-nums text-[#0F766E]">
                     {myStanding?.rank > 0 ? `#${myStanding.rank}` : '—'}
                     {myStanding?.points > 0 && (
-                      <span className="ml-1 text-[11px] font-medium text-slate-300">({myStanding.points} pts)</span>
+                      <span className="ml-1 text-[11px] font-medium text-[#4B5563]">({myStanding.points} pts)</span>
                     )}
                   </p>
                 </Link>
 
-                <div className="rounded-xl border border-cyan-500/20 bg-cyan-500/[0.06] p-3">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Acceptance</p>
-                  <p className="mt-1 text-lg font-bold text-cyan-300 leading-tight">
+                <div className="rounded-lg border border-[#E4E7EC] bg-[#F6F7F9] p-3">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-[#6B7280]">Acceptance</p>
+                  <p className="mt-1 text-base font-bold tabular-nums text-[#111827]">
                     {acceptanceRate}%
-                    <span className="ml-1 text-[11px] font-medium text-slate-400">({totalSubmissions} subs)</span>
+                    <span className="ml-1 text-[11px] font-medium text-[#6B7280]">({totalSubmissions})</span>
                   </p>
                 </div>
               </div>
 
               {/* Languages Section */}
-              <div className="mt-4 border-t border-slate-800/80 pt-4">
+              <div className="mt-4 border-t border-[#E4E7EC] pt-4">
                 <div className="flex items-center justify-between mb-2.5">
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-[#6B7280]">
                     {topLanguages.length > 0 ? 'Top Languages' : 'Supported Languages'}
                   </span>
-                  <span className="text-[10px] font-medium text-emerald-400/90">
+                  <span className="text-[10px] font-medium tabular-nums text-[#0F766E]">
                     {topLanguages.length > 0 ? `${totalSubmissions} runs` : 'Live Sandbox'}
                   </span>
                 </div>
@@ -298,22 +283,22 @@ export default function HomePage() {
                     {topLanguages.map(([lang, count]) => {
                       const meta = LANGUAGE_META[lang] || {
                         label: lang.toUpperCase(),
-                        dot: 'bg-slate-400',
-                        bar: 'bg-cyan-400',
+                        dot: 'bg-gray-400',
+                        bar: 'bg-[#0F766E]',
                       };
                       const share = totalSubmissions > 0 ? Math.round((count / totalSubmissions) * 100) : 0;
                       return (
                         <div key={lang}>
                           <div className="flex items-center justify-between text-xs mb-1">
-                            <span className="inline-flex items-center gap-2 font-semibold text-slate-200">
+                            <span className="inline-flex items-center gap-2 font-semibold text-[#111827]">
                               <span className={`h-2 w-2 rounded-full ${meta.dot}`} />
                               {meta.label}
                             </span>
-                            <span className="text-[11px] text-slate-400">
-                              <span className="font-semibold text-slate-200">{count}</span> ({share}%)
+                            <span className="text-[11px] tabular-nums text-[#6B7280]">
+                              <span className="font-semibold text-[#111827]">{count}</span> ({share}%)
                             </span>
                           </div>
-                          <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+                          <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#F1F3F6]">
                             <div className={`h-full rounded-full ${meta.bar} transition-all`} style={{ width: `${share}%` }} />
                           </div>
                         </div>
@@ -329,7 +314,7 @@ export default function HomePage() {
                           <Link
                             key={lang}
                             to="/editor"
-                            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-all hover:brightness-125 ${meta.pill}`}
+                            className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold transition-opacity hover:opacity-85 ${meta.pill}`}
                           >
                             <span className={`h-2 w-2 rounded-full ${meta.dot}`} />
                             {meta.label}
@@ -337,7 +322,7 @@ export default function HomePage() {
                         );
                       })}
                     </div>
-                    <p className="mt-2.5 text-[11px] text-slate-400">
+                    <p className="mt-2 text-[11px] text-[#6B7280]">
                       Submit a solution to track your language breakdown.
                     </p>
                   </div>
@@ -347,24 +332,24 @@ export default function HomePage() {
 
             {/* Jump Back In Card */}
             {continueProblem && (
-              <div className="rounded-2xl border border-sky-500/30 bg-sky-500/[0.05] p-3.5 backdrop-blur-xl shadow-lg shadow-sky-500/5">
+              <div className="rounded-xl border border-[#99F6E4] bg-[#F0FDFA] p-4">
                 <div className="flex items-center justify-between mb-1">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-sky-400">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#0F766E]">
                     {continueProblem.lastAttempt ? 'Continue Solving' : 'Recommended Problem'}
                   </span>
-                  <span className="text-[11px] font-semibold text-emerald-300">
+                  <span className={`text-[11px] font-semibold ${(DIFFICULTY_META[continueProblem.problem.difficulty]?.text) || 'text-[#4B5563]'}`}>
                     {continueProblem.problem.difficulty}
                   </span>
                 </div>
-                <h3 className="text-sm font-bold text-white mb-0.5 truncate">
+                <h3 className="text-sm font-bold text-[#111827] mb-0.5 truncate">
                   {continueProblem.problem.id}. {continueProblem.problem.title}
                 </h3>
-                <p className="text-xs text-slate-300 line-clamp-1 mb-2.5">
+                <p className="text-xs text-[#4B5563] line-clamp-1 mb-2.5">
                   {continueProblem.problem.description}
                 </p>
                 <Link
                   to={`/editor?problemId=${continueProblem.problem.id}`}
-                  className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-sky-500 to-cyan-400 py-1.5 px-3 text-xs font-bold text-slate-950 shadow-md shadow-cyan-500/20 hover:brightness-110 transition-all"
+                  className="w-full flex items-center justify-center gap-1.5 rounded-lg bg-[#0F766E] py-1.5 px-3 text-xs font-semibold text-white hover:bg-[#0D645E] transition-colors"
                 >
                   <span>Resume in Code Editor</span>
                   <svg className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
@@ -375,23 +360,23 @@ export default function HomePage() {
             )}
 
             {/* Feedback Card */}
-            <div className="rounded-2xl border border-slate-800/80 bg-slate-900/60 p-3.5 backdrop-blur-xl">
-              <p className="text-xs font-semibold text-white">Found a bug or have a suggestion?</p>
-              <p className="mt-0.5 text-[11px] text-slate-400">
+            <div className="rounded-xl border border-[#E4E7EC] bg-white p-4 shadow-sm">
+              <p className="text-xs font-semibold text-[#111827]">Found a bug or have a suggestion?</p>
+              <p className="mt-0.5 text-[11px] text-[#6B7280]">
                 Share bugs, ideas, or quick reviews.
               </p>
               <button
                 type="button"
                 onClick={() => setFeedbackOpen(true)}
-                className="mt-2.5 w-full rounded-xl border border-cyan-500/40 bg-cyan-500/15 py-1.5 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/25 hover:text-white transition-all"
+                className="mt-2.5 w-full rounded-lg border border-[#CBD2DC] bg-white py-1.5 text-xs font-semibold text-[#374151] hover:border-[#0F766E] hover:text-[#0F766E] transition-colors"
               >
                 Send Feedback
               </button>
             </div>
           </div>
 
-          {/* Right Column: Progress Card with Circular Donut Chart */}
-          <div className="lg:col-span-2 space-y-6">
+          {/* Right Column */}
+          <div className="lg:col-span-2 space-y-5">
             {userProgress && (
               <DsaProgressCard
                 userProgress={userProgress}
@@ -402,64 +387,64 @@ export default function HomePage() {
 
             {/* Quick Metrics Bar */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="rounded-2xl border border-slate-800/80 bg-slate-900/60 p-4 backdrop-blur-xl">
-                <span className="text-xs text-slate-400">Submissions</span>
-                <div className="mt-1 text-2xl font-bold text-white">{totalSubmissions}</div>
-                <span className="text-[10px] text-cyan-400">Lifetime runs</span>
+              <div className="rounded-xl border border-[#E4E7EC] bg-white p-4 shadow-sm">
+                <span className="text-xs font-medium text-[#6B7280]">Submissions</span>
+                <div className="mt-1 text-2xl font-bold tabular-nums text-[#111827]">{totalSubmissions}</div>
+                <span className="text-[11px] text-[#0F766E]">Lifetime runs</span>
               </div>
 
-              <div className="rounded-2xl border border-slate-800/80 bg-slate-900/60 p-4 backdrop-blur-xl">
-                <span className="text-xs text-slate-400">Accepted Solutions</span>
-                <div className="mt-1 text-2xl font-bold text-emerald-400">{acceptedCount}</div>
-                <span className="text-[10px] text-emerald-400/90">{acceptanceRate}% accuracy</span>
+              <div className="rounded-xl border border-[#E4E7EC] bg-white p-4 shadow-sm">
+                <span className="text-xs font-medium text-[#6B7280]">Accepted Solutions</span>
+                <div className="mt-1 text-2xl font-bold tabular-nums text-emerald-700">{acceptedCount}</div>
+                <span className="text-[11px] text-emerald-700">{acceptanceRate}% accuracy</span>
               </div>
 
-              <div className="rounded-2xl border border-slate-800/80 bg-slate-900/60 p-4 backdrop-blur-xl">
-                <span className="text-xs text-slate-400">Problems Available</span>
-                <div className="mt-1 text-2xl font-bold text-sky-400">{problems.length}</div>
-                <span className="text-[10px] text-slate-400">In problem library</span>
+              <div className="rounded-xl border border-[#E4E7EC] bg-white p-4 shadow-sm">
+                <span className="text-xs font-medium text-[#6B7280]">Problems Available</span>
+                <div className="mt-1 text-2xl font-bold tabular-nums text-[#111827]">{problems.length}</div>
+                <span className="text-[11px] text-[#6B7280]">In problem library</span>
               </div>
             </div>
 
-            {/* Recent Submissions right below Quick Metrics */}
-            <section className="rounded-2xl border border-slate-800/80 bg-slate-900/70 p-5 backdrop-blur-xl shadow-2xl shadow-black/30">
+            {/* Recent Submissions */}
+            <section className="rounded-xl border border-[#E4E7EC] bg-white p-5 shadow-sm">
               <div className="flex items-center justify-between gap-3 mb-4">
                 <div>
-                  <h2 className="text-base font-bold text-white">Recent Submissions</h2>
-                  <p className="text-xs text-slate-400">Latest problem runs and grading results</p>
+                  <h2 className="text-sm font-bold text-[#111827]">Recent Submissions</h2>
+                  <p className="text-xs text-[#6B7280]">Latest problem runs and grading results</p>
                 </div>
                 <Link
                   to="/problems"
-                  className="shrink-0 text-xs font-semibold text-cyan-400 hover:text-cyan-300 transition-colors"
+                  className="shrink-0 text-xs font-semibold text-[#0F766E] hover:text-[#0D645E] transition-colors"
                 >
                   Browse all →
                 </Link>
               </div>
 
               {loading ? (
-                <div className="py-6 text-center text-xs text-slate-400">Loading submissions...</div>
+                <div className="py-6 text-center text-xs text-[#6B7280]">Loading submissions...</div>
               ) : history.length === 0 ? (
                 <div className="py-6 text-center">
-                  <div className="mx-auto flex h-9 w-9 items-center justify-center rounded-xl border border-slate-800 bg-slate-950/80 text-slate-400 mb-2">
+                  <div className="mx-auto flex h-9 w-9 items-center justify-center rounded-lg border border-[#E4E7EC] bg-[#F1F3F6] text-[#6B7280] mb-2">
                     <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <polyline points="16 18 22 12 16 6" />
                       <polyline points="8 6 2 12 8 18" />
                     </svg>
                   </div>
-                  <p className="text-sm font-semibold text-white">No submissions yet</p>
-                  <p className="text-xs text-slate-400 mt-1">Pick a problem and submit code to see results here.</p>
+                  <p className="text-sm font-semibold text-[#111827]">No submissions yet</p>
+                  <p className="text-xs text-[#6B7280] mt-1">Pick a problem and submit code to see results here.</p>
                   <Link
                     to="/problems"
-                    className="mt-2.5 inline-flex items-center gap-1 text-xs font-semibold text-cyan-400 hover:underline"
+                    className="mt-2.5 inline-flex items-center gap-1 text-xs font-semibold text-[#0F766E] hover:underline"
                   >
-                    Go to DSA Library →
+                    Go to Problem Library →
                   </Link>
                 </div>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="min-w-full divide-y divide-slate-800/60">
+                  <table className="min-w-full divide-y divide-[#E4E7EC]">
                     <thead>
-                      <tr className="text-left text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                      <tr className="text-left text-[10px] font-semibold uppercase tracking-wider text-[#6B7280]">
                         <th className="pb-2.5 pr-3">Problem</th>
                         <th className="pb-2.5 px-2.5">Status</th>
                         <th className="pb-2.5 px-2.5">Lang</th>
@@ -468,41 +453,41 @@ export default function HomePage() {
                         <th className="pb-2.5 pl-2.5 text-right">Action</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-800/40 text-xs">
+                    <tbody className="divide-y divide-[#E4E7EC] text-xs">
                       {history.slice(0, 5).map((item) => {
                         const prob = item.problemId ? problemsMap.get(item.problemId) : null;
                         const problemTitle = prob ? `${prob.id}. ${prob.title}` : `Problem #${item.problemId || 'General'}`;
                         return (
-                          <tr key={item.id} className="hover:bg-slate-800/40 transition-colors">
+                          <tr key={item.id} className="hover:bg-[#F6F7F9] transition-colors">
                             <td className="py-2.5 pr-3 max-w-[180px] truncate">
                               {item.problemId ? (
                                 <Link
                                   to={`/problems/${item.problemId}`}
-                                  className="font-medium text-slate-200 hover:text-cyan-300 transition-colors"
+                                  className="font-medium text-[#111827] hover:text-[#0F766E] transition-colors"
                                   title={problemTitle}
                                 >
                                   {problemTitle}
                                 </Link>
                               ) : (
-                                <span className="text-slate-400">Freeform Code Run</span>
+                                <span className="text-[#6B7280]">Freeform Code Run</span>
                               )}
                             </td>
                             <td className="py-2.5 px-2.5 whitespace-nowrap">
                               {getStatusBadge(item.status)}
                             </td>
-                            <td className="py-2.5 px-2.5 whitespace-nowrap font-mono text-slate-300 capitalize">
+                            <td className="py-2.5 px-2.5 whitespace-nowrap font-mono text-[#4B5563] capitalize">
                               {item.language || 'Java'}
                             </td>
-                            <td className="py-2.5 px-2.5 whitespace-nowrap font-mono text-slate-400 hidden sm:table-cell">
+                            <td className="py-2.5 px-2.5 whitespace-nowrap font-mono tabular-nums text-[#6B7280] hidden sm:table-cell">
                               {item.executionTime != null ? `${item.executionTime} ms` : '—'}
                             </td>
-                            <td className="py-2.5 px-2.5 whitespace-nowrap text-slate-400 hidden md:table-cell">
+                            <td className="py-2.5 px-2.5 whitespace-nowrap text-[#6B7280] hidden md:table-cell">
                               {formatDate(item.createdAt)}
                             </td>
                             <td className="py-2.5 pl-2.5 whitespace-nowrap text-right">
                               <Link
                                 to={item.problemId ? `/editor?problemId=${item.problemId}` : '/editor'}
-                                className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800/80 px-2 py-1 text-[11px] font-medium text-cyan-300 hover:border-cyan-400 hover:bg-slate-700 transition-all"
+                                className="inline-flex items-center gap-1 rounded-md border border-[#CBD2DC] bg-white px-2 py-1 text-[11px] font-medium text-[#0F766E] hover:border-[#0F766E] hover:bg-[#F0FDFA] transition-colors"
                               >
                                 <span>Open</span>
                                 <svg className="h-3 w-3" viewBox="0 0 20 20" fill="currentColor">
@@ -522,36 +507,36 @@ export default function HomePage() {
         </div>
 
         {/* Coming Soon Preview */}
-        <section className="rounded-2xl border border-dashed border-slate-700/80 bg-slate-900/50 p-5 backdrop-blur-xl">
+        <section className="rounded-xl border border-dashed border-[#CBD2DC] bg-white p-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
             <div>
-              <h2 className="text-sm font-bold text-white">Coming Soon Inside CodeArena</h2>
-              <p className="text-xs text-slate-400">New practice modules launching inside this same workspace</p>
+              <h2 className="text-sm font-bold text-[#111827]">Coming Soon Inside CodeArena</h2>
+              <p className="text-xs text-[#6B7280]">New practice modules launching inside this same workspace</p>
             </div>
-            <span className="self-start sm:self-auto rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-cyan-300">
+            <span className="self-start sm:self-auto rounded-full border border-[#99F6E4] bg-[#F0FDFA] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#0F766E]">
               In Progress
             </span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-4">
+            <div className="rounded-lg border border-[#E4E7EC] bg-[#F6F7F9] p-4">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-sm font-bold text-white">SQL Practice Arena</h3>
-                <span className="rounded-full border border-sky-500/30 bg-sky-500/10 px-2 py-0.5 text-[10px] font-semibold text-sky-300">
+                <h3 className="text-sm font-bold text-[#111827]">SQL Practice Arena</h3>
+                <span className="rounded-full border border-[#E4E7EC] bg-white px-2 py-0.5 text-[10px] font-semibold text-[#4B5563]">
                   Coming Soon
                 </span>
               </div>
-              <p className="mt-1.5 text-xs text-slate-400 leading-relaxed">
+              <p className="mt-1.5 text-xs text-[#4B5563] leading-relaxed">
                 Write and test real SQL queries — joins, subqueries, and window functions — against sample tables.
               </p>
             </div>
-            <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-4">
+            <div className="rounded-lg border border-[#E4E7EC] bg-[#F6F7F9] p-4">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-sm font-bold text-white">AI Mock Interview</h3>
-                <span className="rounded-full border border-violet-500/30 bg-violet-500/10 px-2 py-0.5 text-[10px] font-semibold text-violet-300">
+                <h3 className="text-sm font-bold text-[#111827]">AI Mock Interview</h3>
+                <span className="rounded-full border border-[#E4E7EC] bg-white px-2 py-0.5 text-[10px] font-semibold text-[#4B5563]">
                   Coming Soon
                 </span>
               </div>
-              <p className="mt-1.5 text-xs text-slate-400 leading-relaxed">
+              <p className="mt-1.5 text-xs text-[#4B5563] leading-relaxed">
                 Practice technical and HR rounds with adaptive follow-up questions and structured feedback.
               </p>
             </div>

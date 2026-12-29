@@ -29,7 +29,7 @@ const PasswordRuleList = ({ password }) => {
       {items.map((item) => (
         <li
           key={item.text}
-          className={`flex items-center gap-1.5 ${item.ok ? 'text-emerald-300' : 'text-slate-400'}`}
+          className={`flex items-center gap-1.5 ${item.ok ? 'text-emerald-700' : 'text-[#6B7280]'}`}
         >
           <span className="font-bold">{item.ok ? '✓' : '○'}</span>
           <span>{item.text}</span>
@@ -43,7 +43,7 @@ const EyeToggle = ({ shown, onClick }) => (
   <button
     type="button"
     onClick={onClick}
-    className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400 hover:text-slate-200"
+    className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-[#6B7280] hover:text-[#111827]"
     aria-label={shown ? 'Hide password' : 'Show password'}
   >
     {shown ? 'Hide' : 'Show'}
@@ -287,34 +287,32 @@ const LoginPage = ({ onAuthSuccess }) => {
       : 'Reset your password securely.';
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#111c33] text-slate-100">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.14),transparent_32%),radial-gradient(circle_at_top_right,rgba(251,146,60,0.12),transparent_30%),linear-gradient(to_bottom,rgba(22,35,61,0.96),rgba(15,23,42,0.98))]" />
-
-      <div className="relative flex min-h-screen items-center justify-center px-4 py-8">
-        <div className="w-full max-w-md rounded-[28px] border border-slate-600/60 bg-[#1e293b]/95 p-6 shadow-2xl shadow-black/25 backdrop-blur-xl sm:p-8">
+    <div className="ca-light min-h-screen bg-[#F6F7F9] text-[#111827]">
+      <div className="flex min-h-screen items-center justify-center px-4 py-8">
+        <div className="w-full max-w-md rounded-xl border border-[#E4E7EC] bg-white p-6 shadow-sm sm:p-8">
           <div className="mb-6">
             <div className="flex items-center justify-center gap-3">
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-orange-500/25 bg-orange-500/10 text-orange-400 shadow-lg shadow-orange-500/10">
-                <svg className="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                  <path d="M12 3l7.5 4.3v8.4L12 20l-7.5-4.3V7.3L12 3z" strokeLinecap="round" strokeLinejoin="round" />
-                  <path d="M12 7l3.5 2v4L12 15l-3.5-2V9L12 7z" strokeLinecap="round" strokeLinejoin="round" />
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#0F766E] text-white">
+                <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                  <path d="M16 18l6-6-6-6" strokeLinecap="round" strokeLinejoin="round" />
+                  <path d="M8 6l-6 6 6 6" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </div>
               <div>
-                <h1 className="text-[28px] font-semibold tracking-tight text-orange-400">CodeArena</h1>
-                <p className="text-xs font-medium text-cyan-400/90 tracking-wide">
+                <h1 className="text-2xl font-bold tracking-tight text-[#111827] leading-tight">CodeArena</h1>
+                <p className="text-xs font-medium text-[#0F766E]">
                   Built by Kashiling Bhusnar
                 </p>
               </div>
             </div>
 
-            <div className="mt-6 text-center">
-              <p className="text-[16px] font-medium text-slate-300">{heading}</p>
+            <div className="mt-5 text-center">
+              <p className="text-sm font-medium text-[#4B5563]">{heading}</p>
             </div>
 
             {mode !== 'forgot' && (
               <div
-                className="mt-5 grid grid-cols-2 gap-1.5 rounded-2xl border border-slate-700/80 bg-[#0f172a]/90 p-1"
+                className="mt-5 grid grid-cols-2 gap-1 rounded-lg border border-[#E4E7EC] bg-[#F1F3F6] p-1"
                 role="tablist"
                 aria-label="Authentication mode"
               >
@@ -323,10 +321,10 @@ const LoginPage = ({ onAuthSuccess }) => {
                   role="tab"
                   aria-selected={mode === 'login'}
                   onClick={() => switchMode('login')}
-                  className={`rounded-xl py-2.5 text-sm font-semibold transition-all ${
+                  className={`rounded-md py-2 text-xs font-semibold transition-colors ${
                     mode === 'login'
-                      ? 'bg-gradient-to-r from-[#ffad33] to-[#ff7433] text-slate-950 shadow-md shadow-orange-500/20'
-                      : 'text-slate-400 hover:text-slate-200'
+                      ? 'bg-white text-[#111827] shadow-sm'
+                      : 'text-[#6B7280] hover:text-[#111827]'
                   }`}
                 >
                   Sign In
@@ -336,10 +334,10 @@ const LoginPage = ({ onAuthSuccess }) => {
                   role="tab"
                   aria-selected={mode === 'register'}
                   onClick={() => switchMode('register')}
-                  className={`rounded-xl py-2.5 text-sm font-semibold transition-all ${
+                  className={`rounded-md py-2 text-xs font-semibold transition-colors ${
                     mode === 'register'
-                      ? 'bg-gradient-to-r from-sky-500 to-cyan-400 text-slate-950 shadow-md shadow-cyan-500/20'
-                      : 'text-slate-400 hover:text-slate-200'
+                      ? 'bg-white text-[#0F766E] shadow-sm'
+                      : 'text-[#6B7280] hover:text-[#111827]'
                   }`}
                 >
                   Create Account
@@ -349,7 +347,7 @@ const LoginPage = ({ onAuthSuccess }) => {
           </div>
 
           {isGatedRedirect && !infoMessage && mode !== 'forgot' && (
-            <div className="mb-4 rounded-xl border border-sky-500/30 bg-sky-500/10 px-4 py-2.5 text-center text-xs text-sky-200 leading-relaxed">
+            <div className="mb-4 rounded-lg border border-[#99F6E4] bg-[#F0FDFA] px-4 py-2.5 text-center text-xs text-[#0F766E] leading-relaxed">
               {mode === 'register'
                 ? 'Create a free account to open problems, sheets, and mock tests. Already registered? Switch to Sign In.'
                 : 'Sign in to continue to your selected page.'}
@@ -357,28 +355,28 @@ const LoginPage = ({ onAuthSuccess }) => {
           )}
 
           {infoMessage && (
-            <div className="mb-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-300 leading-relaxed">
+            <div className="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-700 leading-relaxed">
               {infoMessage}
             </div>
           )}
 
           {devSignupCode && mode === 'register' && (
-            <div className="mb-4 rounded-xl border border-amber-500/40 bg-amber-500/15 px-4 py-3 text-center">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-amber-300">
+            <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-center">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-amber-700">
                 Local Dev OTP (Disabled in Production)
               </p>
-              <p className="mt-1 font-mono text-2xl font-bold tracking-[0.25em] text-amber-100">
+              <p className="mt-1 font-mono text-2xl font-bold tracking-[0.25em] text-amber-900">
                 {devSignupCode}
               </p>
             </div>
           )}
 
           {devResetCode && mode === 'forgot' && (
-            <div className="mb-4 rounded-xl border border-amber-500/40 bg-amber-500/15 px-4 py-3 text-center">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-amber-300">
+            <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-center">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-amber-700">
                 Local Dev Reset Code (Disabled in Production)
               </p>
-              <p className="mt-1 font-mono text-2xl font-bold tracking-[0.25em] text-amber-100">
+              <p className="mt-1 font-mono text-2xl font-bold tracking-[0.25em] text-amber-900">
                 {devResetCode}
               </p>
             </div>
@@ -388,7 +386,7 @@ const LoginPage = ({ onAuthSuccess }) => {
           {mode === 'login' && (
             <form onSubmit={handleLogin} className="space-y-4">
               <div>
-                <label htmlFor="email" className="mb-2 block text-sm font-semibold text-slate-200">
+                <label htmlFor="email" className="mb-2 block text-sm font-semibold text-[#374151]">
                   Email
                 </label>
                 <input
@@ -400,19 +398,19 @@ const LoginPage = ({ onAuthSuccess }) => {
                   autoComplete="off"
                   spellCheck={false}
                   required
-                  className="w-full rounded-xl border border-slate-600/80 bg-[#0f172a]/90 px-4 py-3 text-slate-100 outline-none transition-all placeholder:text-slate-400 focus:border-orange-500 focus:ring-1 focus:ring-orange-500/30"
+                  className="w-full rounded-xl border border-[#CBD2DC] bg-white px-4 py-3 text-[#111827] outline-none transition-colors placeholder:text-[#6B7280] focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
                 />
               </div>
 
               <div>
                 <div className="mb-2 flex items-center justify-between">
-                  <label htmlFor="password" className="text-sm font-semibold text-slate-200">
+                  <label htmlFor="password" className="text-sm font-semibold text-[#374151]">
                     Password
                   </label>
                   <button
                     type="button"
                     onClick={() => switchMode('forgot')}
-                    className="text-xs font-semibold text-cyan-400 hover:text-cyan-300"
+                    className="text-xs font-semibold text-[#0F766E] hover:text-[#0D645E]"
                   >
                     Forgot password?
                   </button>
@@ -425,14 +423,14 @@ const LoginPage = ({ onAuthSuccess }) => {
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter your password"
                     required
-                    className="w-full rounded-xl border border-slate-600/80 bg-[#0f172a]/90 px-4 py-3 pr-14 text-slate-100 outline-none transition-all placeholder:text-slate-400 focus:border-orange-500 focus:ring-1 focus:ring-orange-500/30"
+                    className="w-full rounded-xl border border-[#CBD2DC] bg-white px-4 py-3 pr-14 text-[#111827] outline-none transition-colors placeholder:text-[#6B7280] focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
                   />
                   <EyeToggle shown={showPassword} onClick={() => setShowPassword((s) => !s)} />
                 </div>
               </div>
 
               {error && (
-                <div className="rounded-xl border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
+                <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
                   {error}
                 </div>
               )}
@@ -440,17 +438,17 @@ const LoginPage = ({ onAuthSuccess }) => {
               <button
                 type="submit"
                 disabled={loading}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#ffad33] to-[#ff7433] px-4 py-3 font-semibold text-slate-950 shadow-lg shadow-orange-500/20 transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0F766E] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0D645E] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {loading ? 'Processing...' : 'Sign In'}
               </button>
 
-              <div className="pt-2 text-center text-sm text-slate-400">
+              <div className="pt-2 text-center text-sm text-[#6B7280]">
                 {"Don't have an account? "}
                 <button
                   type="button"
                   onClick={() => switchMode('register')}
-                  className="font-semibold text-orange-400 transition-colors hover:text-orange-300"
+                  className="font-semibold text-[#0F766E] transition-colors hover:text-[#0D645E]"
                 >
                   Create one
                 </button>
@@ -462,7 +460,7 @@ const LoginPage = ({ onAuthSuccess }) => {
           {mode === 'register' && signupStep === 1 && (
             <form onSubmit={handleSendSignupOtp} className="space-y-4">
               <div>
-                <label htmlFor="username" className="mb-2 block text-sm font-semibold text-slate-200">
+                <label htmlFor="username" className="mb-2 block text-sm font-semibold text-[#374151]">
                   Username
                 </label>
                 <input
@@ -474,12 +472,12 @@ const LoginPage = ({ onAuthSuccess }) => {
                   minLength={2}
                   maxLength={40}
                   required
-                  className="w-full rounded-xl border border-slate-600/80 bg-[#0f172a]/90 px-4 py-3 text-slate-100 outline-none transition-all placeholder:text-slate-400 focus:border-orange-500 focus:ring-1 focus:ring-orange-500/30"
+                  className="w-full rounded-xl border border-[#CBD2DC] bg-white px-4 py-3 text-[#111827] outline-none transition-colors placeholder:text-[#6B7280] focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
                 />
               </div>
 
               <div>
-                <label htmlFor="reg-email" className="mb-2 block text-sm font-semibold text-slate-200">
+                <label htmlFor="reg-email" className="mb-2 block text-sm font-semibold text-[#374151]">
                   Email
                 </label>
                 <input
@@ -491,12 +489,12 @@ const LoginPage = ({ onAuthSuccess }) => {
                   autoComplete="off"
                   spellCheck={false}
                   required
-                  className="w-full rounded-xl border border-slate-600/80 bg-[#0f172a]/90 px-4 py-3 text-slate-100 outline-none transition-all placeholder:text-slate-400 focus:border-orange-500 focus:ring-1 focus:ring-orange-500/30"
+                  className="w-full rounded-xl border border-[#CBD2DC] bg-white px-4 py-3 text-[#111827] outline-none transition-colors placeholder:text-[#6B7280] focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
                 />
               </div>
 
               <div>
-                <label htmlFor="reg-password" className="mb-2 block text-sm font-semibold text-slate-200">
+                <label htmlFor="reg-password" className="mb-2 block text-sm font-semibold text-[#374151]">
                   Create Password
                 </label>
                 <div className="relative">
@@ -507,18 +505,18 @@ const LoginPage = ({ onAuthSuccess }) => {
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Create a new password"
                     required
-                    className="w-full rounded-xl border border-slate-600/80 bg-[#0f172a]/90 px-4 py-3 pr-14 text-slate-100 outline-none transition-all placeholder:text-slate-400 focus:border-orange-500 focus:ring-1 focus:ring-orange-500/30"
+                    className="w-full rounded-xl border border-[#CBD2DC] bg-white px-4 py-3 pr-14 text-[#111827] outline-none transition-colors placeholder:text-[#6B7280] focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
                   />
                   <EyeToggle shown={showPassword} onClick={() => setShowPassword((s) => !s)} />
                 </div>
-                <p className="mt-1.5 text-[11px] text-cyan-300/90">
+                <p className="mt-1.5 text-[11px] text-[#0F766E]">
                   Use a separate password for CodeArena — not your email password.
                 </p>
                 <PasswordRuleList password={password} />
               </div>
 
               <div>
-                <label htmlFor="confirmPassword" className="mb-2 block text-sm font-semibold text-slate-200">
+                <label htmlFor="confirmPassword" className="mb-2 block text-sm font-semibold text-[#374151]">
                   Confirm Password
                 </label>
                 <input
@@ -528,17 +526,17 @@ const LoginPage = ({ onAuthSuccess }) => {
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Confirm your password"
                   required
-                  className="w-full rounded-xl border border-slate-600/80 bg-[#0f172a]/90 px-4 py-3 text-slate-100 outline-none transition-all placeholder:text-slate-400 focus:border-orange-500 focus:ring-1 focus:ring-orange-500/30"
+                  className="w-full rounded-xl border border-[#CBD2DC] bg-white px-4 py-3 text-[#111827] outline-none transition-colors placeholder:text-[#6B7280] focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
                 />
                 {confirmPassword.length > 0 && (
-                  <p className={`mt-1.5 text-xs ${password === confirmPassword ? 'text-emerald-300' : 'text-rose-300'}`}>
+                  <p className={`mt-1.5 text-xs ${password === confirmPassword ? 'text-emerald-700' : 'text-red-700'}`}>
                     {password === confirmPassword ? '✓ Passwords match' : '✗ Passwords do not match'}
                   </p>
                 )}
               </div>
 
               {error && (
-                <div className="rounded-xl border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
+                <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
                   {error}
                 </div>
               )}
@@ -546,17 +544,17 @@ const LoginPage = ({ onAuthSuccess }) => {
               <button
                 type="submit"
                 disabled={loading}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#ffad33] to-[#ff7433] px-4 py-3 font-semibold text-slate-950 shadow-lg shadow-orange-500/20 transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0F766E] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0D645E] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {loading ? 'Sending OTP...' : 'Send OTP to Email'}
               </button>
 
-              <div className="pt-2 text-center text-sm text-slate-400">
+              <div className="pt-2 text-center text-sm text-[#6B7280]">
                 {'Already have an account? '}
                 <button
                   type="button"
                   onClick={() => switchMode('login')}
-                  className="font-semibold text-orange-400 transition-colors hover:text-orange-300"
+                  className="font-semibold text-[#0F766E] transition-colors hover:text-[#0D645E]"
                 >
                   Sign in
                 </button>
@@ -568,7 +566,7 @@ const LoginPage = ({ onAuthSuccess }) => {
           {mode === 'register' && signupStep === 2 && (
             <form onSubmit={handleVerifySignupOtp} className="space-y-4">
               <div>
-                <label htmlFor="signup-otp" className="mb-2 block text-sm font-semibold text-slate-200">
+                <label htmlFor="signup-otp" className="mb-2 block text-sm font-semibold text-[#374151]">
                   6-Digit Verification Code
                 </label>
                 <input
@@ -580,15 +578,15 @@ const LoginPage = ({ onAuthSuccess }) => {
                   onChange={(e) => setSignupOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
                   placeholder="Enter 6-digit OTP"
                   required
-                  className="w-full rounded-xl border border-slate-600/80 bg-[#0f172a]/90 px-4 py-3 text-center font-mono text-lg tracking-[0.3em] text-slate-100 outline-none placeholder:text-slate-400 placeholder:text-sm placeholder:tracking-normal focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500/30"
+                  className="w-full rounded-xl border border-[#CBD2DC] bg-white px-4 py-3 text-center font-mono text-lg tracking-[0.3em] text-[#111827] outline-none placeholder:text-[#6B7280] placeholder:text-sm placeholder:tracking-normal focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
                 />
-                <p className="mt-2 text-xs text-slate-400">
-                  Sent to <span className="font-semibold text-slate-200">{email}</span>. Expires in 10 minutes.
+                <p className="mt-2 text-xs text-[#6B7280]">
+                  Sent to <span className="font-semibold text-[#374151]">{email}</span>. Expires in 10 minutes.
                 </p>
               </div>
 
               {error && (
-                <div className="rounded-xl border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
+                <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
                   {error}
                 </div>
               )}
@@ -596,17 +594,17 @@ const LoginPage = ({ onAuthSuccess }) => {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 px-4 py-3 font-semibold text-slate-950 shadow-lg shadow-emerald-500/20 transition-all hover:brightness-110 disabled:opacity-60"
+                className="w-full rounded-xl bg-[#0F766E] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0D645E] disabled:opacity-60"
               >
                 {loading ? 'Verifying...' : 'Verify & Create Account'}
               </button>
 
-              <div className="flex items-center justify-between pt-1 text-xs text-slate-400">
+              <div className="flex items-center justify-between pt-1 text-xs text-[#6B7280]">
                 <button
                   type="button"
                   disabled={loading}
                   onClick={handleSendSignupOtp}
-                  className="font-semibold text-cyan-400 hover:text-cyan-300 disabled:opacity-50"
+                  className="font-semibold text-[#0F766E] hover:text-[#0D645E] disabled:opacity-50"
                 >
                   Resend OTP
                 </button>
@@ -618,7 +616,7 @@ const LoginPage = ({ onAuthSuccess }) => {
                     setError('');
                     setInfoMessage('');
                   }}
-                  className="font-semibold text-orange-400 hover:text-orange-300"
+                  className="font-semibold text-[#0F766E] hover:text-[#0D645E]"
                 >
                   Change details
                 </button>
@@ -630,7 +628,7 @@ const LoginPage = ({ onAuthSuccess }) => {
           {mode === 'forgot' && resetStep === 1 && (
             <form onSubmit={handleRequestResetCode} className="space-y-4">
               <div>
-                <label htmlFor="reset-email" className="mb-2 block text-sm font-semibold text-slate-200">
+                <label htmlFor="reset-email" className="mb-2 block text-sm font-semibold text-[#374151]">
                   Registered Email
                 </label>
                 <input
@@ -642,16 +640,16 @@ const LoginPage = ({ onAuthSuccess }) => {
                   autoComplete="off"
                   spellCheck={false}
                   required
-                  className="w-full rounded-xl border border-slate-600/80 bg-[#0f172a]/90 px-4 py-3 text-slate-100 outline-none transition-all placeholder:text-slate-400 focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500/30"
+                  className="w-full rounded-xl border border-[#CBD2DC] bg-white px-4 py-3 text-[#111827] outline-none transition-colors placeholder:text-[#6B7280] focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
                 />
               </div>
 
-              <p className="text-[11px] text-slate-400 leading-relaxed">
+              <p className="text-[11px] text-[#6B7280] leading-relaxed">
                 A 6-digit reset code will be sent privately to your registered email inbox (expires in 10 minutes, locks after 5 wrong guesses).
               </p>
 
               {error && (
-                <div className="rounded-xl border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
+                <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
                   {error}
                 </div>
               )}
@@ -659,16 +657,16 @@ const LoginPage = ({ onAuthSuccess }) => {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full rounded-xl bg-gradient-to-r from-sky-500 to-cyan-400 px-4 py-3 font-semibold text-slate-950 shadow-lg shadow-cyan-500/20 transition-all hover:brightness-110 disabled:opacity-60"
+                className="w-full rounded-xl bg-[#0F766E] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0D645E] disabled:opacity-60"
               >
                 {loading ? 'Sending...' : 'Send Reset Code'}
               </button>
 
-              <div className="pt-2 text-center text-sm text-slate-400">
+              <div className="pt-2 text-center text-sm text-[#6B7280]">
                 <button
                   type="button"
                   onClick={() => switchMode('login')}
-                  className="font-semibold text-orange-400 hover:text-orange-300"
+                  className="font-semibold text-[#0F766E] hover:text-[#0D645E]"
                 >
                   ← Back to Sign In
                 </button>
@@ -680,7 +678,7 @@ const LoginPage = ({ onAuthSuccess }) => {
           {mode === 'forgot' && resetStep === 2 && (
             <form onSubmit={handleConfirmReset} className="space-y-4">
               <div>
-                <label htmlFor="reset-code" className="mb-2 block text-sm font-semibold text-slate-200">
+                <label htmlFor="reset-code" className="mb-2 block text-sm font-semibold text-[#374151]">
                   6-Digit Reset Code
                 </label>
                 <input
@@ -692,12 +690,12 @@ const LoginPage = ({ onAuthSuccess }) => {
                   onChange={(e) => setResetCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                   placeholder="Enter 6-digit code"
                   required
-                  className="w-full rounded-xl border border-slate-600/80 bg-[#0f172a]/90 px-4 py-3 text-center font-mono text-lg tracking-[0.3em] text-slate-100 outline-none placeholder:text-slate-400 placeholder:text-sm placeholder:tracking-normal focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500/30"
+                  className="w-full rounded-xl border border-[#CBD2DC] bg-white px-4 py-3 text-center font-mono text-lg tracking-[0.3em] text-[#111827] outline-none placeholder:text-[#6B7280] placeholder:text-sm placeholder:tracking-normal focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
                 />
               </div>
 
               <div>
-                <label htmlFor="new-password" className="mb-2 block text-sm font-semibold text-slate-200">
+                <label htmlFor="new-password" className="mb-2 block text-sm font-semibold text-[#374151]">
                   New Password
                 </label>
                 <div className="relative">
@@ -708,7 +706,7 @@ const LoginPage = ({ onAuthSuccess }) => {
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter new password"
                     required
-                    className="w-full rounded-xl border border-slate-600/80 bg-[#0f172a]/90 px-4 py-3 pr-14 text-slate-100 outline-none placeholder:text-slate-400 focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500/30"
+                    className="w-full rounded-xl border border-[#CBD2DC] bg-white px-4 py-3 pr-14 text-[#111827] outline-none placeholder:text-[#6B7280] focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
                   />
                   <EyeToggle shown={showPassword} onClick={() => setShowPassword((s) => !s)} />
                 </div>
@@ -716,7 +714,7 @@ const LoginPage = ({ onAuthSuccess }) => {
               </div>
 
               <div>
-                <label htmlFor="confirm-new-password" className="mb-2 block text-sm font-semibold text-slate-200">
+                <label htmlFor="confirm-new-password" className="mb-2 block text-sm font-semibold text-[#374151]">
                   Re-enter New Password
                 </label>
                 <input
@@ -726,17 +724,17 @@ const LoginPage = ({ onAuthSuccess }) => {
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Re-enter new password"
                   required
-                  className="w-full rounded-xl border border-slate-600/80 bg-[#0f172a]/90 px-4 py-3 text-slate-100 outline-none placeholder:text-slate-400 focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500/30"
+                  className="w-full rounded-xl border border-[#CBD2DC] bg-white px-4 py-3 text-[#111827] outline-none placeholder:text-[#6B7280] focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
                 />
                 {confirmPassword.length > 0 && (
-                  <p className={`mt-1.5 text-xs ${password === confirmPassword ? 'text-emerald-300' : 'text-rose-300'}`}>
+                  <p className={`mt-1.5 text-xs ${password === confirmPassword ? 'text-emerald-700' : 'text-red-700'}`}>
                     {password === confirmPassword ? '✓ Passwords match' : '✗ Passwords do not match'}
                   </p>
                 )}
               </div>
 
               {error && (
-                <div className="rounded-xl border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
+                <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
                   {error}
                 </div>
               )}
@@ -744,26 +742,26 @@ const LoginPage = ({ onAuthSuccess }) => {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 px-4 py-3 font-semibold text-slate-950 shadow-lg shadow-emerald-500/20 transition-all hover:brightness-110 disabled:opacity-60"
+                className="w-full rounded-xl bg-[#0F766E] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0D645E] disabled:opacity-60"
               >
                 {loading ? 'Updating...' : 'Reset Password'}
               </button>
 
-              <div className="flex items-center justify-between pt-1 text-xs text-slate-400">
+              <div className="flex items-center justify-between pt-1 text-xs text-[#6B7280]">
                 <button
                   type="button"
                   onClick={() => {
                     setResetStep(1);
                     setError('');
                   }}
-                  className="font-semibold text-cyan-400 hover:text-cyan-300"
+                  className="font-semibold text-[#0F766E] hover:text-[#0D645E]"
                 >
                   Request new code
                 </button>
                 <button
                   type="button"
                   onClick={() => switchMode('login')}
-                  className="font-semibold text-orange-400 hover:text-orange-300"
+                  className="font-semibold text-[#0F766E] hover:text-[#0D645E]"
                 >
                   Back to Sign In
                 </button>
@@ -772,8 +770,8 @@ const LoginPage = ({ onAuthSuccess }) => {
           )}
 
           <div className="pt-5">
-            <div className="h-px bg-slate-700/70" />
-            <p className="mt-4 text-center text-xs leading-5 text-slate-400">
+            <div className="h-px bg-[#E4E7EC]" />
+            <p className="mt-4 text-center text-xs leading-5 text-[#6B7280]">
               By continuing, you agree to our Terms of Service and Privacy Policy
             </p>
           </div>

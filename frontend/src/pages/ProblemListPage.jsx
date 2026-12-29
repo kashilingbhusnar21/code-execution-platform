@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../services/api';
 import Navbar from '../components/Navbar';
 import DsaProgressCard from '../components/DsaProgressCard';
+import DifficultyBadge from '../components/ui/DifficultyBadge';
 
 const ProblemListPage = () => {
   const [problems, setProblems] = useState([]);
@@ -10,41 +11,83 @@ const ProblemListPage = () => {
   const [loading, setLoading] = useState(true);
   const [searchKeyword, setSearchKeyword] = useState('');
   const [selectedDifficulty, setSelectedDifficulty] = useState('');
-  const [selectedTopic, setSelectedTopic] = useState('');
+  const [selectedTopicId, setSelectedTopicId] = useState('');
   const [selectedStatus, setSelectedStatus] = useState('ALL'); // 'ALL' | 'SOLVED' | 'UNSOLVED'
   const [userProgress, setUserProgress] = useState(null);
   const [attemptingCount, setAttemptingCount] = useState(0);
+  const topicsRef = useRef([]);
   const isAuth = api.isAuthenticated();
 
   const difficulties = ['EASY', 'MEDIUM', 'HARD'];
 
   useEffect(() => {
-    fetchProblems();
+    topicsRef.current = topics;
+  }, [topics]);
+
+  useEffect(() => {
     fetchTopics();
     if (isAuth) {
       fetchProgress();
     }
   }, []);
 
+  // Single debounced data loader (prevents double mount fetch and per-keystroke requests).
   useEffect(() => {
-    if (searchKeyword || selectedDifficulty || selectedTopic) {
-      handleFilter();
-    } else {
-      fetchProblems();
-    }
-  }, [searchKeyword, selectedDifficulty, selectedTopic]);
+    let active = true;
+    const trimmedKeyword = searchKeyword.trim();
+    const delayMs = trimmedKeyword ? 250 : 0;
 
-  const fetchProblems = async () => {
-    try {
-      setLoading(true);
-      const data = await api.getAllProblems();
-      setProblems(data);
-    } catch (error) {
-      console.error('Error fetching problems:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
+    const timerId = setTimeout(async () => {
+      try {
+        setLoading(true);
+        let data;
+
+        if (trimmedKeyword) {
+          // Backend /search only accepts keyword, so narrow active difficulty/topic client-side.
+          data = await api.searchProblems(trimmedKeyword);
+          if (selectedDifficulty) {
+            data = data.filter((p) => p.difficulty === selectedDifficulty);
+          }
+          if (selectedTopicId) {
+            data = data.filter((p) =>
+              Array.isArray(p.topics) && p.topics.some((t) => String(t.id) === selectedTopicId)
+            );
+          }
+        } else if (selectedDifficulty && selectedTopicId) {
+          data = await api.filterProblems(selectedDifficulty, Number(selectedTopicId));
+        } else if (selectedDifficulty) {
+          data = await api.getProblemsByDifficulty(selectedDifficulty);
+        } else if (selectedTopicId) {
+          const matchedTopic = topicsRef.current.find((t) => String(t.id) === selectedTopicId);
+          if (matchedTopic) {
+            data = await api.getProblemsByTopic(encodeURIComponent(matchedTopic.name));
+          } else {
+            const all = await api.getAllProblems();
+            data = all.filter((p) =>
+              Array.isArray(p.topics) && p.topics.some((t) => String(t.id) === selectedTopicId)
+            );
+          }
+        } else {
+          data = await api.getAllProblems();
+        }
+
+        if (active) {
+          setProblems(Array.isArray(data) ? data : []);
+        }
+      } catch (error) {
+        console.error('Error loading problems:', error);
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    }, delayMs);
+
+    return () => {
+      active = false;
+      clearTimeout(timerId);
+    };
+  }, [searchKeyword, selectedDifficulty, selectedTopicId]);
 
   const fetchTopics = async () => {
     try {
@@ -78,57 +121,7 @@ const ProblemListPage = () => {
     }
   };
 
-  const handleFilter = async () => {
-    try {
-      setLoading(true);
-      let data;
-      if (searchKeyword) {
-        data = await api.searchProblems(searchKeyword);
-      } else if (selectedDifficulty && selectedTopic) {
-        data = await api.filterProblems(selectedDifficulty, selectedTopic);
-      } else if (selectedDifficulty) {
-        data = await api.getProblemsByDifficulty(selectedDifficulty);
-      } else if (selectedTopic) {
-        data = await api.getProblemsByTopic(selectedTopic);
-      } else {
-        data = await api.getAllProblems();
-      }
-      setProblems(data);
-    } catch (error) {
-      console.error('Error filtering problems:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const getDifficultyBadge = (difficulty) => {
-    switch (difficulty) {
-      case 'EASY':
-        return (
-          <span className="inline-flex items-center rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-300 shadow-sm shadow-emerald-500/10">
-            Easy
-          </span>
-        );
-      case 'MEDIUM':
-        return (
-          <span className="inline-flex items-center rounded-full border border-amber-500/40 bg-amber-500/15 px-2.5 py-0.5 text-xs font-semibold text-amber-300 shadow-sm shadow-amber-500/10">
-            Medium
-          </span>
-        );
-      case 'HARD':
-        return (
-          <span className="inline-flex items-center rounded-full border border-rose-500/40 bg-rose-500/15 px-2.5 py-0.5 text-xs font-semibold text-rose-300 shadow-sm shadow-rose-500/10">
-            Hard
-          </span>
-        );
-      default:
-        return (
-          <span className="inline-flex items-center rounded-full border border-slate-700 bg-slate-800/80 px-2.5 py-0.5 text-xs font-semibold text-slate-300">
-            {difficulty}
-          </span>
-        );
-    }
-  };
+  const getDifficultyBadge = (difficulty) => <DifficultyBadge difficulty={difficulty} />;
 
   const solvedProblemIds = userProgress?.solvedProblemIds || [];
 
@@ -140,27 +133,24 @@ const ProblemListPage = () => {
   });
 
   return (
-    <div className="min-h-screen bg-[#0b1120] text-slate-100 relative overflow-hidden">
-      {/* Dynamic ambient radial gradients for depth and rich tech atmosphere */}
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(59,130,246,0.14),transparent_35%),radial-gradient(circle_at_top_right,rgba(16,185,129,0.10),transparent_30%),linear-gradient(to_bottom,rgba(15,23,42,0.96),rgba(2,6,23,1))] pointer-events-none" />
-
+    <div className="ca-light min-h-screen bg-[#F6F7F9] text-[#111827]">
       {/* Navigation Bar */}
       <Navbar />
 
       {/* Main Content Container */}
-      <main className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Main Problem Library Section Header */}
-        <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-3">
-              <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+            <div className="flex items-center gap-2.5">
+              <h1 className="text-2xl font-bold tracking-tight text-[#111827]">
                 Problem Library
               </h1>
-              <span className="rounded-full border border-sky-500/30 bg-sky-500/10 px-2.5 py-0.5 text-xs font-semibold text-sky-300 shadow-sm shadow-sky-500/10">
+              <span className="rounded-full border border-[#E4E7EC] bg-white px-2.5 py-0.5 text-xs font-semibold tabular-nums text-[#4B5563]">
                 {problems.length} problems
               </span>
             </div>
-            <p className="mt-1 text-sm text-slate-300">
+            <p className="mt-1 text-sm text-[#4B5563]">
               Practice curated DSA problems with live multi-language evaluation
             </p>
           </div>
@@ -168,15 +158,9 @@ const ProblemListPage = () => {
           {/* Open Code Editor Action Button */}
           <Link
             to="/editor"
-            className="self-start sm:self-auto inline-flex items-center gap-2 rounded-xl border border-cyan-500/40 bg-cyan-500/15 px-4 py-2.5 text-xs sm:text-sm font-semibold text-cyan-200 shadow-lg shadow-cyan-500/15 hover:border-cyan-400 hover:bg-cyan-500/25 hover:text-white transition-all group"
+            className="self-start sm:self-auto inline-flex items-center gap-2 rounded-lg bg-[#0F766E] px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-[#0D645E] transition-colors"
           >
-            <svg
-              className="h-4 w-4 text-cyan-300 transition-transform group-hover:scale-110"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
+            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <polyline points="16 18 22 12 16 6" />
               <polyline points="8 6 2 12 8 18" />
             </svg>
@@ -184,7 +168,7 @@ const ProblemListPage = () => {
           </Link>
         </div>
 
-        {/* DSA Progress Section with Circular Donut/Pie Chart */}
+        {/* DSA Progress Section */}
         {isAuth && userProgress && (
           <DsaProgressCard
             userProgress={userProgress}
@@ -194,14 +178,14 @@ const ProblemListPage = () => {
         )}
 
         {/* Filter Section */}
-        <section className="rounded-2xl border border-slate-800/80 bg-slate-900/70 p-4 sm:p-5 mb-6 backdrop-blur-xl shadow-xl shadow-black/20">
+        <section className="rounded-xl border border-[#E4E7EC] bg-white p-4 mb-5 shadow-sm">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {/* Status Segmented Control */}
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+              <span id="problem-status-label" className="block text-[11px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1.5">
                 Status
-              </label>
-              <div className="flex rounded-xl bg-slate-950/80 p-1 border border-slate-800">
+              </span>
+              <div role="group" aria-labelledby="problem-status-label" className="flex rounded-lg bg-[#F1F3F6] p-1 border border-[#E4E7EC]">
                 {[
                   { key: 'ALL', label: 'All' },
                   { key: 'SOLVED', label: 'Solved' },
@@ -211,10 +195,10 @@ const ProblemListPage = () => {
                     key={item.key}
                     type="button"
                     onClick={() => setSelectedStatus(item.key)}
-                    className={`flex-1 rounded-lg py-1.5 text-xs font-medium transition-all ${
+                    className={`flex-1 rounded-md py-1.5 text-xs font-semibold transition-colors ${
                       selectedStatus === item.key
-                        ? 'bg-gradient-to-r from-sky-500 to-cyan-400 text-slate-950 shadow-md font-bold'
-                        : 'text-slate-400 hover:text-slate-200'
+                        ? 'bg-white text-[#0F766E] shadow-sm'
+                        : 'text-[#6B7280] hover:text-[#111827]'
                     }`}
                   >
                     {item.label}
@@ -225,11 +209,11 @@ const ProblemListPage = () => {
 
             {/* Search Input */}
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+              <label htmlFor="problem-search-input" className="block text-[11px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1.5">
                 Search
               </label>
               <div className="relative">
-                <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-[#6B7280]">
                   <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                     <path
                       fillRule="evenodd"
@@ -239,17 +223,19 @@ const ProblemListPage = () => {
                   </svg>
                 </span>
                 <input
+                  id="problem-search-input"
                   type="text"
                   placeholder="Search by title..."
                   value={searchKeyword}
                   onChange={(e) => setSearchKeyword(e.target.value)}
-                  className="w-full rounded-xl border border-slate-800 bg-slate-950/80 pl-9 pr-8 py-2 text-sm text-slate-100 placeholder-slate-500 focus:border-cyan-500 focus:outline-none focus:ring-1 focus:ring-cyan-500"
+                  className="w-full rounded-lg border border-[#CBD2DC] bg-white pl-9 pr-8 py-2 text-sm text-[#111827] placeholder-[#6B7280] focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15"
                 />
                 {searchKeyword && (
                   <button
                     type="button"
+                    aria-label="Clear search"
                     onClick={() => setSearchKeyword('')}
-                    className="absolute right-3 top-2.5 text-xs text-slate-400 hover:text-slate-200"
+                    className="absolute right-3 top-2.5 text-xs text-[#6B7280] hover:text-[#111827]"
                   >
                     ✕
                   </button>
@@ -259,17 +245,18 @@ const ProblemListPage = () => {
 
             {/* Difficulty Filter */}
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+              <label htmlFor="problem-difficulty-select" className="block text-[11px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1.5">
                 Difficulty
               </label>
               <select
+                id="problem-difficulty-select"
                 value={selectedDifficulty}
                 onChange={(e) => setSelectedDifficulty(e.target.value)}
-                className="w-full rounded-xl border border-slate-800 bg-slate-950/80 px-3.5 py-2 text-sm text-slate-100 focus:border-cyan-500 focus:outline-none focus:ring-1 focus:ring-cyan-500"
+                className="w-full rounded-lg border border-[#CBD2DC] bg-white px-3.5 py-2 text-sm text-[#111827] focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15"
               >
                 <option value="">All Difficulties</option>
                 {difficulties.map((diff) => (
-                  <option key={diff} value={diff} className="bg-slate-900 text-slate-100">
+                  <option key={diff} value={diff}>
                     {diff.charAt(0) + diff.slice(1).toLowerCase()}
                   </option>
                 ))}
@@ -278,17 +265,18 @@ const ProblemListPage = () => {
 
             {/* Topics Filter */}
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+              <label htmlFor="problem-topic-select" className="block text-[11px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1.5">
                 Topic
               </label>
               <select
-                value={selectedTopic}
-                onChange={(e) => setSelectedTopic(e.target.value)}
-                className="w-full rounded-xl border border-slate-800 bg-slate-950/80 px-3.5 py-2 text-sm text-slate-100 focus:border-cyan-500 focus:outline-none focus:ring-1 focus:ring-cyan-500"
+                id="problem-topic-select"
+                value={selectedTopicId}
+                onChange={(e) => setSelectedTopicId(e.target.value)}
+                className="w-full rounded-lg border border-[#CBD2DC] bg-white px-3.5 py-2 text-sm text-[#111827] focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15"
               >
                 <option value="">All Topics</option>
                 {topics.map((topic) => (
-                  <option key={topic.id} value={topic.name} className="bg-slate-900 text-slate-100">
+                  <option key={topic.id} value={String(topic.id)}>
                     {topic.name}
                   </option>
                 ))}
@@ -299,76 +287,75 @@ const ProblemListPage = () => {
 
         {/* Problems Table */}
         {loading ? (
-          <div className="rounded-2xl border border-slate-800/80 bg-slate-900/60 p-12 text-center backdrop-blur-xl">
-            <div className="inline-block animate-spin rounded-full h-8 w-8 border-2 border-cyan-400 border-t-transparent" />
-            <p className="mt-3 text-xs font-medium text-slate-300">Loading problems...</p>
+          <div className="rounded-xl border border-[#E4E7EC] bg-white p-12 text-center">
+            <div className="inline-block animate-spin rounded-full h-7 w-7 border-2 border-[#0F766E] border-t-transparent" />
+            <p className="mt-3 text-xs font-medium text-[#4B5563]">Loading problems...</p>
           </div>
         ) : displayedProblems.length === 0 ? (
-          <div className="rounded-2xl border border-slate-800/80 bg-slate-900/60 p-12 text-center backdrop-blur-xl">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-slate-800 bg-slate-950/80 text-slate-400 mb-3">
-              <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <div className="rounded-xl border border-[#E4E7EC] bg-white p-12 text-center">
+            <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-lg border border-[#E4E7EC] bg-[#F1F3F6] text-[#6B7280] mb-3">
+              <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <circle cx="11" cy="11" r="8" />
                 <line x1="21" y1="21" x2="16.65" y2="16.65" />
               </svg>
             </div>
-            <p className="text-white font-semibold text-sm">No problems found</p>
-            <p className="text-xs text-slate-400 mt-1">
+            <p className="text-[#111827] font-semibold text-sm">No problems found</p>
+            <p className="text-xs text-[#6B7280] mt-1">
               Try adjusting your search query, status, or filters.
             </p>
-            {(selectedStatus !== 'ALL' || searchKeyword || selectedDifficulty || selectedTopic) && (
+            {(selectedStatus !== 'ALL' || searchKeyword || selectedDifficulty || selectedTopicId) && (
               <button
                 type="button"
                 onClick={() => {
                   setSelectedStatus('ALL');
                   setSearchKeyword('');
                   setSelectedDifficulty('');
-                  setSelectedTopic('');
+                  setSelectedTopicId('');
                 }}
-                className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-cyan-400 hover:text-cyan-300 underline"
+                className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#0F766E] hover:text-[#0D645E] underline"
               >
                 Reset all filters
               </button>
             )}
           </div>
         ) : (
-          <div className="overflow-hidden rounded-2xl border border-slate-800/80 bg-slate-900/70 shadow-2xl shadow-black/30 backdrop-blur-xl">
+          <div className="overflow-hidden rounded-xl border border-[#E4E7EC] bg-white shadow-sm">
             <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-slate-800/80">
-                <thead className="bg-slate-950/80">
+              <table className="min-w-full divide-y divide-[#E4E7EC]">
+                <thead className="bg-[#F1F3F6]">
                   <tr>
-                    <th scope="col" className="w-16 px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-slate-300">
+                    <th scope="col" className="w-24 px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-[#4B5563]">
                       Status
                     </th>
-                    <th scope="col" className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-slate-300">
+                    <th scope="col" className="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-[#4B5563]">
                       Title
                     </th>
-                    <th scope="col" className="w-28 px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-slate-300">
+                    <th scope="col" className="w-28 px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-[#4B5563]">
                       Difficulty
                     </th>
-                    <th scope="col" className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-slate-300">
+                    <th scope="col" className="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-[#4B5563]">
                       Topics
                     </th>
-                    <th scope="col" className="w-28 px-6 py-3.5 text-right text-xs font-semibold uppercase tracking-wider text-slate-300">
+                    <th scope="col" className="w-28 px-5 py-3 text-right text-[11px] font-semibold uppercase tracking-wider text-[#4B5563]">
                       Action
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/60 bg-transparent">
+                <tbody className="divide-y divide-[#E4E7EC] bg-white">
                   {displayedProblems.map((problem) => {
                     const isSolved = solvedProblemIds.includes(problem.id);
                     return (
                       <tr
                         key={problem.id}
-                        className="transition-colors hover:bg-slate-800/50 group"
+                        className="transition-colors hover:bg-[#F6F7F9] group"
                       >
-                        {/* Status Column */}
-                        <td className="px-6 py-4 whitespace-nowrap">
+                        <td className="px-5 py-3 whitespace-nowrap">
                           {isSolved ? (
                             <span
-                              className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-300"
+                              className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700"
                               title="Solved"
                             >
-                              <svg className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
+                              <svg className="h-3 w-3" viewBox="0 0 20 20" fill="currentColor">
                                 <path
                                   fillRule="evenodd"
                                   d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
@@ -379,59 +366,55 @@ const ProblemListPage = () => {
                             </span>
                           ) : (
                             <span
-                              className="inline-flex items-center gap-1.5 text-xs text-slate-400"
+                              className="inline-flex items-center gap-1.5 text-xs text-[#6B7280]"
                               title="Unsolved"
                             >
-                              <span className="h-2.5 w-2.5 rounded-full border border-slate-700 bg-slate-900 inline-block" />
-                              <span>Unsolved</span>
+                              <span className="h-2 w-2 rounded-full border border-[#CBD2DC] bg-white inline-block" />
+                              <span>Todo</span>
                             </span>
                           )}
                         </td>
 
-                        {/* Title Column */}
-                        <td className="px-6 py-4 whitespace-nowrap">
+                        <td className="px-5 py-3 whitespace-nowrap">
                           <Link
                             to={`/problems/${problem.id}`}
-                            className="font-medium text-slate-100 hover:text-cyan-300 text-sm transition-colors"
+                            className="font-medium text-[#111827] hover:text-[#0F766E] text-sm transition-colors"
                           >
-                            <span className="text-slate-400 mr-1.5">{problem.id}.</span>
+                            <span className="tabular-nums text-[#6B7280] mr-1.5">{problem.id}.</span>
                             <span>{problem.title}</span>
                           </Link>
                         </td>
 
-                        {/* Difficulty Column */}
-                        <td className="px-6 py-4 whitespace-nowrap">
+                        <td className="px-5 py-3 whitespace-nowrap">
                           {getDifficultyBadge(problem.difficulty)}
                         </td>
 
-                        {/* Topics Column */}
-                        <td className="px-6 py-4 whitespace-nowrap">
+                        <td className="px-5 py-3 whitespace-nowrap">
                           <div className="flex flex-wrap gap-1.5">
                             {problem.topics && problem.topics.length > 0 ? (
                               problem.topics.slice(0, 3).map((topic) => (
                                 <span
                                   key={topic.id}
-                                  className="inline-flex items-center rounded-lg border border-slate-700/80 bg-slate-800/80 px-2 py-0.5 text-xs font-medium text-sky-300"
+                                  className="inline-flex items-center rounded-md border border-[#E4E7EC] bg-[#F1F3F6] px-2 py-0.5 text-[11px] font-medium text-[#4B5563]"
                                 >
                                   {topic.name}
                                 </span>
                               ))
                             ) : (
-                              <span className="text-xs text-slate-500">—</span>
+                              <span className="text-xs text-[#6B7280]">—</span>
                             )}
                             {problem.topics && problem.topics.length > 3 && (
-                              <span className="inline-flex items-center rounded-lg border border-slate-700/80 bg-slate-800/80 px-1.5 py-0.5 text-xs font-medium text-sky-300">
+                              <span className="inline-flex items-center rounded-md border border-[#E4E7EC] bg-[#F1F3F6] px-1.5 py-0.5 text-[11px] font-medium text-[#4B5563]">
                                 +{problem.topics.length - 3}
                               </span>
                             )}
                           </div>
                         </td>
 
-                        {/* Action Column */}
-                        <td className="px-6 py-4 whitespace-nowrap text-right">
+                        <td className="px-5 py-3 whitespace-nowrap text-right">
                           <Link
                             to={`/editor?problemId=${problem.id}`}
-                            className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-500/30 bg-cyan-500/10 px-3 py-1.5 text-xs font-medium text-cyan-300 hover:border-cyan-400/60 hover:bg-cyan-500/20 transition-all shadow-sm"
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#99F6E4] bg-[#F0FDFA] px-3 py-1 text-xs font-semibold text-[#0F766E] hover:bg-[#0F766E] hover:text-white transition-colors"
                           >
                             <span>Solve</span>
                             <svg className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">

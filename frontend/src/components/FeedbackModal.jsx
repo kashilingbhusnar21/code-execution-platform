@@ -3,9 +3,9 @@ import { useLocation } from 'react-router-dom';
 import { api } from '../services/api';
 
 const FEEDBACK_TYPES = [
-  { key: 'BUG', label: 'Bug', activeCls: 'border-rose-500/50 bg-rose-500/15 text-rose-200' },
-  { key: 'SUGGESTION', label: 'Suggestion', activeCls: 'border-sky-500/50 bg-sky-500/15 text-sky-200' },
-  { key: 'REVIEW', label: 'Review', activeCls: 'border-emerald-500/50 bg-emerald-500/15 text-emerald-200' },
+  { key: 'BUG', label: 'Bug', activeCls: 'border-red-300 bg-red-50 text-red-700' },
+  { key: 'SUGGESTION', label: 'Suggestion', activeCls: 'border-[#99F6E4] bg-[#F0FDFA] text-[#0F766E]' },
+  { key: 'REVIEW', label: 'Review', activeCls: 'border-emerald-300 bg-emerald-50 text-emerald-700' },
 ];
 
 export default function FeedbackModal({ isOpen, onClose }) {
@@ -72,22 +72,22 @@ export default function FeedbackModal({ isOpen, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/40 p-4 backdrop-blur-[2px]"
       onClick={() => !submitting && onClose()}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="feedback-modal-title"
-        className="w-full max-w-md rounded-2xl border border-slate-700/80 bg-slate-900 p-6 shadow-2xl shadow-black/50"
+        className="w-full max-w-md rounded-xl border border-[#E4E7EC] bg-white p-6 shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3 mb-4">
           <div>
-            <h2 id="feedback-modal-title" className="text-lg font-bold text-white">
+            <h2 id="feedback-modal-title" className="text-base font-bold text-[#111827]">
               Send Feedback
             </h2>
-            <p className="mt-0.5 text-xs text-slate-400">
+            <p className="mt-0.5 text-xs text-[#6B7280]">
               Report a bug, suggest an idea, or share a quick review.
             </p>
           </div>
@@ -96,7 +96,7 @@ export default function FeedbackModal({ isOpen, onClose }) {
             disabled={submitting}
             onClick={onClose}
             aria-label="Close feedback modal"
-            className="rounded-lg border border-slate-700 p-1.5 text-slate-400 hover:border-slate-500 hover:text-white transition-colors"
+            className="rounded-lg border border-[#E4E7EC] p-1.5 text-[#6B7280] hover:bg-[#F1F3F6] hover:text-[#111827] transition-colors"
           >
             <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <line x1="18" y1="6" x2="6" y2="18" />
@@ -107,19 +107,19 @@ export default function FeedbackModal({ isOpen, onClose }) {
 
         {submitted ? (
           <div className="py-4 text-center">
-            <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full border border-emerald-500/40 bg-emerald-500/15 text-emerald-300">
+            <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full border border-emerald-200 bg-emerald-50 text-emerald-700">
               <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                 <polyline points="20 6 9 17 4 12" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </div>
-            <p className="text-sm font-bold text-white">Thanks for sharing!</p>
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="text-sm font-bold text-[#111827]">Thanks for sharing!</p>
+            <p className="mt-1 text-xs text-[#6B7280]">
               Your feedback was saved and helps improve CodeArena.
             </p>
             <button
               type="button"
               onClick={onClose}
-              className="mt-5 rounded-xl bg-gradient-to-r from-sky-500 to-cyan-400 px-5 py-2 text-xs font-bold text-slate-950 hover:brightness-110 transition-all"
+              className="mt-5 rounded-lg bg-[#0F766E] px-5 py-2 text-xs font-semibold text-white hover:bg-[#0D645E] transition-colors"
             >
               Close
             </button>
@@ -127,7 +127,7 @@ export default function FeedbackModal({ isOpen, onClose }) {
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="mb-2 block text-xs font-semibold text-slate-300">Type</label>
+              <label className="mb-2 block text-xs font-semibold text-[#374151]">Type</label>
               <div className="grid grid-cols-3 gap-2">
                 {FEEDBACK_TYPES.map((item) => {
                   const active = type === item.key;
@@ -136,10 +136,10 @@ export default function FeedbackModal({ isOpen, onClose }) {
                       key={item.key}
                       type="button"
                       onClick={() => setType(item.key)}
-                      className={`rounded-xl border py-2 text-xs font-semibold transition-all ${
+                      className={`rounded-lg border py-2 text-xs font-semibold transition-colors ${
                         active
                           ? item.activeCls
-                          : 'border-slate-700 bg-slate-950/60 text-slate-300 hover:border-slate-600 hover:text-white'
+                          : 'border-[#E4E7EC] bg-[#F6F7F9] text-[#4B5563] hover:border-[#CBD2DC] hover:text-[#111827]'
                       }`}
                     >
                       {item.label}
@@ -151,10 +151,10 @@ export default function FeedbackModal({ isOpen, onClose }) {
 
             <div>
               <div className="mb-2 flex items-center justify-between">
-                <label htmlFor="feedback-message" className="text-xs font-semibold text-slate-300">
+                <label htmlFor="feedback-message" className="text-xs font-semibold text-[#374151]">
                   Message
                 </label>
-                <span className={`text-[11px] ${trimmedLen > 1000 ? 'text-rose-300' : 'text-slate-400'}`}>
+                <span className={`text-[11px] tabular-nums ${trimmedLen > 1000 ? 'text-[#B91C1C]' : 'text-[#6B7280]'}`}>
                   {trimmedLen}/1000
                 </span>
               </div>
@@ -172,15 +172,15 @@ export default function FeedbackModal({ isOpen, onClose }) {
                     : 'Share your honest thoughts about CodeArena...'
                 }
                 required
-                className="w-full resize-none rounded-xl border border-slate-700 bg-slate-950/80 px-3.5 py-2.5 text-sm text-slate-100 outline-none placeholder:text-slate-400 focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500/30"
+                className="w-full resize-none rounded-lg border border-[#CBD2DC] bg-white px-3.5 py-2.5 text-sm text-[#111827] outline-none placeholder:text-[#6B7280] focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
               />
-              <p className="mt-1.5 text-[11px] text-slate-400 truncate">
-                Page attached automatically: <span className="font-mono text-slate-300">{pagePath}</span>
+              <p className="mt-1.5 text-[11px] text-[#6B7280] truncate">
+                Page attached automatically: <span className="font-mono text-[#374151]">{pagePath}</span>
               </p>
             </div>
 
             {error && (
-              <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-200">
+              <div className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700">
                 {error}
               </div>
             )}
@@ -190,14 +190,14 @@ export default function FeedbackModal({ isOpen, onClose }) {
                 type="button"
                 disabled={submitting}
                 onClick={onClose}
-                className="rounded-xl border border-slate-700 px-4 py-2 text-xs font-semibold text-slate-300 hover:bg-slate-800"
+                className="rounded-lg border border-[#CBD2DC] bg-white px-4 py-2 text-xs font-semibold text-[#374151] hover:bg-[#F1F3F6]"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={submitting}
-                className="rounded-xl bg-gradient-to-r from-sky-500 to-cyan-400 px-5 py-2 text-xs font-bold text-slate-950 shadow-lg shadow-cyan-500/20 hover:brightness-110 disabled:opacity-60 transition-all"
+                className="rounded-lg bg-[#0F766E] px-5 py-2 text-xs font-semibold text-white hover:bg-[#0D645E] disabled:opacity-60 transition-colors"
               >
                 {submitting ? 'Sending...' : 'Send Feedback'}
               </button>
